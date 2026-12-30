@@ -1,7 +1,7 @@
-import { screen, waitFor, within } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { endTransition, findIconButton, findMessage, findTile, iconButton, startApp, type App } from "./app";
+import { endTransition, findIconButton, findMessage, findTile, hold, iconButton, refuse, startApp, type App } from "./app";
 
 async function openTab(name: string, options?: Parameters<typeof startApp>[1]) {
   const app = await startApp("/app/settings", options);
@@ -18,6 +18,23 @@ const button = (icon: string, container?: HTMLElement) => iconButton(icon, conta
 const dialog = async () => within(await screen.findByRole("dialog"));
 
 describe("user", () => {
+  it("shows no message and no error before anything is done", async () => {
+    await openTab("Utente");
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    expect(screen.queryByText("Password non può essere vuota")).not.toBeInTheDocument();
+    for (const label of ["Vecchia password", "Nuova password", "Conferma nuova password"]) {
+      expect(screen.getByLabelText(label)).toHaveValue("");
+      expect(screen.getByLabelText(label)).toBeValid();
+    }
+  });
+
+  it("starts with the visible name of today", async () => {
+    const { user } = await startApp("/app/tools");
+    await user.click(await findIconButton("AccountCircleOutlined"));
+    await user.click(await findIconButton("Settings"));
+    expect(screen.getByLabelText("Nome visualizzato")).toHaveValue("Reception");
+  });
+
   it("changes the visible name, or removes it", async () => {
     const { user, api, store } = await openTab("Utente", { prepare: ({ data }) => { data.user.visibleName = undefined; } });
     const field = screen.getByLabelText("Nome visualizzato");
@@ -60,12 +77,26 @@ describe("user", () => {
   it("warns about new passwords that are different or empty", async () => {
     const { user } = await openTab("Utente");
     await user.type(screen.getByLabelText("Nuova password"), "new-fake");
+    // nothing is wrong yet
+    expect(screen.getByLabelText("Nuova password")).toBeValid();
+    expect(screen.queryByText("Le password non coincidono")).not.toBeInTheDocument();
+    expect(screen.queryByText("Password non può essere vuota")).not.toBeInTheDocument();
+
     await user.type(screen.getByLabelText("Conferma nuova password"), "other");
     expect(screen.getAllByText("Le password non coincidono")).toHaveLength(2);
 
     await user.clear(screen.getByLabelText("Conferma nuova password"));
     await user.clear(screen.getByLabelText("Nuova password"));
     expect(screen.getByText("Password non può essere vuota")).toBeInTheDocument();
+  });
+
+  it("warns about an empty password when the form is sent, without leaving the page", async () => {
+    await openTab("Utente");
+    const form = screen.getByLabelText("Nuova password").closest("form") as HTMLFormElement;
+    // false: the browser does not send the form by itself
+    expect(fireEvent.submit(form)).toBe(false);
+    expect(await screen.findByText("Password non può essere vuota")).toBeInTheDocument();
+    expect(screen.getByLabelText("Nuova password")).toBeInvalid();
   });
 
   it("goes back to the page before", async () => {
@@ -99,6 +130,30 @@ describe("floors", () => {
     expect(bodies(app, "POST", "floors")).toEqual([{ name: "attico" }]);
   });
 
+  it("asks for a name that was deleted again", async () => {
+    const app = await openTab("Struttura");
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    await app.user.click(await screen.findByRole("button", { name: "Crea piano" }));
+    const create = await dialog();
+    expect(create.getByLabelText("Nome")).toBeValid();
+
+    await app.user.type(create.getByLabelText("Nome"), "a{Backspace}");
+    expect(create.getByText("Il nome non può essere vuoto.")).toBeInTheDocument();
+    expect(create.getByLabelText("Nome")).toBeInvalid();
+    await app.user.click(create.getByRole("button", { name: "Crea" }));
+    expect(bodies(app, "POST", "floors")).toEqual([]);
+  });
+
+  it("keeps the dialog open when it can not be created", async () => {
+    const { user } = await openTab("Struttura");
+    refuse("floors");
+    await user.click(await screen.findByRole("button", { name: "Crea piano" }));
+    await user.type((await dialog()).getByLabelText("Nome"), "attico{Enter}");
+
+    expect(await findMessage("Non riuscito")).toBeInTheDocument();
+    expect((await dialog()).getByRole("button", { name: "Crea", hidden: true })).toBeInTheDocument();
+  });
+
   it("does not create one when it is cancelled", async () => {
     const app = await openTab("Struttura");
     await app.user.click(await screen.findByRole("button", { name: "Crea piano" }));
@@ -120,7 +175,47 @@ describe("floors", () => {
 
     await app.user.type(field, "cortile{Enter}");
     expect(await screen.findByText("Cortile")).toBeInTheDocument();
+    expect(screen.queryByRole("textbox", { name: "Nome" })).not.toBeInTheDocument();
     expect(bodies(app, "PUT", "floors/1")).toEqual([{ id: 1, name: "cortile", rooms: [] }]);
+  });
+
+  it("forgets a new name when it is cancelled", async () => {
+    const app = await openTab("Struttura");
+    await app.user.click(button("EditOutlined", block("Piano terra")));
+    await app.user.type(screen.getByRole("textbox", { name: "Nome" }), " e giardino");
+    await app.user.click(button("CloseOutlined"));
+
+    await app.user.click(button("EditOutlined", block("Piano terra")));
+    expect(screen.getByRole("textbox", { name: "Nome" })).toHaveValue("piano terra");
+    expect(app.api.callsTo("PUT", "floors/1")).toEqual([]);
+  });
+
+  it("stays open when the new name is refused", async () => {
+    const { user } = await openTab("Struttura");
+    refuse("floors/1");
+    await user.click(button("EditOutlined", block("Piano terra")));
+    await user.type(screen.getByRole("textbox", { name: "Nome" }), "x{Enter}");
+    expect(await findMessage("Non riuscito")).toBeInTheDocument();
+    expect(screen.getByRole("textbox", { name: "Nome" })).toHaveValue("piano terrax");
+  });
+
+  it("can not be saved twice", async () => {
+    const { user } = await openTab("Struttura");
+    hold("floors/1");
+    await user.click(button("EditOutlined", block("Piano terra")));
+    await user.type(screen.getByRole("textbox", { name: "Nome" }), "x{Enter}");
+    expect(await screen.findByRole("progressbar")).toBeInTheDocument();
+    expect(screen.queryByTestId("CheckOutlinedIcon")).not.toBeInTheDocument();
+  });
+
+  it("can not be deleted twice", async () => {
+    const { user } = await openTab("Struttura");
+    hold("floors/1");
+    await user.click(button("DeleteOutlineOutlined", block("Piano terra")));
+    const ask = await dialog();
+    await user.click(ask.getByRole("button", { name: "Sì" }));
+    expect(await ask.findByRole("progressbar")).toBeInTheDocument();
+    expect(ask.queryByRole("button", { name: "Sì" })).not.toBeInTheDocument();
   });
 
   it("deletes one with its rooms, after asking", async () => {
@@ -178,6 +273,49 @@ describe("rooms", () => {
 
     expect(await screen.findByText("Camera 203")).toBeInTheDocument();
     expect(bodies(app, "POST", "rooms")).toEqual([{ floorId: 2, number: "203", type: "Suite" }]);
+    expect(screen.queryByLabelText("Numero")).not.toBeInTheDocument();
+    expect(within(floor.parentElement as HTMLElement).getByRole("button", { name: "Crea camera" })).toBeInTheDocument();
+  });
+
+  it("asks for a number and a type only once something is wrong", async () => {
+    const { user, api } = await openTab("Struttura");
+    const floor = within(block("Primo piano").parentElement as HTMLElement);
+    await user.click(floor.getByRole("button", { name: "Crea camera" }));
+    // the floor itself can not be changed meanwhile
+    expect(floor.queryByTestId("EditOutlinedIcon")).not.toBeInTheDocument();
+    expect(screen.getByLabelText("Numero")).toBeValid();
+    expect(screen.queryByText("Tipologia della stanza è obbligatoria")).not.toBeInTheDocument();
+
+    await user.type(screen.getByLabelText("Numero"), "2");
+    expect(screen.getByLabelText("Numero")).toBeValid();
+    await user.click(button("CheckOutlined"));
+    expect(screen.getByText("Tipologia della stanza è obbligatoria")).toBeInTheDocument();
+
+    await user.type(screen.getByLabelText("Numero"), "{Backspace}");
+    expect(screen.getByText("Il numero deve essere non vuoto")).toBeInTheDocument();
+    expect(screen.getByLabelText("Numero")).toBeInvalid();
+    expect(api.callsTo("POST", "rooms")).toEqual([]);
+
+    await user.click(button("CloseOutlined"));
+    expect(floor.getByRole("button", { name: "Crea camera" })).toBeInTheDocument();
+    expect(screen.queryByLabelText("Numero")).not.toBeInTheDocument();
+  });
+
+  it.each([["held back", hold], ["refused", refuse]])("keeps the form while a new one is %s", async (_, answer) => {
+    const { user } = await openTab("Struttura");
+    answer("rooms");
+    await user.click(within(block("Primo piano").parentElement as HTMLElement).getByRole("button", { name: "Crea camera" }));
+    await user.type(screen.getByLabelText("Numero"), "203");
+    await user.click(screen.getByLabelText("Tipologia"));
+    await user.click(await screen.findByRole("option", { name: "Suite" }));
+    await user.click(button("CheckOutlined"));
+
+    if (answer === hold) {
+      expect(await screen.findByRole("progressbar")).toBeInTheDocument();
+    } else {
+      expect(await findMessage("Non riuscito")).toBeInTheDocument();
+    }
+    expect(screen.getByLabelText("Numero")).toHaveValue("203");
   });
 
   it("changes one", async () => {
@@ -197,6 +335,45 @@ describe("rooms", () => {
 
     expect(await screen.findByText("Camera 110")).toBeInTheDocument();
     expect(bodies(app, "PUT", "rooms/1")).toEqual([{ id: 1, floorId: 1, number: "110", type: "Suite" }]);
+  });
+
+  it("keeps the form when a change is refused", async () => {
+    const { user } = await openTab("Struttura");
+    refuse("rooms/1");
+    await user.click(button("EditOutlined", room("101")));
+    expect(screen.getByLabelText("Numero")).toBeValid();
+    await user.type(screen.getByLabelText("Numero"), "0");
+    await user.click(button("CheckOutlined"));
+    expect(await findMessage("Non riuscito")).toBeInTheDocument();
+    expect(screen.getByLabelText("Numero")).toHaveValue("1010");
+  });
+
+  it("can not be saved or deleted twice", async () => {
+    const { user } = await openTab("Struttura");
+    hold("rooms/:id");
+    await user.click(button("EditOutlined", room("101")));
+    await user.click(button("CheckOutlined"));
+    expect(await screen.findByRole("progressbar")).toBeInTheDocument();
+    expect(screen.queryByTestId("CheckOutlinedIcon")).not.toBeInTheDocument();
+
+    await user.click(button("DeleteOutlineOutlined", room("102")));
+    const ask = await dialog();
+    await user.click(ask.getByRole("button", { name: "Sì" }));
+    expect(await ask.findByRole("progressbar")).toBeInTheDocument();
+  });
+
+  it("shows its type with a capital letter", async () => {
+    await openTab("Struttura", { prepare: ({ data }) => { data.floors[0].rooms[0].type = "monolocale"; } });
+    expect(within(room("101").parentElement as HTMLElement).getByText("Monolocale")).toBeInTheDocument();
+  });
+
+  it("is not deleted when the answer is no", async () => {
+    const { user, api } = await openTab("Struttura");
+    await user.click(button("DeleteOutlineOutlined", room("102")));
+    await user.click((await dialog()).getByRole("button", { name: "No" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    expect(screen.getByText("Camera 102")).toBeInTheDocument();
+    expect(api.callsTo("DELETE", "rooms/2")).toEqual([]);
   });
 
   it("leaves one as it was", async () => {
@@ -233,6 +410,28 @@ describe("keys of the services", () => {
   ];
   const field = (id: string) => document.getElementById(id) as HTMLInputElement;
 
+  it("are empty until they arrive", async () => {
+    const { user } = await openTab("Utente");
+    hold("structures/current/api-keys");
+    await user.click(screen.getByRole("tab", { name: "Chiavi API" }));
+    for (const [id] of fields) {
+      expect(field(id)).toHaveValue("");
+    }
+    expect(field("c59Struttura")).toHaveValue(0);
+    // only the chosen tab is there
+    expect(screen.queryByLabelText("Nome visualizzato")).not.toBeInTheDocument();
+  });
+
+  it("are not saved when the question is closed", async () => {
+    const { user, api } = await openTab("Chiavi API");
+    await waitFor(() => expect(field("iperbookingHotel")).toHaveValue("fake-hotel"));
+    await user.click(screen.getByRole("button", { name: "Salva modifiche" }));
+    await dialog();
+    await user.keyboard("{Escape}");
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    expect(api.callsTo("PATCH", "structures/current/api-keys")).toEqual([]);
+  });
+
   it("are shown, and saved after asking", async () => {
     const app = await openTab("Chiavi API");
     await waitFor(() => expect(field("iperbookingHotel")).toHaveValue("fake-hotel"));
@@ -260,6 +459,7 @@ describe("keys of the services", () => {
       asUtente: "au", asPassword: "ap", asWsKey: "ak",
       c59Struttura: 12345, c59Username: "cu", c59Password: "cp",
     }]));
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
     // and asked again, to show what was saved
     await waitFor(() => expect(app.api.callsTo("GET", "structures/current/api-keys")).toHaveLength(2));
   });

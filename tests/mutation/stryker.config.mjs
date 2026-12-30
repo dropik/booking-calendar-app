@@ -5,9 +5,13 @@ const part = process.env.MUTATION_PART;
 
 export default {
   testRunner: "vitest",
-  plugins: ["@stryker-mutator/vitest-runner", "./tests/mutation/ignore-styles.mjs"],
+  plugins: ["@stryker-mutator/vitest-runner", "@stryker-mutator/typescript-checker", "./tests/mutation/ignore-styles.mjs"],
   ignorers: ["styles"],
-  mutate: parts[part].code,
+  // what is drawn while a page loads is covered by the golden tests too
+  mutate: [...parts[part].code, "!src/**/Skeleton.tsx"],
+  // leaves out changes that TypeScript would refuse
+  checkers: ["typescript"],
+  tsconfigFile: "tsconfig.json",
   ignorePatterns: ["public", "reports", "coverage", "tests/golden"],
   coverageAnalysis: "perTest",
   reporters: ["clear-text", "progress-append-only", "html", "json"],

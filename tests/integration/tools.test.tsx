@@ -2,7 +2,7 @@ import { screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi, type Mock } from "vitest";
 
 import { http, HttpResponse, url } from "../fake-api";
-import { chooseDay, enterDate, findMessage, server, startApp } from "./app";
+import { chooseDay, disabledDays, enterDate, findMessage, hold, server, startApp } from "./app";
 
 describe("city tax", () => {
   it("is calculated for the chosen period", async () => {
@@ -33,6 +33,21 @@ describe("city tax", () => {
 
     await user.click(screen.getByRole("button", { name: "Calcola" }));
     expect(api.callsTo("GET", "city-tax")).toEqual([]);
+
+    await enterDate(user, screen.getByLabelText("Al"), "2027-03-31");
+    await waitFor(() => expect(screen.queryByText("Periodo non valido")).not.toBeInTheDocument());
+    await enterDate(user, screen.getByLabelText("Dal"), "2027-04-01");
+    expect(await screen.findAllByText("Periodo non valido")).not.toHaveLength(0);
+    await user.click(screen.getByRole("button", { name: "Calcola" }));
+    expect(api.callsTo("GET", "city-tax")).toEqual([]);
+  });
+
+  it("does not offer days that would end the period before it starts", async () => {
+    const { user } = await startApp("/app/tools");
+    await enterDate(user, screen.getByLabelText("Dal"), "2027-03-05");
+    await enterDate(user, screen.getByLabelText("Al"), "2027-03-20");
+    expect(await disabledDays(user, screen.getByLabelText("Al"), [3, 4, 5, 6])).toEqual([3, 4]);
+    expect(await disabledDays(user, screen.getByLabelText("Dal"), [19, 20, 21, 22])).toEqual([21, 22]);
   });
 });
 
@@ -43,9 +58,19 @@ describe("police", () => {
 
     expect(await findMessage("I dati sono stati mandati correttamente!")).toBeInTheDocument();
     expect(api.callsTo("POST", "police").map(({ body }) => body)).toEqual([{ date: "2027-03-10" }]);
-    // the message goes away by itself
-    // it stays for 3 seconds
+    expect(screen.queryByTestId("CloseOutlinedIcon")).not.toBeInTheDocument();
+    // the message goes away by itself after 3 seconds
     await waitFor(() => expect(screen.queryByRole("alert")).not.toBeInTheDocument(), { timeout: 8000 });
+  });
+
+  it("can not receive them twice at the same time", async () => {
+    const { user } = await startApp("/app/tools");
+    const sent = hold("police");
+    expect(screen.queryByRole("progressbar")).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Polizia" }));
+    expect(await screen.findByRole("progressbar")).toBeInTheDocument();
+    expect(sent).toEqual(["POST"]);
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 
   it("tells when the guests could not be sent", async () => {
@@ -82,6 +107,14 @@ describe("receipt of the police", () => {
       expect.objectContaining({ path: "police/ricevuta?date=2027-03-05", authorization: "Bearer access-1" })
     ]);
     expect(await screen.findByRole("button", { name: "Scarica ricevuta" })).toBeInTheDocument();
+  });
+
+  it("shows that it is being prepared", async () => {
+    const { ask } = await askReceipt();
+    hold("police/ricevuta");
+    await ask();
+    expect(await screen.findByRole("progressbar")).toBeInTheDocument();
+    expect(download).not.toHaveBeenCalled();
   });
 
   it("is not downloaded when it is empty", async () => {

@@ -276,6 +276,14 @@ test.describe("ISTAT", () => {
 });
 
 test.describe("settings", () => {
+  test("loading", async ({ page, open, hold }) => {
+    hold("users/current");
+    await open("/app/settings");
+    await page.getByRole("tab", { name: "Struttura" }).click();
+    await leave(page);
+    await expect(page).toHaveScreenshot("settings-structure-loading.png");
+  });
+
   test("user", async ({ page, open }) => {
     // opened from another page: the name is missing when this one is loaded directly
     await open("/app/tools");

@@ -23,7 +23,7 @@ npm run test:unit
 npm run test:integration
 ```
 
-- **Unit tests** (`tests/unit`): the state of the app and the date functions.
+- **Unit tests** (`tests/unit`): the state of the app, the requests to the API and the date functions.
 - **Integration tests** (`tests/integration`): the whole app with its real store, in a simulated browser (jsdom).
 
 No test contacts a real service. The backend is replaced with `tests/fake-api`, which keeps its state during a test, checks the
@@ -54,7 +54,7 @@ npm run test:golden -- --update-snapshots
 than 80% of the changes are noticed. The code is divided in parts, each with the tests that are about it (`tests/mutation/parts.mjs`):
 
 ```
-npm run test:mutation -- state          # or calendar, tools, settings, pages
+npm run test:mutation -- state          # or calendar, tiles, tools, settings, pages
 ```
 
 Add `--incremental` to repeat only what changed since the last run. The reports are in `reports/mutation`. Styles are left out,

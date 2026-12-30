@@ -1,13 +1,15 @@
 import { screen, waitFor } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { findIconButton, iconButton, startApp } from "./app";
+import { findIconButton, hold, iconButton, italianDate, startApp } from "./app";
 
 describe("search of guests", () => {
   it("searches nothing until a name is given", async () => {
     const { api } = await startApp("/app/clients");
     await findIconButton("AccountCircleOutlined");
     expect(api.callsTo("GET", "clients/by-query")).toEqual([]);
+    expect(screen.getByTestId("SearchOutlinedIcon")).toBeInTheDocument();
+    expect(screen.queryByTestId("CancelIcon")).not.toBeInTheDocument();
   });
 
   it("finds guests of the last half year and shows their booking", async () => {
@@ -21,10 +23,21 @@ describe("search of guests", () => {
     expect(screen.queryByText("Prenotazione")).not.toBeInTheDocument();
     await user.click(iconButton("ExpandMoreOutlined"));
     expect(await screen.findByText("Luca D'Angelo")).toBeInTheDocument();
+    expect(screen.getByText(`${italianDate("2027-03-14")} - ${italianDate("2027-03-16")}`)).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Mostra prenotazione" }));
 
     expect(path()).toBe("/app/bookings/2027-03-14/3");
     expect(store.getState().bookingsForm).toEqual({ from: "2027-03-14", to: "2027-03-16", name: "Luca D&#39;Angelo" });
+  });
+
+  it("shows empty cards until the guests arrive", async () => {
+    const { user } = await startApp("/app/clients");
+    hold("clients/by-query");
+    // those of the user menu
+    await waitFor(() => expect(document.querySelector(".MuiSkeleton-root")).toBeNull());
+    await user.type(screen.getByPlaceholderText("Cerca cliente"), "m");
+    await waitFor(() => expect(document.querySelector(".MuiSkeleton-root")).not.toBeNull());
+    expect(screen.queryByTestId("SearchOutlinedIcon")).not.toBeInTheDocument();
   });
 
   it("shows where a guest was born", async () => {

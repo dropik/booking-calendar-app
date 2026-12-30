@@ -2,7 +2,7 @@ import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { http, HttpResponse, url } from "../fake-api";
-import { endTransition, findIconButton, findMessage, iconButton, server, startApp, type App } from "./app";
+import { endTransition, findIconButton, findMessage, hold, iconButton, server, startApp, type App } from "./app";
 
 const sent = ({ api }: App) => api.callsTo("POST", "istat/movements").map(({ body }) => body);
 
@@ -69,6 +69,32 @@ describe("ISTAT", () => {
     await waitFor(() => expect(app.path()).toBe("/app/tools"));
   });
 
+  it("dims the page behind it only while it is open, and asks for the movements every time", async () => {
+    const { user, path, store, api } = await openIstat();
+    expect(store.getState().layout.surfaceDim).toBe(true);
+    await user.click(await findIconButton("ArrowBackOutlined"));
+    endTransition(screen.getByText("10 presenze precedenti"));
+    await waitFor(() => expect(path()).toBe("/app/tools"));
+    expect(store.getState().layout.surfaceDim).toBe(false);
+
+    await user.click(await screen.findByText("ISTAT"));
+    await waitFor(() => expect(api.callsTo("GET", "istat/movements")).toHaveLength(2));
+  });
+
+  it("shows nothing and can be left while the movements are on their way", async () => {
+    const { user, path } = await startApp("/app/tools");
+    hold("istat/movements");
+    await user.click(await screen.findByText("ISTAT"));
+    const back = await findIconButton("ArrowBackOutlined");
+    expect(screen.queryByText(/presenze (precedenti|attuali)/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/arrivi|partenze/)).not.toBeInTheDocument();
+
+    await user.click(back);
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    endTransition(back);
+    await waitFor(() => expect(path()).toBe("/app/tools"));
+  });
+
   it("stays on the page when the movements could not be sent", async () => {
     const app = await openIstat();
     server.use(http.post(url("istat/movements"), () => HttpResponse.json({ message: "Dati non accettati" }, { status: 400 })));
@@ -106,6 +132,48 @@ describe("ISTAT", () => {
         { italia: false, targa: "Francia", arrivi: 0, partenze: 2 },
       ],
     });
+  });
+
+  it("starts with an empty form every time", async () => {
+    const app = await openIstat();
+    await waitFor(() => expect(addButtons()).toHaveLength(2));
+    await app.user.click(addButtons()[0]);
+    const dialog = await fillDialog(app, { targa: "BO", arrivals: "3", departures: "1" });
+    expect(dialog.getByText("Aggiungi targa")).toBeInTheDocument();
+    await app.user.click(dialog.getByRole("button", { name: "Salva" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+
+    await app.user.click(addButtons()[0]);
+    await screen.findByRole("dialog");
+    expect(fields().targa).toHaveValue("");
+    expect(fields().arrivals).toHaveValue(null);
+    expect(fields().departures).toHaveValue(null);
+  });
+
+  it("checks a field as soon as it was changed", async () => {
+    const app = await openIstat();
+    await waitFor(() => expect(addButtons()).toHaveLength(2));
+    await app.user.click(addButtons()[0]);
+    const dialog = await fillDialog(app, { arrivals: "3" });
+    await app.user.clear(fields().arrivals);
+    expect(dialog.getAllByText("Il campo è obbligatorio")).toHaveLength(1);
+    await app.user.type(fields().departures, "2");
+    await app.user.clear(fields().departures);
+    expect(dialog.getAllByText("Il campo è obbligatorio")).toHaveLength(2);
+  });
+
+  it.each([
+    ["a province", { arrivals: "3", departures: "1" }],
+    ["the arrivals", { targa: "BO", departures: "1" }],
+    ["the departures", { targa: "BO", arrivals: "3" }],
+  ])("does not add an entry without %s", async (_, values) => {
+    const app = await openIstat();
+    await waitFor(() => expect(addButtons()).toHaveLength(2));
+    await app.user.click(addButtons()[0]);
+    const dialog = await fillDialog(app, values);
+    await app.user.click(dialog.getByRole("button", { name: "Salva" }));
+    expect(dialog.getAllByText("Il campo è obbligatorio")).toHaveLength(1);
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
   });
 
   it("offers only what is not in the list yet", async () => {
@@ -160,6 +228,15 @@ describe("ISTAT", () => {
     expect(screen.getByText("15 presenze attuali")).toBeInTheDocument();
   });
 
+  it("deletes a foreign entry", async () => {
+    const app = await openIstat();
+    await app.user.click(iconButton("DeleteOutlineOutlined", row("Germania")));
+    endTransition(row("Germania"));
+    await waitFor(() => expect(screen.queryByText("Germania")).not.toBeInTheDocument());
+    expect(screen.getByText("8 presenze attuali")).toBeInTheDocument();
+    expect(entry("MI").getByText("2 arrivi")).toBeInTheDocument();
+  });
+
   it("does not send fewer presences than none", async () => {
     const app = await openIstat({ prepare: ({ data }) => { data.istat.movements[1].partenze = 16; } });
     expect(screen.getByText("-1 presenze attuali")).toBeInTheDocument();
@@ -186,6 +263,29 @@ describe("ISTAT", () => {
     endTransition(screen.getByText("10 presenze precedenti"));
     await waitFor(() => expect(app.path()).toBe("/app/tools"));
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
+  it.each<[string, (app: App) => Promise<void>]>([
+    ["a deleted entry", async (app) => {
+      await app.user.click(iconButton("DeleteOutlineOutlined", row("RM")));
+      endTransition(row("RM"));
+      await waitFor(() => expect(screen.queryByText("RM")).not.toBeInTheDocument());
+    }],
+    ["another province", async (app) => {
+      await app.user.click(iconButton("EditOutlined", row("RM")));
+      await app.user.click((await fillDialog(app, { targa: "NA" })).getByRole("button", { name: "Salva" }));
+      await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    }],
+    ["other departures", async (app) => {
+      await app.user.click(iconButton("EditOutlined", row("RM")));
+      await app.user.click((await fillDialog(app, { departures: "4" })).getByRole("button", { name: "Salva" }));
+      await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    }],
+  ])("asks before losing %s", async (_, change) => {
+    const app = await openIstat();
+    await change(app);
+    await app.user.click(iconButton("ArrowBackOutlined"));
+    expect(within(await screen.findByRole("dialog")).getByRole("button", { name: "No" })).toBeInTheDocument();
   });
 
   it("asks before losing changes", async () => {

@@ -1,8 +1,8 @@
-import { screen, waitFor } from "@testing-library/react";
-import { beforeEach, describe, expect, it } from "vitest";
+import { fireEvent, screen, waitFor } from "@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { delay, http, HttpResponse, url } from "../fake-api";
-import { findIconButton, findMessage, findTile, server, startApp } from "./app";
+import { findIconButton, findMessage, findTile, hold, server, startApp } from "./app";
 
 const storedTokens = () => [window.localStorage.getItem("accessToken"), window.localStorage.getItem("refreshToken")];
 
@@ -30,9 +30,11 @@ describe("login", () => {
   });
 
   it("greets by username when there is no visible name", async () => {
-    const { user } = await startApp("/login", { loggedIn: false, prepare: ({ data }) => { data.user.visibleName = undefined; } });
+    const { user, path } = await startApp("/login", { loggedIn: false, prepare: ({ data }) => { data.user.visibleName = undefined; } });
     await logIn(user);
     expect(await screen.findByText("Ciao, reception!")).toBeInTheDocument();
+    // otherwise it would open during the next test
+    await waitFor(() => expect(path()).toBe("/app/table"));
   });
 
   it("refuses a wrong password, and lets try again", async () => {
@@ -42,11 +44,29 @@ describe("login", () => {
     expect(await screen.findByText("Username o password sbagliati")).toBeInTheDocument();
     expect(api.callsTo("POST", "auth/refresh")).toEqual([]);
     expect(redirects).toEqual([]);
+    // long enough to be sure that the calendar does not open
+    await delay(1100);
     expect(path()).toBe("/login");
 
     await user.clear(screen.getByLabelText("Password"));
     await user.type(screen.getByLabelText("Password"), "fake-password{Enter}");
     expect(await screen.findByText("Ciao, Reception!")).toBeInTheDocument();
+    await waitFor(() => expect(path()).toBe("/app/table"));
+  });
+
+  it("can not be sent twice, and does not leave the page", async () => {
+    const { user } = await startApp("/login", { loggedIn: false });
+    hold("auth/token");
+    await logIn(user);
+    expect(await screen.findByRole("progressbar")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Log-in" })).not.toBeInTheDocument();
+    // false: the browser does not send the form by itself
+    expect(fireEvent.submit(screen.getByLabelText("Username").closest("form") as HTMLFormElement)).toBe(false);
+  });
+
+  it.each(["accessToken", "refreshToken"])("asks to log in when only the %s was kept", async (name) => {
+    const { path } = await startApp("/", { loggedIn: false, prepare: () => window.localStorage.setItem(name, "x") });
+    expect(path()).toBe("/login");
   });
 
   it("goes straight to the calendar when already logged in", async () => {
@@ -140,6 +160,9 @@ describe("errors of the API", () => {
 
     await user.click(screen.getByRole("button", { name: "Calcola" }));
     expect(await findMessage("Server error")).toBeInTheDocument();
+    // longer than other messages stay
+    await delay(3500);
+    expect(screen.getByRole("alert")).toBeInTheDocument();
 
     await user.click(await findIconButton("CloseOutlined"));
     await waitFor(() => expect(screen.queryByRole("alert")).not.toBeInTheDocument());
@@ -168,5 +191,19 @@ describe("navigation", () => {
 
     await user.click(await findIconButton("MenuOpenOutlined"));
     expect(store.getState().drawer.open).toBe(false);
+  });
+});
+
+describe("the window", () => {
+  it("tells the app when its size or its position changes", async () => {
+    const { store } = await startApp("/app/table");
+    const before = store.getState().layout.adjustLayoutRequestId;
+    fireEvent(window, new Event("resize"));
+    expect(store.getState().layout.adjustLayoutRequestId).not.toBe(before);
+
+    store.dispatch({ type: "scroll/set", payload: { top: 50 } });
+    fireEvent.scroll(window);
+    // jsdom never scrolls
+    expect(store.getState().scroll.top).toBe(0);
   });
 });

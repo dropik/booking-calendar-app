@@ -1,17 +1,18 @@
 import React from "react";
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent, { type UserEvent } from "@testing-library/user-event";
 import { setupServer } from "msw/node";
-import { vi } from "vitest";
+import { expect, vi } from "vitest";
 
-import { createFakeApi, type FakeApi } from "../fake-api";
+import { createFakeApi, http, HttpResponse, url, type FakeApi } from "../fake-api";
+import { trackRedirects } from "../redirects";
 
 export const server = setupServer();
 
 export type App = {
   user: UserEvent,
   api: FakeApi,
-  /** addresses the app sent the whole page to; jsdom can not leave the page */
+  /** addresses the app sent the whole page to */
   redirects: string[],
   store: typeof import("../../src/redux/store")["store"],
   /** the address shown in the browser */
@@ -36,15 +37,7 @@ export async function startApp(path: string, { loggedIn = true, prepare }: Optio
     window.localStorage.setItem("refreshToken", "refresh-1");
   }
 
-  const redirects: string[] = [];
-  vi.stubGlobal("location", new Proxy(document.location, {
-    get: (target, key) => Reflect.get(target, key, target),
-    set: (_, key, value) => {
-      redirects.push(`${key.toString()}: ${value}`);
-      return true;
-    },
-  }));
-
+  const redirects = trackRedirects();
   window.history.pushState(null, "", path);
 
   // the store and the refresh lock are created when their modules load
@@ -79,6 +72,26 @@ export async function startApp(path: string, { loggedIn = true, prepare }: Optio
   };
 }
 
+/** Requests to this path are refused from now on, with the message "Non riuscito". Returns their methods. */
+export function refuse(path: string): string[] {
+  const refused: string[] = [];
+  server.use(http.all(url(path), ({ request }) => {
+    refused.push(request.method);
+    return HttpResponse.json({ message: "Non riuscito" }, { status: 400 });
+  }));
+  return refused;
+}
+
+/** Requests to this path get no answer from now on. Returns their methods. */
+export function hold(path: string): string[] {
+  const held: string[] = [];
+  server.use(http.all(url(path), ({ request }) => {
+    held.push(request.method);
+    return new Promise<never>(() => undefined);
+  }));
+  return held;
+}
+
 /** The button drawn with the given Material icon: these buttons have no accessible name. */
 export function iconButton(icon: string, container: HTMLElement = document.body): HTMLElement {
   return within(container).getByTestId(`${icon}Icon`).closest("button") as HTMLElement;
@@ -108,6 +121,16 @@ export async function enterDate(user: UserEvent, field: HTMLElement, date: strin
   await user.click(field);
   await user.paste(date.split("-").reverse().join("/"));
   await user.tab();
+}
+
+/** Opens the calendar of a date field and tells which of the given days can not be chosen. Closes it again. */
+export async function disabledDays(user: UserEvent, field: HTMLElement, days: number[]): Promise<number[]> {
+  await user.click(within(field.closest(".MuiFormControl-root") as HTMLElement).getByRole("button"));
+  await screen.findAllByRole("gridcell");
+  const disabled = days.filter(day => (screen.getByRole("gridcell", { name: `${day}` }) as HTMLButtonElement).disabled);
+  await user.keyboard("{Escape}");
+  await waitFor(() => expect(screen.queryByRole("gridcell")).not.toBeInTheDocument());
+  return disabled;
 }
 
 /** Chooses a day of the month shown in the calendar of a date field. */
