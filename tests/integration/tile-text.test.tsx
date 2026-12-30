@@ -57,8 +57,8 @@ describe("name in a tile", () => {
     ["Anna Zoe Abate", 259, "Anna Zoe - 2 persone"],
     ["Anna de Zoe", 129, "A.Z. - 2"],
     ["Zoe de Abate", 149, "Z.A. - 2"],
-    ["Maria Teresa 2", 259, "Maria Teresa 2 - 2 persone"],
-    ["Maria Teresa 2", 250, "Maria Teresa 2 - 2"],
+    ["Maria Teresa 2", 260, "Maria Teresa 2 - 2 persone"],
+    ["Maria Teresa 2", 259, "Maria Teresa 2 - 2"],
     ["Anna 4 Rossi", 139, "A.R. - 2"],
     ["3b hotel srl", 119, "3.h. - 2"],
   ])("%s in %i pixels", async (name, width, expected) => {
