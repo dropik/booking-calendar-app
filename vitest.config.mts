@@ -28,6 +28,6 @@ export default defineConfig({
           testTimeout: 20000,
         },
       },
-    ],
+    ].filter(({ test }) => !process.env.TEST_PROJECT || test.name === process.env.TEST_PROJECT),
   },
 });
