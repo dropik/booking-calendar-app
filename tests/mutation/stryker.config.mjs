@@ -11,7 +11,7 @@ export default {
   ignorePatterns: ["public", "reports", "coverage", "tests/golden"],
   coverageAnalysis: "perTest",
   reporters: ["clear-text", "progress-append-only", "html", "json"],
-  clearTextReporter: { allowColor: false, logTests: false, reportTests: false, reportMutants: false },
+  clearTextReporter: { allowColor: false, logTests: false, reportTests: false },
   htmlReporter: { fileName: `reports/mutation/${part}.html` },
   jsonReporter: { fileName: `reports/mutation/${part}.json` },
   incrementalFile: `reports/mutation/${part}-incremental.json`,
