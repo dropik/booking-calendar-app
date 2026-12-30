@@ -4,7 +4,6 @@ import { describe, expect, it, vi } from "vitest";
 import { NOW } from "../fake-api";
 import { findTile, queryTile, startApp } from "./app";
 
-// RTK Query listens to the window only for the first store of a process: the focus has to be tested first, in this file
 describe("bookings are asked again", () => {
   it("when the window gets the focus", async () => {
     const { api } = await startApp("/app/table");

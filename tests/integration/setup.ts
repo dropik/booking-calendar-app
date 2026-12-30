@@ -6,7 +6,13 @@ import { NOW } from "../fake-api";
 import { server } from "./app";
 
 // pages animate for up to half a second before they change
-configure({ asyncUtilTimeout: 5000 });
+// (mutation tests wait less: most of the time they wait for something that a change in the code took away)
+configure({ asyncUtilTimeout: process.env.MUTATION_PART ? 2000 : 5000 });
+
+// The first import of the app takes many seconds on a busy computer: that time must not count against the first test.
+beforeAll(async () => {
+  await Promise.all([import("../../src/App"), import("../../src/components/m3/theme")]);
+}, 180000);
 
 beforeAll(() => server.listen({ onUnhandledFrame: "error" }));
 

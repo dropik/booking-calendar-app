@@ -124,6 +124,15 @@ describe("loading bookings", () => {
     expect(Object.keys(state.bookingsMap)).toEqual(["b"]);
   });
 
+  it("keeps the booking that follows a cancelled one in the same room", () => {
+    const first = booking("a", [{ id: "a1", roomId: 1 }]);
+    const state = run(
+      withBookings(first, booking("b", [{ id: "b1", from: "2027-03-12", roomId: 1 }])),
+      addColorizedBookings([{ ...first, status: "cancelled" }]),
+    );
+    expect(occupied(state)).toEqual({ 1: { "2027-03-12": "b1", "2027-03-13": "b1" } });
+  });
+
   it("replaces a booking that arrives again with other dates, rooms and tiles", () => {
     const state = run(
       withBookings(booking("a", [{ id: "a1", roomId: 1 }, { id: "a2" }])),
@@ -268,6 +277,20 @@ describe("moving a tile", () => {
     expect(occupied(state)).toEqual(occupied(before));
     expect(state.data.a1.roomId).toBe(1);
     expect(state.roomChanges).toEqual({});
+  });
+
+  it("fits between two bookings that leave just enough nights", () => {
+    const state = run(
+      withBookings(
+        booking("a", [{ id: "a1", roomId: 1 }]),
+        booking("b", [{ id: "b1", from: "2027-03-08", roomId: 2 }]),
+        booking("c", [{ id: "c1", from: "2027-03-12", roomId: 2 }]),
+      ),
+      grabTile("a1"), move({ newY: 2 }),
+    );
+    expect(occupied(state)[2]).toEqual({
+      "2027-03-08": "b1", "2027-03-09": "b1", "2027-03-10": "a1", "2027-03-11": "a1", "2027-03-12": "c1", "2027-03-13": "c1",
+    });
   });
 
   it("does nothing when the tile is dropped in its own room", () => {

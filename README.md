@@ -51,14 +51,14 @@ npm run test:golden -- --update-snapshots
 ### Mutation testing
 
 [Stryker](https://stryker-mutator.io) changes the code in small ways and checks that a test fails each time. A run fails when less
-than 80% of the changes are noticed. The reports are in `reports/mutation`.
+than 80% of the changes are noticed. The code is divided in parts, each with the tests that are about it (`tests/mutation/parts.mjs`):
 
 ```
-npm run test:mutation:unit
-npm run test:mutation:integration    # slow
+npm run test:mutation -- state          # or calendar, tools, settings, pages
 ```
 
-Add `-- --incremental` to repeat only what changed since the last run. Styles are left out, because the golden tests cover them.
+Add `--incremental` to repeat only what changed since the last run. The reports are in `reports/mutation`. Styles are left out,
+because the golden tests cover them.
 
 All tests run in GitHub Actions on every pull request and push to `master` (`.github/workflows/ci.yml`), mutation testing weekly and
 on demand (`.github/workflows/mutation.yml`).

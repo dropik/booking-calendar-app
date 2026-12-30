@@ -14,9 +14,8 @@
     "build:test": "webpack --env API_URL=/api/v1 --config webpack.prod.js",
     "test:unit": "vitest run --project unit",
     "test:integration": "vitest run --project integration",
-    "test:mutation:unit": "stryker run tests/mutation/unit.config.mjs",
-    "test:mutation:integration": "stryker run tests/mutation/integration.config.mjs",
-    "types": "tsc --noEmit"
+    "types": "tsc --noEmit",
+    "test:mutation": "node tests/mutation/run.mjs"
   },
   "keywords": [
     "hotel",
