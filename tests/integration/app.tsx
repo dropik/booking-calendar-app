@@ -1,5 +1,5 @@
 import React from "react";
-import { render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent, { type UserEvent } from "@testing-library/user-event";
 import { setupServer } from "msw/node";
 import { vi } from "vitest";
@@ -88,7 +88,40 @@ export async function findIconButton(icon: string, container: HTMLElement = docu
   return (await within(container).findByTestId(`${icon}Icon`)).closest("button") as HTMLElement;
 }
 
-/** The tile of a booking in the calendar. */
+/** The text of a tile in the calendar. The details of a tile are always in the page, without the number of people. */
 export function findTile(name: string): Promise<HTMLElement> {
-  return screen.findByText(new RegExp(`^${name}`));
+  return screen.findByText(new RegExp(`^${name} - `));
+}
+
+export function queryTile(name: string): HTMLElement | null {
+  return screen.queryByText(new RegExp(`^${name} - `));
+}
+
+/** jsdom does not run CSS transitions, so what waits for the end of one has to be told. */
+export function endTransition(element: HTMLElement): void {
+  fireEvent.transitionEnd(element);
+}
+
+/** Puts a date, given as year-month-day, in a date field and leaves the field. */
+export async function enterDate(user: UserEvent, field: HTMLElement, date: string): Promise<void> {
+  await user.clear(field);
+  await user.click(field);
+  await user.paste(date.split("-").reverse().join("/"));
+  await user.tab();
+}
+
+/** Chooses a day of the month shown in the calendar of a date field. */
+export async function chooseDay(user: UserEvent, field: HTMLElement, day: number): Promise<void> {
+  await user.click(within(field.closest(".MuiFormControl-root") as HTMLElement).getByRole("button"));
+  await user.click(await screen.findByRole("gridcell", { name: `${day}` }));
+}
+
+/** The way the app writes a date given as year-month-day; it depends on the version of the browser or of Node. */
+export function italianDate(date: string): string {
+  return new Date(date).toLocaleDateString("it");
+}
+
+/** Resolves with the message at the bottom of the page. An open dialog hides it from assistive technology. */
+export async function findMessage(text: string | RegExp): Promise<HTMLElement> {
+  return within(await screen.findByRole("alert", { hidden: true })).findByText(text);
 }

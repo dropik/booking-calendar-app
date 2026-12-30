@@ -7,7 +7,7 @@ export default defineConfig({
   test: {
     environment: "jsdom",
     environmentOptions: { jsdom: { url: "http://localhost:3000/" } },
-    env: { API_URL: "http://localhost:3000/api/v1", VERSION: "0.0.0-test" },
+    env: { API_URL: "http://localhost:3000/api/v1", VERSION: "0.0.0-test", DEBUG_PRINT_LIMIT: "0" },
     // written for bundlers: its imports have no file extensions
     server: { deps: { inline: [/@material\/material-color-utilities/] } },
     restoreMocks: true,

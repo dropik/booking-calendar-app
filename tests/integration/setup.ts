@@ -18,6 +18,13 @@ beforeEach(() => {
   vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(null);
   Element.prototype.scrollTo = () => undefined;
   URL.createObjectURL = () => "blob:fake";
+
+  // a computer with a mouse: date pickers look different on touch screens
+  window.matchMedia = (query) => ({
+    matches: query.includes("pointer: fine"), media: query, onchange: null,
+    addListener: () => undefined, removeListener: () => undefined,
+    addEventListener: () => undefined, removeEventListener: () => undefined, dispatchEvent: () => false,
+  });
 });
 
 afterEach(() => {

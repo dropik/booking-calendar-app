@@ -1,0 +1,141 @@
+import { screen, waitFor } from "@testing-library/react";
+import { beforeEach, describe, expect, it, vi, type Mock } from "vitest";
+
+import { http, HttpResponse, url } from "../fake-api";
+import { chooseDay, enterDate, findMessage, server, startApp } from "./app";
+
+describe("city tax", () => {
+  it("is calculated for the chosen period", async () => {
+    const { user, api } = await startApp("/app/tools");
+    await enterDate(user, screen.getByLabelText("Dal"), "2027-02-01");
+    await enterDate(user, screen.getByLabelText("Al"), "2027-02-28");
+    await user.click(screen.getByRole("button", { name: "Calcola" }));
+
+    expect(await screen.findByText("42 presenze")).toBeInTheDocument();
+    expect(screen.getByText("5 presenze")).toBeInTheDocument();
+    expect(screen.getByText("3 presenze")).toBeInTheDocument();
+    expect(api.callsTo("GET", "city-tax").map(({ path }) => path)).toEqual(["city-tax?from=2027-02-01&to=2027-02-28"]);
+  });
+
+  it("is calculated for days chosen in the calendar", async () => {
+    const { user, api } = await startApp("/app/tools");
+    await chooseDay(user, screen.getByLabelText("Al"), 25);
+    await chooseDay(user, screen.getByLabelText("Dal"), 20);
+    await user.click(screen.getByRole("button", { name: "Calcola" }));
+
+    await waitFor(() => expect(api.callsTo("GET", "city-tax").map(({ path }) => path)).toEqual(["city-tax?from=2027-03-20&to=2027-03-25"]));
+  });
+
+  it("is not calculated for a period that ends before it starts", async () => {
+    const { user, api } = await startApp("/app/tools");
+    await enterDate(user, screen.getByLabelText("Al"), "2027-03-01");
+    expect(await screen.findAllByText("Periodo non valido")).not.toHaveLength(0);
+
+    await user.click(screen.getByRole("button", { name: "Calcola" }));
+    expect(api.callsTo("GET", "city-tax")).toEqual([]);
+  });
+});
+
+describe("police", () => {
+  it("receives the guests of today", async () => {
+    const { user, api } = await startApp("/app/tools");
+    await user.click(screen.getByRole("button", { name: "Polizia" }));
+
+    expect(await findMessage("I dati sono stati mandati correttamente!")).toBeInTheDocument();
+    expect(api.callsTo("POST", "police").map(({ body }) => body)).toEqual([{ date: "2027-03-10" }]);
+    // the message goes away by itself
+    await waitFor(() => expect(screen.queryByRole("alert")).not.toBeInTheDocument());
+  });
+
+  it("tells when the guests could not be sent", async () => {
+    const { user } = await startApp("/app/tools");
+    server.use(http.post(url("police"), () => HttpResponse.json({ message: "Dati non accettati" }, { status: 400 })));
+    await user.click(screen.getByRole("button", { name: "Polizia" }));
+    expect(await findMessage("Dati non accettati")).toBeInTheDocument();
+  });
+});
+
+describe("receipt of the police", () => {
+  let download: Mock;
+
+  beforeEach(() => {
+    download = vi.fn();
+    vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (this: HTMLAnchorElement) {
+      download(this.href, this.download);
+    });
+  });
+
+  async function askReceipt(prepare?: Parameters<typeof startApp>[1]) {
+    const app = await startApp("/app/tools", prepare);
+    await screen.findByTestId("AccountCircleOutlinedIcon");
+    return { ...app, ask: () => app.user.click(screen.getByRole("button", { name: "Scarica ricevuta" })) };
+  }
+
+  it("is downloaded for the chosen day", async () => {
+    const { user, api, ask } = await askReceipt();
+    await enterDate(user, screen.getAllByRole("textbox")[0], "2027-03-05");
+    await ask();
+
+    await waitFor(() => expect(download).toHaveBeenCalledWith("blob:fake", "polizia-ricevuta-2027-03-05.pdf"));
+    expect(api.callsTo("GET", "police/ricevuta")).toEqual([
+      expect.objectContaining({ path: "police/ricevuta?date=2027-03-05", authorization: "Bearer access-1" })
+    ]);
+    expect(await screen.findByRole("button", { name: "Scarica ricevuta" })).toBeInTheDocument();
+  });
+
+  it("is not downloaded when it is empty", async () => {
+    const { ask } = await askReceipt();
+    server.use(http.get(url("police/ricevuta"), () => new HttpResponse("", { status: 200 })));
+    await ask();
+    expect(await findMessage("Niente data da scaricare!")).toBeInTheDocument();
+    expect(download).not.toHaveBeenCalled();
+  });
+
+  it("is downloaded with a new token when the old one expired", async () => {
+    const { api, ask } = await askReceipt();
+    api.expireAccessToken();
+    await ask();
+
+    await waitFor(() => expect(download).toHaveBeenCalledOnce());
+    expect(api.callsTo("GET", "police/ricevuta").map(call => call.authorization)).toEqual(["Bearer access-1", "Bearer access-2"]);
+    expect(api.callsTo("POST", "auth/refresh").map(call => call.body)).toEqual([{ accessToken: "access-1", refreshToken: "refresh-1" }]);
+    expect(window.localStorage.getItem("accessToken")).toBe("access-2");
+  });
+
+  it("sends to the login when the token can not be refreshed", async () => {
+    const { api, ask, redirects } = await askReceipt();
+    api.expireSession();
+    await ask();
+    await waitFor(() => expect(redirects).toEqual(["href: /login"]));
+    expect(download).not.toHaveBeenCalled();
+  });
+
+  it("sends to the login when the API disappears while refreshing", async () => {
+    const { api, ask, redirects } = await askReceipt();
+    api.expireAccessToken();
+    server.use(http.post(url("auth/refresh"), () => HttpResponse.error()));
+    await ask();
+    await waitFor(() => expect(redirects).toEqual(["href: /login"]));
+  });
+
+  it.each([
+    [408, "Errore di connessione!"],
+    [500, "Errore durante caricamento della ricevuta"],
+  ])("tells why it can not be downloaded: %i", async (status, message) => {
+    const { ask } = await askReceipt();
+    server.use(http.get(url("police/ricevuta"), () => new HttpResponse(null, { status })));
+    await ask();
+    expect(await findMessage(message)).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: "Scarica ricevuta" })).toBeInTheDocument();
+  });
+
+  it("tells when it still can not be downloaded with a new token", async () => {
+    const { api, ask } = await askReceipt();
+    api.expireAccessToken();
+    let answers = 0;
+    server.use(http.get(url("police/ricevuta"), () => new HttpResponse(null, { status: answers++ === 0 ? 401 : 500 })));
+    await ask();
+    expect(await findMessage("Errore durante caricamento della ricevuta")).toBeInTheDocument();
+    expect(answers).toBe(2);
+  });
+});
