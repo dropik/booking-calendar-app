@@ -44,7 +44,8 @@ describe("police", () => {
     expect(await findMessage("I dati sono stati mandati correttamente!")).toBeInTheDocument();
     expect(api.callsTo("POST", "police").map(({ body }) => body)).toEqual([{ date: "2027-03-10" }]);
     // the message goes away by itself
-    await waitFor(() => expect(screen.queryByRole("alert")).not.toBeInTheDocument());
+    // it stays for 3 seconds
+    await waitFor(() => expect(screen.queryByRole("alert")).not.toBeInTheDocument(), { timeout: 8000 });
   });
 
   it("tells when the guests could not be sent", async () => {

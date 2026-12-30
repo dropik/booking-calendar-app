@@ -34,7 +34,9 @@ test("moves a booking to a free room and saves it", async ({ page, open, api }) 
   await expect(page).toHaveScreenshot("dropped.png");
 
   await iconButton(page, "Save").click();
+  // the message goes away by itself after a second
   await expect(page.getByText("Modifiche salvate!")).toBeVisible();
+  await expect(page.getByText("Modifiche salvate!")).toHaveCount(0);
   await leave(page);
   await expect(page).toHaveScreenshot("saved.png");
   expect(api.callsTo("POST", "assignments").map(({ body }) => body)).toEqual([{ colors: {}, rooms: { "1-1": 3 } }]);

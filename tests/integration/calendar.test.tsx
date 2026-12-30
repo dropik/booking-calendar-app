@@ -151,7 +151,7 @@ describe("assigning rooms", () => {
     expect(store.getState().tiles.data["1-1"].roomId).toBe(3);
     expect(dropZones()).toHaveLength(0);
     await waitFor(() => expect(screen.queryByTestId("SaveIcon")).not.toBeInTheDocument());
-    await waitFor(() => expect(screen.queryByText("Modifiche salvate!")).not.toBeInTheDocument());
+    await waitFor(() => expect(screen.queryByText("Modifiche salvate!")).not.toBeInTheDocument(), { timeout: 5000 });
   });
 
   it("does not move a tile dropped outside of the free rooms", async () => {

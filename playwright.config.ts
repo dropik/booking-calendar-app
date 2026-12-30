@@ -14,9 +14,10 @@ export default defineConfig({
   expect: {
     toHaveScreenshot: {
       animations: "disabled",
-      // only differences that come from the processor are accepted: the shades of a pressed button are close to each other
+      // only differences that come from the processor are accepted: a slightly different shade, and a few pixels at the edge of
+      // a curve. More would hide real changes, because the shades of a pressed button are close to each other.
       threshold: 0.01,
-      maxDiffPixels: 0,
+      maxDiffPixels: 20,
     },
   },
   use: {
