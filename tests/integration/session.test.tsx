@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { delay, http, HttpResponse, url } from "../fake-api";
@@ -169,6 +169,22 @@ describe("errors of the API", () => {
   });
 });
 
+describe("messages", () => {
+  it("disappear after a while and can not be closed, unless they are errors", async () => {
+    const { store } = await startApp("/app/tools");
+    act(() => { store.dispatch({ type: "connectionError/show", payload: { type: "info", message: "Fatto" } }); });
+    expect(await findMessage("Fatto")).toBeInTheDocument();
+    expect(screen.queryByTestId("CloseOutlinedIcon")).not.toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByRole("alert")).not.toBeInTheDocument(), { timeout: 5000 });
+  });
+
+  it("speak of the server when nothing else is known", async () => {
+    const { store } = await startApp("/app/tools");
+    act(() => { store.dispatch({ type: "connectionError/show", payload: { type: "error" } }); });
+    expect(await findMessage("Server error!")).toBeInTheDocument();
+  });
+});
+
 describe("navigation", () => {
   beforeEach(() => window.localStorage.clear());
 
@@ -191,6 +207,26 @@ describe("navigation", () => {
 
     await user.click(await findIconButton("MenuOpenOutlined"));
     expect(store.getState().drawer.open).toBe(false);
+  });
+
+  it("starts every page from its top", async () => {
+    const { user, store } = await startApp("/app/tools");
+    act(() => { store.dispatch({ type: "scroll/set", payload: { top: 50 } }); });
+    await user.click(await screen.findByText("Trova cliente"));
+    expect(store.getState().scroll.top).toBe(0);
+  });
+
+  it.each([
+    ["/app/table", "Calendario"],
+    ["/app/bookings", "Trova prenotazione"],
+    ["/app/bookings/2027-03-16/10", "Trova prenotazione"],
+    ["/app/tools", "Strumenti"],
+    ["/app/tools/istat", "Strumenti"],
+    ["/app/clients", "Trova cliente"],
+  ])("marks the page of %s", async (address, name) => {
+    await startApp(address);
+    await screen.findAllByText(name);
+    expect([...document.querySelectorAll("a[aria-current=page]")].map(link => link.textContent)).toEqual([name]);
   });
 });
 
