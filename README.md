@@ -57,8 +57,8 @@ than 80% of the changes are noticed. The code is divided in parts, each with the
 npm run test:mutation -- state          # or calendar, tiles, tools, settings, pages
 ```
 
-Add `--incremental` to repeat only what changed since the last run. The reports are in `reports/mutation`. Styles are left out,
-because the golden tests cover them.
+Add `--incremental` to repeat only what changed since the last run. The reports are in `reports/mutation`. Styles and
+the layout of the calendar are left out, because the golden tests cover them.
 
 All tests run in GitHub Actions on every pull request and push to `master` (`.github/workflows/ci.yml`), mutation testing weekly and
 on demand (`.github/workflows/mutation.yml`).

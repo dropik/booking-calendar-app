@@ -1,8 +1,8 @@
-import { fireEvent, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import { http, HttpResponse, url, type FakeApi } from "../fake-api";
-import { findIconButton, findMessage, findTile, iconButton, italianDate, queryTile, server, startApp } from "./app";
+import { findIconButton, findMessage, findTile, hold, iconButton, italianDate, queryTile, server, startApp } from "./app";
 
 const periods = (api: FakeApi) => api.callsTo("GET", "bookings").map(({ path }) => path.split("?")[1]);
 const saved = (api: FakeApi) => api.callsTo("POST", "assignments").map(({ body }) => body);
@@ -22,6 +22,13 @@ function dropOn(target: HTMLElement): void {
   fireEvent.mouseUp(target, { button: 0 });
 }
 
+/** jsdom knows no distances. */
+function mouseMove(movementX: number, movementY: number): MouseEvent {
+  return Object.defineProperties(new MouseEvent("mousemove", { bubbles: true, cancelable: true }), {
+    movementX: { value: movementX }, movementY: { value: movementY },
+  });
+}
+
 const notAssigned = () => screen.getByText("Non Assegnati");
 
 describe("calendar", () => {
@@ -35,8 +42,71 @@ describe("calendar", () => {
     for (const text of ["Piano Terra", "Primo Piano", "101", "202", "Non Assegnati", "Mar - Apr 2027"]) {
       expect(screen.getByText(text)).toBeInTheDocument();
     }
+    // without the word "Camera"
+    expect(["101", "102", "201", "202"].map(number => screen.getByText(number).parentElement?.textContent))
+      .toEqual(["101Singola", "102Matrimoniale", "201Tripla", "202Suite"]);
     expect(periods(api)).toEqual(["from=2027-03-10&to=2027-04-08"]);
     expect(saved(api)).toEqual([]);
+  });
+
+  it("names every day", async () => {
+    await startApp("/app/table");
+    await findTile("Mario Rossi");
+    const days = screen.getAllByText(/^(Lun|Mar|Mer|Gio|Ven|Sab|Dom)$/).map(day => day.parentElement?.textContent);
+    expect(days).toHaveLength(30);
+    expect(days.slice(0, 5)).toEqual(["Mer10", "Gio11", "Ven12", "Sab13", "Dom14"]);
+    expect(days.slice(17, 20)).toEqual(["Sab27", "Dom28", "Lun29"]);
+    expect(days.pop()).toBe("Gio8");
+  });
+
+  it("shows that the bookings are on their way", async () => {
+    const { user } = await startApp("/app/table");
+    await findTile("Mario Rossi");
+    const loading = () => screen.queryAllByRole("progressbar").length;
+    expect(loading()).toBe(0);
+
+    hold("bookings");
+    await user.click(iconButton("ChevronRightOutlined"));
+    // one for each floor and one for the not assigned
+    await waitFor(() => expect(loading()).toBe(3));
+    await user.click(iconButton("VisibilityOutlined"));
+    await waitFor(() => expect(loading()).toBe(1));
+  });
+
+  it("scrolls all floors and the dates together, and keeps the position", async () => {
+    const { user, store } = await startApp("/app/table");
+    const scrollTo = vi.fn();
+    Element.prototype.scrollTo = scrollTo;
+    const tile = await findTile("Mario Rossi");
+    const scroll = (from: HTMLElement, left: number) => {
+      // the first element around it that listens
+      for (let element: HTMLElement | null = from; element; element = element.parentElement) {
+        element.scrollLeft = left;
+        fireEvent.scroll(element);
+        element.scrollLeft = 0;
+        if (store.getState().table.scrollLeft === left) {
+          return;
+        }
+      }
+    };
+
+    scroll(tile, 120);
+    expect(store.getState().table.scrollLeft).toBe(120);
+    expect(scrollTo.mock.calls.filter(([left, top]) => left === 120 && top === 0)).toHaveLength(3);
+    let dates: HTMLElement | null = screen.getAllByText("Mer")[0];
+    while (dates && !dates.style.left) {
+      dates = dates.parentElement;
+    }
+    expect(dates?.style.left).toBe("-120px");
+
+    scrollTo.mockClear();
+    await user.click(iconButton("VisibilityOutlined"));
+    await screen.findByText("piano terra");
+    expect(scrollTo.mock.calls).toContainEqual([120, 0]);
+
+    scrollTo.mockClear();
+    act(() => { store.dispatch({ type: "table/scrollX", payload: 40 }); });
+    expect(scrollTo.mock.calls).toEqual([[40, 0]]);
   });
 
   it("goes to the next and the previous period", async () => {
@@ -68,6 +138,8 @@ describe("calendar", () => {
     ["2027-12-20", "Dic 2027 - Gen 2028"],
     ["2027-05-01", "Mag 2027"],
     ["2027-06-15", "Giu - Lug 2027"],
+    ["2027-07-15", "Lug - Ago 2027"],
+    ["2027-09-01", "Set 2027"],
   ])("names the period that starts on %s", async (date, title) => {
     const { store } = await startApp("/app/table");
     const { changeDate } = await import("../../src/redux/tableSlice");
@@ -84,6 +156,11 @@ describe("calendar", () => {
 
     await waitFor(() => expect(periods(api)).toContain("from=2027-03-25&to=2027-04-23"));
     await waitFor(() => expect(screen.queryByRole("gridcell")).not.toBeInTheDocument());
+
+    await user.click(await screen.findByRole("button", { name: "Mar - Apr 2027" }));
+    await screen.findByRole("gridcell", { name: "25" });
+    await user.keyboard("{Escape}");
+    await waitFor(() => expect(screen.queryByRole("gridcell")).not.toBeInTheDocument());
   });
 
   it("shows the panoramic view and goes back", async () => {
@@ -93,6 +170,19 @@ describe("calendar", () => {
     await user.click(iconButton("VisibilityOutlined"));
     expect(await screen.findByText("piano terra")).toBeInTheDocument();
     expect(queryTile("Mario Rossi")).not.toBeInTheDocument();
+
+    // each night takes the second half of its day and the first half of the next one
+    const { default: theme } = await import("../../src/components/m3/theme");
+    const halves = (color: string) => {
+      const example = document.createElement("i");
+      example.style.backgroundColor = color;
+      return Array.from(document.querySelectorAll<HTMLElement>("body *"))
+        .filter(element => window.getComputedStyle(element).backgroundColor === example.style.backgroundColor).length;
+    };
+    // Mario Rossi: three nights. Elena Ricci: the last three days shown
+    expect(halves(theme.palette.booking1Container.main)).toBe(6 + 5);
+    // Giulia Bianchi: came two days before the first day shown, leaves on the third
+    expect(halves(theme.palette.booking2Container.main)).toBe(5);
 
     await user.click(iconButton("ViewAgendaOutlined"));
     expect(await findTile("Mario Rossi")).toBeInTheDocument();
@@ -133,7 +223,125 @@ describe("calendar", () => {
   });
 });
 
+describe("signs on a tile", () => {
+  type Change = (api: FakeApi) => void;
+  const board = { BB: "FreeBreakfastOutlined", HB: "RestaurantOutlined", RO: "BedOutlined" };
+
+  it.each<[string, "error" | "warning" | null, keyof typeof board, boolean, Change?]>([
+    ["Mario Rossi", null, "BB", false],
+    ["Maria Teresa Colonna", null, "BB", false],
+    ["Giulia Bianchi", null, "HB", false],
+    ["Luca D'Angelo", "error", "BB", false],
+    ["Anna Verdi", "warning", "RO", false],
+    ["Sofia Greco", null, "RO", false],
+    ["Hans Müller", null, "BB", true],
+    ["Giulia Bianchi", "error", "HB", false, ({ data }) => { data.bookings[1].tiles[0].clients.splice(1); }],
+    ["Hans Müller", null, "BB", false, ({ data }) => { data.bookings[5].depositConfirmed = true; }],
+    ["Hans Müller", null, "BB", false, ({ data }) => { data.bookings[5].isBankTransfer = false; }],
+    ["Hans Müller", null, "BB", false, ({ data }) => { data.bookings[5].deposit = 0; }],
+  ])("of %s: alert %s, board %s, unpaid transfer %s", async (name, alert, meals, unpaid, prepare) => {
+    const { user } = await startApp("/app/table", { prepare });
+    const title = await findTile(name);
+    const tile = title.closest(".MuiBadge-root") as HTMLElement;
+    const { default: theme } = await import("../../src/components/m3/theme");
+    const colors = { error: theme.palette.error.light, warning: theme.palette.warning.dark };
+
+    const badge = window.getComputedStyle(tile.querySelector(".MuiBadge-badge") as HTMLElement).backgroundColor;
+    const expected = document.createElement("i");
+    expected.style.backgroundColor = alert ? colors[alert] : "";
+    expect(["", "rgba(0, 0, 0, 0)", "transparent"].includes(badge) ? "" : badge).toBe(expected.style.backgroundColor);
+
+    await user.click(title);
+    const details = await screen.findByRole("presentation");
+    for (const place of [tile, details]) {
+      expect(Object.values(board).filter(icon => within(place).queryByTestId(`${icon}Icon`))).toEqual([board[meals]]);
+      expect(within(place).queryAllByTestId("CreditCardOffIcon").length > 0).toBe(unpaid);
+    }
+  });
+});
+
+describe("menu of a tile", () => {
+  // an open menu hides the one behind it from assistive technology
+  const menus = () => screen.queryAllByRole("menu", { hidden: true });
+
+  it("opens where the mouse is, instead of the menu of the browser", async () => {
+    const { user } = await startApp("/app/table");
+    const tile = await findTile("Mario Rossi");
+    // false: the menu of the browser stays closed
+    expect(fireEvent.contextMenu(tile, { clientX: 200, clientY: 150 })).toBe(false);
+    const menu = await screen.findByRole("menu");
+    expect((menu.closest(".MuiPaper-root") as HTMLElement).style).toMatchObject({ top: "150px", left: "200px" });
+
+    await user.keyboard("{Escape}");
+    await waitFor(() => expect(menus()).toHaveLength(0));
+  });
+
+  it("shows the colours only while they are pointed at", async () => {
+    await startApp("/app/table");
+    const tile = await findTile("Mario Rossi");
+    fireEvent.contextMenu(tile);
+    const colors = await screen.findByRole("menuitem", { name: "Assegna colore" });
+    fireEvent.mouseEnter(colors);
+    await waitFor(() => expect(menus()).toHaveLength(2));
+    fireEvent.mouseEnter(screen.getByText("Rimuovi occupazione").closest("[role=menuitem]") as HTMLElement);
+    await waitFor(() => expect(menus()).toHaveLength(1));
+
+    fireEvent.mouseEnter(colors);
+    await waitFor(() => expect(menus()).toHaveLength(2));
+    fireEvent.click(within(menus()[1]).getAllByRole("button", { hidden: true })[2]);
+    await waitFor(() => expect(menus()).toHaveLength(0));
+
+    // the colours do not come back by themselves
+    fireEvent.contextMenu(tile);
+    await waitFor(() => expect(menus()).toHaveLength(1));
+  });
+});
+
 describe("assigning rooms", () => {
+  it("moves the tile with the mouse, and lets it go back", async () => {
+    const { store } = await startApp("/app/table");
+    vi.stubGlobal("scrollY", 20);
+    const title = await findTile("Mario Rossi");
+    act(() => { store.dispatch({ type: "table/scrollX", payload: 30 }); });
+    const moveBy = (movementX: number, movementY: number) => {
+      const event = mouseMove(movementX, movementY);
+      fireEvent(title, event);
+      return event.defaultPrevented;
+    };
+
+    grab(title);
+    let tile = title;
+    while (!tile.style.translate) {
+      tile = tile.parentElement as HTMLElement;
+    }
+    expect(tile.style.translate).toBe("-30px -20px");
+    expect(tile).toHaveStyle({ position: "fixed" });
+    // no text is selected on the way
+    expect(moveBy(100, 50)).toBe(true);
+    // the first move starts again from the place of the tile
+    const start = tile.style.translate.split(" ").map(Number.parseFloat);
+    fireEvent(window, mouseMove(7, -3));
+    expect(tile.style.translate).toBe(`${start[0] + 7}px ${start[1] - 3}px`);
+
+    dropOn(await findTile("Giulia Bianchi"));
+    expect(tile.style.translate).toBe("-30px -20px");
+    expect(tile).toHaveStyle({ position: "fixed" });
+    fireEvent.transitionEnd(tile);
+    expect(tile).toHaveStyle({ position: "relative" });
+
+    fireEvent(window, mouseMove(7, -3));
+    expect(tile.style.translate).toBe("-30px -20px");
+  });
+
+  it("lets a tile go when its page is left", async () => {
+    const { user, store } = await startApp("/app/table");
+    grab(await findTile("Mario Rossi"));
+    expect(store.getState().tiles.grabbedTile).toBeDefined();
+    await user.click(iconButton("VisibilityOutlined"));
+    await screen.findByText("piano terra");
+    expect(store.getState().tiles.grabbedTile).toBeUndefined();
+  });
+
   it("moves a tile to another room and saves it", async () => {
     const { user, api, store } = await startApp("/app/table");
     const tile = await findTile("Mario Rossi");
@@ -164,6 +372,26 @@ describe("assigning rooms", () => {
     await waitFor(() => expect(dropZones()).toHaveLength(0));
     expect(store.getState().tiles.data["1-1"].roomId).toBe(2);
     expect(screen.queryByTestId("SaveIcon")).not.toBeInTheDocument();
+  });
+
+  it("does not drop a tile with the right button", async () => {
+    const { store } = await startApp("/app/table");
+    const tile = await findTile("Mario Rossi");
+    grab(tile);
+    await waitFor(() => expect(dropZones()).not.toEqual([]));
+    fireEvent.mouseUp(dropZones()[0], { button: 2 });
+    fireEvent.mouseUp(notAssigned(), { button: 2 });
+    expect(store.getState().tiles.roomChanges).toEqual({});
+  });
+
+  it("hides the buttons while it saves", async () => {
+    const { user } = await startApp("/app/table");
+    const sent = hold("assignments");
+    grab(await findTile("Mario Rossi"));
+    dropOn(notAssigned());
+    await user.click(await findIconButton("Save"));
+    await waitFor(() => expect(screen.queryByTestId("SaveIcon")).not.toBeInTheDocument());
+    expect(sent).toEqual(["POST"]);
   });
 
   it("does not grab a tile with the right button", async () => {
@@ -297,18 +525,38 @@ describe("details of a tile", () => {
     expect(details.getByText(tooMany)).toBeInTheDocument();
   });
 
+  it("speaks of one person, and of no room when there is none", async () => {
+    const { details } = await openDetails("Sofia Greco", ({ data }) => { data.bookings[9].tiles[0].clients.splice(1); });
+    expect(details.getByText("1 persona")).toBeInTheDocument();
+    expect(details.queryByText(/undefined/)).not.toBeInTheDocument();
+  });
+
+  it("does not lead to a booking without guests", async () => {
+    const { details } = await openDetails("Mario Rossi", ({ data }) => { data.bookings[0].tiles[0].clients = []; });
+    expect(details.queryByRole("button", { name: "Mostra prenotazione" })).not.toBeInTheDocument();
+  });
+
   it("leads to the booking", async () => {
-    const { details, user, path, store } = await openDetails("Mario Rossi");
+    const { details, user, path, store } = await openDetails("Anna Verdi");
     await user.click(await details.findByRole("button", { name: "Mostra prenotazione" }));
 
-    expect(path()).toBe("/app/bookings/2027-03-10/1");
-    expect(store.getState().bookingsForm).toEqual({ from: "2027-03-10", to: "2027-03-13", name: "" });
+    expect(path()).toBe("/app/bookings/2027-03-15/4");
+    expect(store.getState().bookingsForm).toEqual({ from: "2027-03-15", to: "2027-03-18", name: "" });
   });
 
   it("closes with Escape", async () => {
     const { user } = await openDetails("Mario Rossi");
     await user.keyboard("{Escape}");
     await waitFor(() => expect(screen.queryByRole("presentation")).not.toBeInTheDocument());
+  });
+
+  it("can not free the room of a tile without one, and closes the menu", async () => {
+    const { user } = await openDetails("Sofia Greco");
+    await user.click(iconButton("MoreVertOutlined", screen.getByRole("presentation")));
+    expect(await screen.findByRole("menuitem", { name: "Rimuovi occupazione" })).toHaveAttribute("aria-disabled", "true");
+    await user.keyboard("{Escape}");
+    await waitFor(() => expect(screen.queryByRole("menuitem")).not.toBeInTheDocument());
+    expect(screen.getByText("Ospiti")).toBeVisible();
   });
 
   it("has the same menu as the tile", async () => {

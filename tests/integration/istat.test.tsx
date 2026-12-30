@@ -88,11 +88,43 @@ describe("ISTAT", () => {
     const back = await findIconButton("ArrowBackOutlined");
     expect(screen.queryByText(/presenze (precedenti|attuali)/)).not.toBeInTheDocument();
     expect(screen.queryByText(/arrivi|partenze/)).not.toBeInTheDocument();
+    // two empty rows in each list, and nothing to add to
+    expect(screen.getAllByTestId("SwapHorizOutlinedIcon")).toHaveLength(4);
+    expect(screen.queryByTestId("AddOutlinedIcon")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Accetta" })).not.toBeInTheDocument();
 
     await user.click(back);
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     endTransition(back);
     await waitFor(() => expect(path()).toBe("/app/tools"));
+  });
+
+  it("offers to add entries only once the places are known", async () => {
+    const { user } = await startApp("/app/tools");
+    hold("istat/countries");
+    await user.click(await screen.findByText("ISTAT"));
+    await screen.findByText("Germania", { selector: ".MuiTypography-titleLarge" });
+    // only for the provinces
+    await waitFor(() => expect(addButtons()).toHaveLength(1));
+  });
+
+  it("colours the title of a list only while its entries are under it", async () => {
+    await openIstat();
+    const { default: theme } = await import("../../src/components/m3/theme");
+    const title = screen.getByText("Italiani").parentElement as HTMLElement;
+    let list = row("MI");
+    const scroll = (top: number) => {
+      list.scrollTop = top;
+      fireEvent.scroll(list);
+    };
+    expect(title).toHaveStyle({ backgroundColor: theme.palette.surfaceContainerLow.main });
+    while (window.getComputedStyle(list).overflowY !== "auto") {
+      list = list.parentElement as HTMLElement;
+    }
+    scroll(1);
+    expect(title).toHaveStyle({ backgroundColor: theme.palette.surfaceVariant.main });
+    scroll(0);
+    expect(title).toHaveStyle({ backgroundColor: theme.palette.surfaceContainerLow.main });
   });
 
   it("stays on the page when the movements could not be sent", async () => {
@@ -183,6 +215,37 @@ describe("ISTAT", () => {
     await screen.findByRole("dialog");
     await app.user.click(fields().targa);
     expect((await screen.findAllByRole("option", { hidden: true })).map(option => option.textContent)).toEqual(["BO", "NA", "TO"]);
+    expect(fields().arrivals).toHaveAttribute("min", "0");
+    expect(fields().departures).toHaveAttribute("min", "0");
+  });
+
+  it("offers the place of the entry that is changed, in its order", async () => {
+    const app = await openIstat();
+    await app.user.click(iconButton("EditOutlined", row("MI")));
+    await screen.findByRole("dialog");
+    await app.user.click(fields().targa);
+    expect((await screen.findAllByRole("option", { hidden: true })).map(option => option.textContent)).toEqual(["BO", "MI", "NA", "TO"]);
+  });
+
+  it("opens and closes the places", async () => {
+    const app = await openIstat();
+    await waitFor(() => expect(addButtons()).toHaveLength(2));
+    await app.user.click(addButtons()[0]);
+    const dialog = within(await screen.findByRole("dialog"));
+    // the arrow to open them is not there
+    expect(screen.queryByTestId("ArrowDropDownIcon")).not.toBeInTheDocument();
+    await app.user.click(fields().targa);
+    const paper = (await screen.findAllByRole("option", { hidden: true }))[0].closest(".MuiPaper-root") as HTMLElement;
+    await waitFor(() => expect(paper).toHaveClass("opening"));
+    // the end of the opening does not close them
+    endTransition(paper);
+    expect(screen.getAllByRole("option", { hidden: true })).toHaveLength(3);
+
+    await app.user.click(fields().arrivals);
+    await waitFor(() => expect(paper).not.toHaveClass("opening"));
+    endTransition(paper);
+    await waitFor(() => expect(screen.queryByRole("option", { hidden: true })).not.toBeInTheDocument());
+    expect(dialog.getByRole("combobox")).toHaveValue("");
   });
 
   it("changes an entry", async () => {
@@ -221,8 +284,16 @@ describe("ISTAT", () => {
 
   it("deletes an entry", async () => {
     const app = await openIstat();
-    await app.user.click(iconButton("DeleteOutlineOutlined", row("RM")));
-    endTransition(row("RM"));
+    const deleted = row("RM");
+    // the end of another animation takes nothing away
+    endTransition(deleted);
+    expect(deleted.style.height).toBe("");
+    await app.user.click(iconButton("DeleteOutlineOutlined", deleted));
+    // the space closes, then the entry goes away
+    expect(deleted.style.height).toBe("0px");
+    expect(row("MI").style.height).toBe("");
+    expect(row("RM")).toBeInTheDocument();
+    endTransition(deleted);
 
     await waitFor(() => expect(screen.queryByText("RM")).not.toBeInTheDocument());
     expect(screen.getByText("15 presenze attuali")).toBeInTheDocument();

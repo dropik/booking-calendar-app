@@ -4,7 +4,9 @@ import { declareValuePlugin, PluginKind } from "@stryker-mutator/api/plugin";
 const STYLE_PROPS = new Set([
   "sx", "style", "styles", "elevation", "spacing", "variant", "className", "size", "color", "PaperProps", "MenuProps", "slotProps",
   "anchorOrigin", "transformOrigin", "timeout", "easing", "transitionDuration", "heightRem", "floating", "direction", "alignItems",
-  "justifyContent", "fullWidth", "disableElevation", "autoComplete", "data-testid", "SlideProps", "TransitionProps",
+  "justifyContent", "fullWidth", "disableElevation", "autoComplete", "data-testid", "width", "SlideProps", "TransitionProps", "MenuListProps", "PopperProps",
+  // round corners, lines and halves of days at the ends of a row
+  "isFirst", "isLast", "cropLeft", "cropRight",
 ]);
 
 export const strykerPlugins = [

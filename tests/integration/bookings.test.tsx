@@ -139,6 +139,7 @@ describe("search of bookings", () => {
     // in the list, above the stays and in both of them
     expect(screen.getAllByText(`${italianDate(from)} - ${italianDate(to)}`)).toHaveLength(4);
     expect(screen.queryByRole("button", { name: "Mostra prenotazione" })).not.toBeInTheDocument();
+    expect(screen.queryByTestId("MoreVertOutlinedIcon")).not.toBeInTheDocument();
     expect(api.callsTo("GET", "bookings/5").map(call => call.path)).toEqual(["bookings/5?from=2027-03-12"]);
     expect(api.callsTo("GET", "clients/by-tile")).toEqual([]);
   });

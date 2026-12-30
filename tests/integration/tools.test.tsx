@@ -14,7 +14,15 @@ describe("city tax", () => {
     expect(await screen.findByText("42 presenze")).toBeInTheDocument();
     expect(screen.getByText("5 presenze")).toBeInTheDocument();
     expect(screen.getByText("3 presenze")).toBeInTheDocument();
+    expect(["Regolari", "Bambini <14", "Permanenze >10 giorni"].map(name => screen.getByText(name).nextSibling?.textContent))
+      .toEqual(["42 presenze", "5 presenze", "3 presenze"]);
     expect(api.callsTo("GET", "city-tax").map(({ path }) => path)).toEqual(["city-tax?from=2027-02-01&to=2027-02-28"]);
+  });
+
+  it("is calculated for the period that is there at the start", async () => {
+    const { user, api } = await startApp("/app/tools");
+    await user.click(screen.getByRole("button", { name: "Calcola" }));
+    await waitFor(() => expect(api.callsTo("GET", "city-tax").map(({ path }) => path)).toEqual(["city-tax?from=2027-03-10&to=2027-03-11"]));
   });
 
   it("is calculated for days chosen in the calendar", async () => {
@@ -24,6 +32,20 @@ describe("city tax", () => {
     await user.click(screen.getByRole("button", { name: "Calcola" }));
 
     await waitFor(() => expect(api.callsTo("GET", "city-tax").map(({ path }) => path)).toEqual(["city-tax?from=2027-03-20&to=2027-03-25"]));
+  });
+
+  it.each([
+    ["Al", "2027-03-01", "2027-03-31", "from=2027-03-10&to=2027-03-31"],
+    ["Dal", "2027-04-01", "2027-03-02", "from=2027-03-02&to=2027-03-11"],
+  ])("is calculated once a wrong date in \"%s\" is corrected", async (label, wrong, corrected, period) => {
+    const { user, api } = await startApp("/app/tools");
+    await enterDate(user, screen.getByLabelText(label), wrong);
+    // under both dates
+    await waitFor(() => expect(screen.getAllByText("Periodo non valido")).toHaveLength(2));
+    await enterDate(user, screen.getByLabelText(label), corrected);
+    await waitFor(() => expect(screen.queryByText("Periodo non valido")).not.toBeInTheDocument());
+    await user.click(screen.getByRole("button", { name: "Calcola" }));
+    await waitFor(() => expect(api.callsTo("GET", "city-tax").map(({ path }) => path)).toEqual([`city-tax?${period}`]));
   });
 
   it("is not calculated for a period that ends before it starts", async () => {
@@ -107,6 +129,27 @@ describe("receipt of the police", () => {
       expect.objectContaining({ path: "police/ricevuta?date=2027-03-05", authorization: "Bearer access-1" })
     ]);
     expect(await screen.findByRole("button", { name: "Scarica ricevuta" })).toBeInTheDocument();
+    expect(screen.queryByRole("progressbar")).not.toBeInTheDocument();
+
+    // and once more
+    await enterDate(user, screen.getAllByRole("textbox")[0], "2027-03-06");
+    expect(download).toHaveBeenCalledOnce();
+    await ask();
+    await waitFor(() => expect(download.mock.calls.slice(1)).toEqual([["blob:fake", "polizia-ricevuta-2027-03-06.pdf"]]));
+  });
+
+  it("is asked for as a PDF, and the new token as JSON", async () => {
+    const { api, ask } = await askReceipt();
+    api.expireAccessToken();
+    const asked: (string | null)[] = [];
+    // no answer: the fake API answers after them
+    server.use(
+      http.get(url("police/ricevuta"), ({ request }) => { asked.push(request.headers.get("Accept")); }),
+      http.post(url("auth/refresh"), ({ request }) => { asked.push(request.headers.get("Content-Type")); }),
+    );
+    await ask();
+    await waitFor(() => expect(download).toHaveBeenCalledOnce());
+    expect(asked).toEqual(["application/pdf", "application/json", "application/pdf"]);
   });
 
   it("shows that it is being prepared", async () => {

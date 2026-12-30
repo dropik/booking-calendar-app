@@ -51,6 +51,11 @@ test.describe("calendar", () => {
     await expect(page.getByText("piano terra")).toBeVisible();
     await leave(page);
     await expect(page).toHaveScreenshot("panoramic.png");
+
+    await page.mouse.move(800, 450);
+    await page.mouse.wheel(5000, 0);
+    await leave(page);
+    await expect(page).toHaveScreenshot("panoramic-end.png");
   });
 
   test("closed floor", async ({ page, open }) => {
@@ -65,6 +70,23 @@ test.describe("calendar", () => {
     hold("users/current");
     await open("/app/table");
     await expect(page).toHaveScreenshot("calendar-loading.png");
+  });
+
+  test("bookings at the ends of the period", async ({ page, open, api }) => {
+    const [started, leaving] = ["2", "9"].map(id => api.data.bookings.find(booking => booking.id === id)!);
+    // before the first day, without a room
+    started.tiles[0].roomId = undefined;
+    // on the last day
+    leaving.to = "2027-04-08";
+    leaving.tiles[0].nights = 2;
+    await openCalendar(page, open);
+    await leave(page);
+    await expect(page).toHaveScreenshot("calendar-started-earlier.png");
+
+    await page.mouse.move(800, 450);
+    await page.mouse.wheel(5000, 0);
+    await leave(page);
+    await expect(page).toHaveScreenshot("calendar-leaving-last-day.png");
   });
 
   test("without bookings", async ({ page, open, api }) => {

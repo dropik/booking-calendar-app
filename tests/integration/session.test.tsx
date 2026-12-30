@@ -209,6 +209,18 @@ describe("navigation", () => {
     expect(store.getState().drawer.open).toBe(false);
   });
 
+  it("opens the settings from the user menu", async () => {
+    const { user, path } = await startApp("/app/tools", { prepare: ({ data }) => { data.user.visibleName = undefined; } });
+    await user.click(await findIconButton("AccountCircleOutlined"));
+    expect(await screen.findByText("reception")).toBeInTheDocument();
+    await user.keyboard("{Escape}");
+    await waitFor(() => expect(screen.queryByText("reception")).not.toBeInTheDocument());
+
+    await user.click(await findIconButton("AccountCircleOutlined"));
+    await user.click(await findIconButton("Settings"));
+    expect(path()).toBe("/app/settings");
+  });
+
   it("starts every page from its top", async () => {
     const { user, store } = await startApp("/app/tools");
     act(() => { store.dispatch({ type: "scroll/set", payload: { top: 50 } }); });
