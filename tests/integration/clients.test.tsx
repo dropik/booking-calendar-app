@@ -43,8 +43,9 @@ describe("search of guests", () => {
   it("shows where a guest was born", async () => {
     const { user } = await startApp("/app/clients");
     await user.type(screen.getByPlaceholderText("Cerca cliente"), "mario");
-    expect(await screen.findByText("Mario Rossi")).toBeInTheDocument();
-    expect(screen.getByText("Forlì (FC) - Italia")).toBeInTheDocument();
+    // the guests found for the first letters can still be there for a moment
+    await waitFor(() => expect(screen.getByText("Forlì (FC) - Italia")).toBeInTheDocument());
+    expect(screen.getByText("Mario Rossi")).toBeInTheDocument();
   });
 
   it("closes the details and clears the search", async () => {

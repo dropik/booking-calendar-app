@@ -22,6 +22,8 @@ function dropOn(target: HTMLElement): void {
   fireEvent.mouseUp(target, { button: 0 });
 }
 
+const dayNames = () => screen.getAllByText(/^(Lun|Mar|Mer|Gio|Ven|Sab|Dom)$/).map(day => day.parentElement?.textContent);
+
 /** jsdom knows no distances. */
 function mouseMove(movementX: number, movementY: number): MouseEvent {
   return Object.defineProperties(new MouseEvent("mousemove", { bubbles: true, cancelable: true }), {
@@ -52,11 +54,63 @@ describe("calendar", () => {
   it("names every day", async () => {
     await startApp("/app/table");
     await findTile("Mario Rossi");
-    const days = screen.getAllByText(/^(Lun|Mar|Mer|Gio|Ven|Sab|Dom)$/).map(day => day.parentElement?.textContent);
+    const days = dayNames();
     expect(days).toHaveLength(30);
     expect(days.slice(0, 5)).toEqual(["Mer10", "Gio11", "Ven12", "Sab13", "Dom14"]);
     expect(days.slice(17, 20)).toEqual(["Sab27", "Dom28", "Lun29"]);
     expect(days.pop()).toBe("Gio8");
+  });
+
+  it("removes the word Camera also when it is written small", async () => {
+    await startApp("/app/table", { prepare: ({ data }) => { data.floors[0].rooms[0].type = "camera Doppia"; } });
+    await findTile("Mario Rossi");
+    expect(screen.getByText("101").parentElement).toHaveTextContent(/^101Doppia$/);
+  });
+
+  it("shows empty rows as long as there are no floors", async () => {
+    const { api } = await startApp("/app/table", { prepare: ({ data }) => {
+      data.floors = [];
+      data.bookings = [];
+    } });
+    await waitFor(() => expect(api.callsTo("GET", "bookings")).toHaveLength(1));
+    expect(document.querySelectorAll(".MuiSkeleton-root").length).toBeGreaterThan(4);
+  });
+
+  it("shows a booking that arrives on the last day", async () => {
+    await startApp("/app/table", { prepare: ({ data }) => {
+      const [booking] = data.bookings;
+      booking.from = booking.tiles[0].from = "2027-04-08";
+      booking.to = "2027-04-11";
+    } });
+    expect(await findTile("Mario Rossi")).toBeInTheDocument();
+  });
+
+  it("hides a booking without a room that arrives after the last day", async () => {
+    const { store } = await startApp("/app/table", { prepare: ({ data }) => {
+      const greco = data.bookings.find(({ name }) => name === "Sofia Greco");
+      greco!.from = greco!.tiles[0].from = "2027-03-25";
+      greco!.to = "2027-03-28";
+    } });
+    expect(await findTile("Sofia Greco")).toBeInTheDocument();
+    const { updateColums } = await import("../../src/redux/tableSlice");
+    act(() => { store.dispatch(updateColums({ columns: 15 })); });
+    expect(queryTile("Sofia Greco")).not.toBeInTheDocument();
+  });
+
+  it("shows a room that was added in the meantime", async () => {
+    const { api, store } = await startApp("/app/table");
+    await findTile("Mario Rossi");
+    api.data.floors[0].rooms.push({ id: 6, floorId: 1, number: "104", type: "Camera Matrimoniale" });
+    api.data.floors.push({ id: 3, name: "secondo piano", rooms: [{ id: 7, floorId: 3, number: "301", type: "Suite" }] });
+    const { api: requests } = await import("../../src/api");
+    act(() => { void store.dispatch(requests.endpoints.getCurrentUser.initiate(null, { forceRefetch: true })); });
+    expect(await screen.findByText("104")).toBeInTheDocument();
+    expect(screen.getByText("301")).toBeInTheDocument();
+
+    grab(await findTile("Mario Rossi"));
+    // 101, 103 and the two new ones
+    await waitFor(() => expect(dropZones()).toHaveLength(4));
+    dropOn(notAssigned());
   });
 
   it("shows that the bookings are on their way", async () => {
@@ -132,6 +186,8 @@ describe("calendar", () => {
     expect(await screen.findByText("Mar 2027")).toBeInTheDocument();
     await waitFor(() => expect(queryTile("Elena Ricci")).not.toBeInTheDocument());
     expect(periods(api)).toContain("from=2027-03-10&to=2027-03-24");
+    expect(dayNames()).toHaveLength(15);
+    expect(dayNames().pop()).toBe("Mer24");
   });
 
   it.each([
@@ -183,6 +239,13 @@ describe("calendar", () => {
     expect(halves(theme.palette.booking1Container.main)).toBe(6 + 5);
     // Giulia Bianchi: came two days before the first day shown, leaves on the third
     expect(halves(theme.palette.booking2Container.main)).toBe(5);
+    expect(screen.queryByRole("progressbar")).not.toBeInTheDocument();
+
+    await user.click(iconButton("ChevronRightOutlined"));
+    // Elena Ricci: three more nights, and the morning of the first day shown
+    await waitFor(() => expect(halves(theme.palette.booking1Container.main)).toBe(7));
+    await user.click(iconButton("ChevronLeftOutlined"));
+    await waitFor(() => expect(halves(theme.palette.booking1Container.main)).toBe(6 + 5));
 
     await user.click(iconButton("ViewAgendaOutlined"));
     expect(await findTile("Mario Rossi")).toBeInTheDocument();
@@ -360,6 +423,13 @@ describe("assigning rooms", () => {
     expect(dropZones()).toHaveLength(0);
     await waitFor(() => expect(screen.queryByTestId("SaveIcon")).not.toBeInTheDocument());
     await waitFor(() => expect(screen.queryByText("Modifiche salvate!")).not.toBeInTheDocument(), { timeout: 5000 });
+  });
+
+  it("offers free rooms for a booking that started before the first day", async () => {
+    await startApp("/app/table");
+    grab(await findTile("Giulia Bianchi"));
+    // 101, 103 and 202 are free until the 12th, 102 is not
+    await waitFor(() => expect(dropZones()).toHaveLength(3));
   });
 
   it("does not move a tile dropped outside of the free rooms", async () => {

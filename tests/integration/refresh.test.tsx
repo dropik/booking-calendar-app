@@ -5,7 +5,8 @@ import { NOW } from "../fake-api";
 import { findTile, queryTile, startApp } from "./app";
 
 describe("bookings are asked again", () => {
-  it("when the window gets the focus", async () => {
+  // in one test: Redux Toolkit listens only for the first store that is created
+  it("when the window gets the focus and when the connection is back", async () => {
     const { api } = await startApp("/app/table");
     await findTile("Mario Rossi");
     api.data.bookings[0].name = "Bruno Gialli";
@@ -14,6 +15,10 @@ describe("bookings are asked again", () => {
 
     expect(await findTile("Bruno Gialli")).toBeInTheDocument();
     expect(queryTile("Mario Rossi")).not.toBeInTheDocument();
+
+    api.data.bookings[0].name = "Dario Blu";
+    fireEvent(window, new Event("online"));
+    expect(await findTile("Dario Blu")).toBeInTheDocument();
   });
 
   it.each([
