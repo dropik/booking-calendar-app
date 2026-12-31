@@ -2,14 +2,11 @@ import React, { forwardRef } from "react";
 import { alpha, styled } from "@mui/material/styles";
 import Typography from "@mui/material/Typography";
 
-import { M3StateLayer } from "./M3Tints";
 import Select, { SelectProps } from "@mui/material/Select";
 
-export type M3SelectboxProps = SelectProps<number> & {
-  focused?: boolean,
-};
+import stateLayer from "./stateLayer";
 
-const CustomizedSelect = styled(Select<number>)<M3SelectboxProps>(({ theme }) => ({
+const CustomizedSelect = styled(Select<number>)(({ theme }) => ({
   textTransform: "none",
   height: "2.5rem",
   borderRadius: "1.25rem",
@@ -28,10 +25,7 @@ const CustomizedSelect = styled(Select<number>)<M3SelectboxProps>(({ theme }) =>
   "& .MuiOutlinedInput-notchedOutline": {
     border: "none !important",
   },
-  "& .state-layer": {
-    backgroundColor: theme.palette.primary.main,
-    opacity: 0
-  },
+  ...stateLayer(theme, theme.palette.primary.main),
   "& .MuiSvgIcon-root": {
     fontSize: "1.125rem",
     color: theme.palette.onSurface.main,
@@ -41,35 +35,20 @@ const CustomizedSelect = styled(Select<number>)<M3SelectboxProps>(({ theme }) =>
   },
   "&:hover": {
     backgroundColor: "inherit",
-    ".state-layer": {
-      opacity: theme.opacities.hover
-    }
-  },
-  "&.focused .state-layer, :focus-visible .state-layer, &.Mui-focused .state-layer": {
-    opacity: theme.opacities.focus
-  },
-  "&:active .state-layer": {
-    opacity: theme.opacities.press
   }
 }));
 
-const M3Selectbox = forwardRef<HTMLInputElement, M3SelectboxProps>(function M3Selectbox({ focused, children, ...props }, ref): React.JSX.Element {
+const M3Selectbox = forwardRef<HTMLInputElement, SelectProps<number>>(function M3Selectbox(props, ref): React.JSX.Element {
   return (
     <CustomizedSelect
-      className={focused ? "focused" : ""}
       ref={ref}
       renderValue={(value) => (
-        <>
-          <Typography variant="labelLarge">
-            {`${value} Giorni`}
-          </Typography>
-          <M3StateLayer />
-        </>
+        <Typography variant="labelLarge">
+          {`${value} Giorni`}
+        </Typography>
       )}
       {...props}
-    >
-      {children}
-    </CustomizedSelect>
+    />
   );
 });
 

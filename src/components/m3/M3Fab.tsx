@@ -2,7 +2,7 @@ import React from "react";
 import { styled, ThemePalettes } from "@mui/material/styles";
 import Fab, { FabProps } from "@mui/material/Fab";
 
-import { M3StateLayer } from "./M3Tints";
+import stateLayer from "./stateLayer";
 
 type ColorCombination = "primary" | "surface";
 
@@ -41,10 +41,7 @@ const CustomizedFab = styled(Fab, {
     textTransform: "none",
     backgroundColor: `${theme.palette[container][lighting]} !important`,
     color: theme.palette[color][lighting],
-    "& .state-layer": {
-      backgroundColor: theme.palette.primary[lighting],
-      opacity: 0
-    },
+    ...stateLayer(theme, theme.palette.primary[lighting]),
     boxShadow,
     height: length,
     width: length,
@@ -54,30 +51,16 @@ const CustomizedFab = styled(Fab, {
     marginBottom: "1rem",
     ":hover": {
       boxShadow: theme.shadows[elevation === "normal" ? 4 : 2],
-      "& .state-layer": {
-        opacity: theme.opacities.hover
-      }
     },
     ":focus-visible": {
       boxShadow,
-      "& .state-layer": {
-        opacity: theme.opacities.focus
-      }
     },
     ":active": {
       boxShadow,
-      "& .state-layer": {
-        opacity: theme.opacities.press
-      }
     }
   });
 });
 
 export default function M3Fab(props: M3FabProps): React.JSX.Element {
-  return (
-    <CustomizedFab {...props} disableFocusRipple>
-      <M3StateLayer />
-      {props.children}
-    </CustomizedFab>
-  );
+  return <CustomizedFab {...props} disableFocusRipple />;
 }
