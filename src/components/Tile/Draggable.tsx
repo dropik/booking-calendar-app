@@ -5,7 +5,6 @@ import Box from "@mui/material/Box";
 import { useAppDispatch, useAppSelector } from "../../redux/hooks";
 import { grab, drop, TileData } from "../../redux/tilesSlice";
 import { TileContext } from "./context";
-import { M3SurfaceTint } from "../m3/M3Tints";
 
 type DraggableProps = {
   children: React.ReactNode
@@ -134,7 +133,11 @@ function DraggableWrappee({ children, data }: DraggableWrappeeProps): React.JSX.
     }}>
       {startedGrabbing ? <ScrollLeftChangeListener onScrollLeftChange={setScrollLeft} /> : null}
       { children }
-      <M3SurfaceTint sx={{
+      <Box sx={{
+        position: "absolute",
+        inset: 0,
+        borderRadius: "inherit",
+        pointerEvents: "none",
         backgroundColor: theme.palette.primary.light,
         opacity: 0,
         transition: theme.transitions.create(["opacity"], {

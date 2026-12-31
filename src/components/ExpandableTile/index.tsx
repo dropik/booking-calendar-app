@@ -5,7 +5,6 @@ import ExpandableTileContext from "./context";
 import Container from "./Container";
 import Header from "./Header";
 import Details from "./Details";
-import Tint from "./Tint";
 import PopupVariation from "./PopupVariation";
 
 type ExpandableProps = {
@@ -34,7 +33,6 @@ export default memo(function ExpandableTile({ variant, anchorEl, onClose, isFirs
         <Container isFirst={isFirst}>
           <Header ref={headerRef} />
           <Details open={openDetails} />
-          <Tint />
         </Container>
       </PopupVariation>
     </ExpandableTileContext.Provider>

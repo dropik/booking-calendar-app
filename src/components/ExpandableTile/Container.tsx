@@ -17,7 +17,7 @@ export default function Container({ children, isFirst }: ContainerProps): React.
     <Box sx={{
       position: "relative",
       borderRadius: "0.75rem",
-      backgroundColor: theme.palette.surface.light,
+      backgroundColor: (variant === "popup" ? theme.palette.surface1 : theme.palette.surface2).main,
       color: variant === "popup" ? theme.palette.onSurface.light : theme.palette.onSurfaceVariant.light,
       boxShadow: theme.shadows[variant === "popup" ? 1 : 0],
       pointerEvents: "auto",

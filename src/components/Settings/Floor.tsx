@@ -23,7 +23,6 @@ import { show as showMessage } from "../../redux/snackbarMessageSlice";
 
 import M3FilledButton from "../m3/M3FilledButton";
 import M3IconButton from "../m3/M3IconButton";
-import { M3SurfaceTint } from "../m3/M3Tints";
 import Room from "./Room";
 import M3Dialog from "../m3/M3Dialog";
 import M3TextButton from "../m3/M3TextButton";
@@ -118,6 +117,7 @@ export default function Floor({ id, floor }: FloorProps): React.JSX.Element {
   return (
     <Stack>
       <Paper elevation={1} sx={{
+        backgroundColor: theme.palette.surface1.main,
         p: "1rem",
         position: "relative",
         borderRadius: "0.75rem",
@@ -184,18 +184,7 @@ export default function Floor({ id, floor }: FloorProps): React.JSX.Element {
                               elevation: 2,
                               sx: {
                                 borderRadius: "0.25rem",
-                                "::after": {
-                                  content: "' '",
-                                  position: "absolute",
-                                  top: 0,
-                                  left: 0,
-                                  right: 0,
-                                  bottom: 0,
-                                  zIndex: 999,
-                                  pointerEvents: "none",
-                                  backgroundColor: theme.palette.primary.light,
-                                  opacity: theme.opacities.surface2
-                                }
+                                backgroundColor: theme.palette.surface2.main
                               }
                             }
                           }
@@ -248,10 +237,6 @@ export default function Floor({ id, floor }: FloorProps): React.JSX.Element {
             }
           </Stack>
         )}
-        <M3SurfaceTint sx={{
-          backgroundColor: theme.palette.primary.light,
-          opacity: theme.opacities.surface1
-        }} />
       </Paper>
       <Stack>
         {roomIds.map((roomId) => <Room key={roomId} id={roomId} floorId={id} />)}

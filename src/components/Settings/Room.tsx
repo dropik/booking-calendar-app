@@ -153,18 +153,7 @@ export default function Room({ id, floorId }: RoomProps): React.JSX.Element {
                       elevation: 2,
                       sx: {
                         borderRadius: "0.25rem",
-                        "::after": {
-                          content: "' '",
-                          position: "absolute",
-                          top: 0,
-                          left: 0,
-                          right: 0,
-                          bottom: 0,
-                          zIndex: 999,
-                          pointerEvents: "none",
-                          backgroundColor: theme.palette.primary.light,
-                          opacity: theme.opacities.surface2
-                        }
+                        backgroundColor: theme.palette.surface2.main
                       }
                     }
                   }

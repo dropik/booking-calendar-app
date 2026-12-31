@@ -1,6 +1,6 @@
 import React from "react";
 import { createTheme, PaletteColor, PaletteColorOptions } from "@mui/material/styles";
-import { argbFromHex, ColorGroup, hexFromArgb, Scheme, themeFromSourceColor } from "@material/material-color-utilities";
+import { argbFromHex, argbFromRgb, ColorGroup, hexFromArgb, Scheme, themeFromSourceColor } from "@material/material-color-utilities";
 
 import components from "./components";
 
@@ -42,6 +42,16 @@ function makePaletteFromARGB(argb: number): PaletteColorOptions {
   };
 }
 
+/** The higher a surface is, the more of the primary colour it contains. */
+function makeRaisedSurface(primaryPart: number): PaletteColorOptions {
+  const mixChannel = (shift: number): number => {
+    const channel = (color: number): number => (color >> shift) & 0xff;
+    return Math.round(channel(light.surface) * (1 - primaryPart) + channel(light.primary) * primaryPart);
+  };
+
+  return makePaletteFromARGB(argbFromRgb(mixChannel(16), mixChannel(8), mixChannel(0)));
+}
+
 /** The names of a colour, of the text on it, of its container and of the text on the container. */
 type CustomPaletteNames<Name extends string> =
   Name | `on${Capitalize<Name>}` | `${Name}Container` | `on${Capitalize<Name>}Container`;
@@ -70,7 +80,8 @@ type M3Colors =
   CustomPaletteNames<keyof typeof customColors> |
   "surface" | "onSurface" | "surfaceVariant" | "onSurfaceVariant" |
   "surfaceContainerLowest" | "surfaceContainerLow" | "surfaceContainer" | "surfaceContainerHighest" | "surfaceDim" |
-  "outline" | "shadow" | "surfaceTint" | "inverseSurface" | "inverseOnSurface";
+  "surface1" | "surface2" | "surface3" | "surface5" |
+  "outline" | "shadow" | "inverseSurface" | "inverseOnSurface";
 
 type M3Typography =
   "displayLarge" | "displayMedium" | "displaySmall" |
@@ -115,10 +126,7 @@ declare module "@mui/material/styles" {
       disabled: number,
       disabledContainer: number,
       surface1: number,
-      surface2: number,
-      surface3: number,
-      surface4: number,
-      surface5: number
+      surface3: number
     };
 
     drawerWidth: string;
@@ -133,10 +141,7 @@ declare module "@mui/material/styles" {
       disabled?: number,
       disabledContainer?: number,
       surface1?: number,
-      surface2?: number,
-      surface3?: number,
-      surface4?: number,
-      surface5?: number
+      surface3?: number
     };
 
     drawerWidth?: string;
@@ -186,9 +191,13 @@ const theme = createTheme({
     surfaceContainerHighest: makePaletteFromARGB(themeObj.palettes.neutral.tone(90)),
     surfaceDim: makePaletteFromARGB(themeObj.palettes.neutral.tone(87)),
 
+    surface1: makeRaisedSurface(0.05),
+    surface2: makeRaisedSurface(0.08),
+    surface3: makeRaisedSurface(0.11),
+    surface5: makeRaisedSurface(0.14),
+
     outline: makePalette("outline"),
     shadow: makePalette("shadow"),
-    surfaceTint: makePalette("primary"),
     inverseSurface: makePalette("inverseSurface"),
     inverseOnSurface: makePalette("inverseOnSurface"),
     background: {
@@ -298,10 +307,7 @@ const theme = createTheme({
     disabled: 0.12,
     disabledContainer: 0.38,
     surface1: 0.05,
-    surface2: 0.08,
-    surface3: 0.11,
-    surface4: 0.12,
-    surface5: 0.14
+    surface3: 0.11
   },
 
   drawerWidth: "22.5rem",

@@ -47,7 +47,7 @@ export default function M3TargaAutocomplete<T, Multple extends boolean | undefin
             className: isOpening ? "opening" : undefined,
             elevation: isOpening ? 2 : 0,
             sx: {
-              backgroundColor: (theme) => theme.palette.surface.main,
+              backgroundColor: (theme) => theme.palette.surface5.main,
               transformOrigin: transformOrigin,
               transition: (theme) => theme.transitions.create(
                 ["transform", "opacity", "box-shadow"],
@@ -60,18 +60,6 @@ export default function M3TargaAutocomplete<T, Multple extends boolean | undefin
               "&.opening": {
                 transform: "scaleY(1)",
                 opacity: 1,
-              },
-              "&::after": {
-                position: "absolute",
-                zIndex: 99999,
-                pointerEvents: "none",
-                content: "' '",
-                top: 0,
-                left: 0,
-                right: 0,
-                bottom: 0,
-                backgroundColor: (theme) => theme.palette.primary.main,
-                opacity: (theme) => theme.opacities.surface5,
               },
               "& .MuiAutocomplete-listbox": {
                 overflowY: "overlay",

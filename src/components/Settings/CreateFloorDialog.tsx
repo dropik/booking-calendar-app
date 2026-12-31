@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from "react";
 
-import { useTheme } from "@mui/material/styles";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import TextField from "@mui/material/TextField";
@@ -11,11 +10,9 @@ import { api } from "../../api";
 
 import M3TextButton from "../m3/M3TextButton";
 import M3Fab from "../m3/M3Fab";
-import { M3SurfaceTint } from "../m3/M3Tints";
 import M3Dialog from "../m3/M3Dialog";
 
 export default function CreateFloorDialog(): React.JSX.Element {
-  const theme = useTheme();
   const [creatingState, setCreatingState] = useState<"idle" | "creating">("idle");
   const [name, setName] = useState("");
   const [validated, setValidated] = useState(true);
@@ -61,10 +58,6 @@ export default function CreateFloorDialog(): React.JSX.Element {
           <AddOutlinedIcon />
           <Typography variant="labelLarge">Crea piano</Typography>
         </Stack>
-        <M3SurfaceTint sx={{
-          backgroundColor: theme.palette.primary.light,
-          opacity: theme.opacities.surface3
-        }} />
       </M3Fab>
       <M3Dialog open={openDialog} onClose={closeDialog} heightRem={18.25}>
         <Stack spacing={3} sx={{ p: "1.5rem" }}>
