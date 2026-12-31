@@ -145,20 +145,21 @@ describe("loading bookings", () => {
     expect(state.bookingsMap).toEqual({ a: ["a1", "a3"] });
   });
 
-  it("drops the unsaved changes of a booking that arrives again, and only those", () => {
-    const original = booking("a", [{ id: "a1", roomId: 1 }]);
+  it("shows a booking in the room that another one leaves", () => {
     const state = run(
-      withBookings(original, booking("b", [{ id: "b1", roomId: 2 }])),
-      unassign({ tileId: "a1" }),
-      unassign({ tileId: "b1" }),
-      setColor({ tileId: "a1", color: "booking5" }),
-      setColor({ tileId: "b1", color: "booking6" }),
-      addColorizedBookings([original]),
+      withBookings(booking("a", [{ id: "a1", roomId: 1 }]), booking("b", [{ id: "b1", roomId: 2 }])),
+      addColorizedBookings([booking("a", [{ id: "a1", roomId: 2 }]), booking("b", [{ id: "b1", roomId: 1 }])]),
     );
+    expect(occupied(state)).toEqual({ 1: { "2027-03-10": "b1", "2027-03-11": "b1" }, 2: { "2027-03-10": "a1", "2027-03-11": "a1" } });
+  });
 
-    expect(state.data.a1).toMatchObject({ roomId: 1, color: "booking1" });
-    expect(Object.keys(state.roomChanges)).toEqual(["b1"]);
-    expect(Object.keys(state.colorChanges)).toEqual(["b"]);
+  it("keeps a booking in its room when the one that was there before is loaded later", () => {
+    const state = run(
+      withBookings(booking("a", [{ id: "a1", roomId: 1 }])),
+      addColorizedBookings([booking("b", [{ id: "b1", roomId: 1 }])]),
+      addColorizedBookings([booking("a", [{ id: "a1", roomId: 2 }])]),
+    );
+    expect(occupied(state)).toEqual({ 1: { "2027-03-10": "b1", "2027-03-11": "b1" }, 2: { "2027-03-10": "a1", "2027-03-11": "a1" } });
   });
 
   it("prepares an empty row for every room, without touching the occupied ones", () => {
@@ -380,6 +381,141 @@ describe("colours", () => {
   });
 });
 
+describe("loading bookings again with unsaved changes", () => {
+  const a = (roomId?: number, extra?: Partial<ColoredBooking>) => booking("a", [{ id: "a1", roomId }], extra);
+  const b = (roomId?: number, extra?: Partial<ColoredBooking>) => booking("b", [{ id: "b1", roomId }], extra);
+  const c = (roomId?: number, extra?: Partial<ColoredBooking>) => booking("c", [{ id: "c1", roomId }], extra);
+  const load = (...bookings: ColoredBooking[]) => addColorizedBookings(bookings);
+  const moveTo = (tileId: string, roomId: number) => [grabTile(tileId), move({ newY: roomId }), drop({ tileId })];
+  const stay = (tileId: string) => ({ "2027-03-10": tileId, "2027-03-11": tileId });
+
+  it.each([
+    ["to another room", a(1), moveTo("a1", 2), { originalRoom: 1, newRoom: 2 }],
+    ["out of its room", a(1), [unassign({ tileId: "a1" })], { originalRoom: 1, newRoom: undefined }],
+    ["to its first room", a(), moveTo("a1", 2), { originalRoom: undefined, newRoom: 2 }],
+  ])("keeps a move %s, which can still be undone", (_, original, actions, change) => {
+    const before = withBookings(original, b(3));
+    const changed = run(before, ...actions);
+    const state = run(changed, load(original, b(3, { deposit: 70 })));
+
+    expect(state.data.b1.deposit).toBe(70);
+    expect(state.data.a1.roomId).toBe(change.newRoom);
+    expect(occupied(state)).toEqual(occupied(changed));
+    expect(waiting(state)).toEqual(waiting(changed));
+    expect(state.roomChanges).toEqual({ a1: change });
+    expect(state.droppedChanges).toBeUndefined();
+
+    const undone = reducer(state, undoChanges());
+    expect(occupied(undone)).toEqual(occupied(changed.assignedMap[2] ? { ...before, assignedMap: { ...before.assignedMap, 2: {} } } : before));
+    expect(waiting(undone)).toEqual(waiting(before));
+  });
+
+  it("keeps the change of a booking that is not among the loaded ones", () => {
+    const changed = run(withBookings(a(1), b(3)), ...moveTo("a1", 2));
+    const state = run(changed, load(b(3)));
+    expect(occupied(state)).toEqual(occupied(changed));
+    expect(state.roomChanges).toEqual(changed.roomChanges);
+  });
+
+  it("keeps bookings that exchanged their rooms", () => {
+    const changed = run(withBookings(a(1), b(2)), unassign({ tileId: "a1" }), ...moveTo("b1", 1), ...moveTo("a1", 2));
+    const state = run(changed, load(a(1), b(2)));
+
+    expect(occupied(state)).toEqual({ 1: stay("b1"), 2: stay("a1") });
+    expect(state.roomChanges).toEqual({ a1: { originalRoom: 1, newRoom: 2 }, b1: { originalRoom: 2, newRoom: 1 } });
+    expect(state.droppedChanges).toBeUndefined();
+  });
+
+  it("has nothing left to save when the booking is already in its new room", () => {
+    const state = run(withBookings(a(1)), ...moveTo("a1", 2), load(a(2)));
+    expect(occupied(state)).toEqual({ 1: {}, 2: stay("a1") });
+    expect(state.roomChanges).toEqual({});
+    expect(state.droppedChanges).toBeUndefined();
+  });
+
+  it.each([
+    ["was cancelled", a(1, { status: "cancelled" }), {}, {}],
+    ["has other dates", booking("a", [{ id: "a2", from: "2027-03-20", nights: 1, roomId: 1 }]), { "2027-03-20": "a2" }, {}],
+    ["was moved by someone else", a(3), {}, { 3: stay("a1") }],
+  ])("drops the move of a booking that %s, and tells it", (_, loaded, first, third) => {
+    const state = run(withBookings(a(1), b(4)), unassign({ tileId: "b1" }), ...moveTo("a1", 2), load(loaded, b(4)));
+
+    expect(occupied(state)).toEqual({ 1: first, 2: {}, 4: {}, ...third });
+    expect(waiting(state)).toEqual({ "2027-03-10": ["b1"], "2027-03-11": ["b1"] });
+    expect(Object.keys(state.roomChanges)).toEqual(["b1"]);
+    expect(state.droppedChanges).toEqual(["Booking a"]);
+  });
+
+  it("drops the move to a room that was given to another booking", () => {
+    const state = run(withBookings(a(1), b()), ...moveTo("a1", 2), load(a(1), b(2)));
+
+    expect(occupied(state)).toEqual({ 1: stay("a1"), 2: stay("b1") });
+    expect(waiting(state)).toEqual({});
+    expect(state.data.a1.roomId).toBe(1);
+    expect(state.roomChanges).toEqual({});
+    expect(state.droppedChanges).toEqual(["Booking a"]);
+  });
+
+  it("puts a booking without a room back among the not assigned when its new room was given to another one", () => {
+    const state = run(withBookings(a(), b()), ...moveTo("a1", 2), load(a(), b(2)));
+    expect(occupied(state)).toEqual({ 2: stay("b1") });
+    expect(waiting(state)).toEqual({ "2027-03-10": ["a1"], "2027-03-11": ["a1"] });
+  });
+
+  it("drops also the move to a room that does not get free any more", () => {
+    // a goes from 1 to 2, and b takes its place, but meanwhile c got the room 2
+    const changed = run(withBookings(b(), a(1), c()), ...moveTo("a1", 2), ...moveTo("b1", 1));
+    const state = run(changed, load(b(), a(1), c(2)));
+
+    expect(occupied(state)).toEqual({ 1: stay("a1"), 2: stay("c1") });
+    expect(waiting(state)).toEqual({ "2027-03-10": ["b1"], "2027-03-11": ["b1"] });
+    expect(state.roomChanges).toEqual({});
+    expect(state.droppedChanges).toEqual(["Booking a", "Booking b"]);
+  });
+
+  it("forgets the dropped changes when the bookings are loaded once more", () => {
+    const state = run(withBookings(a(1)), ...moveTo("a1", 2), load(a(3)), load(a(3)));
+    expect(state.droppedChanges).toBeUndefined();
+  });
+
+  it.each([
+    ["keeps the colour that was chosen", "booking1", "booking5", { a: { originalColor: "booking1", newColor: "booking5" } }, undefined],
+    ["has nothing left to save when the booking already has the colour", "booking5", "booking5", {}, undefined],
+    ["drops the colour when someone else chose another one", "booking6", "booking6", {}, ["Booking a"]],
+  ] as const)("%s", (_, loaded, shown, changes, dropped) => {
+    const tiles = [{ id: "a1" }, { id: "a2" }];
+    const state = run(
+      withBookings(booking("a", tiles)), setColor({ tileId: "a1", color: "booking5" }), load(booking("a", tiles, { color: loaded })),
+    );
+    expect([state.data.a1.color, state.data.a2.color]).toEqual([shown, shown]);
+    expect(state.colorChanges).toEqual(changes);
+    expect(state.droppedChanges).toEqual(dropped);
+  });
+
+  it("names a booking once when it loses its room and its colour", () => {
+    const state = run(
+      withBookings(a(1)), ...moveTo("a1", 2), setColor({ tileId: "a1", color: "booking5" }), load(a(1, { status: "cancelled" })),
+    );
+    expect(state.colorChanges).toEqual({});
+    expect(state.droppedChanges).toEqual(["Booking a"]);
+  });
+
+  it("keeps offering the free rooms for a tile that is held", () => {
+    const state = run(withBookings(a(1), b(2), c(3)), unassign({ tileId: "b1" }), grabTile("a1"), load(a(1), b(2), c()));
+
+    expect(state.grabbedTile).toBe("a1");
+    expect(occupied(state)).toEqual({ 1: stay("a1"), 2: stay("dropzone"), 3: stay("dropzone") });
+    expect(occupied(reducer(state, drop({ tileId: "a1" })))).toEqual({ 1: stay("a1"), 2: {}, 3: {} });
+  });
+
+  it("offers nothing any more when the held tile is gone", () => {
+    const newRoom = apiAction("postRoom", "fulfilled", { id: 2 });
+    const state = run(withBookings(a(1)), newRoom, grabTile("a1"), load(a(1, { status: "cancelled" })));
+    expect(state.grabbedTile).toBeUndefined();
+    expect(occupied(state)).toEqual({ 1: {}, 2: {} });
+  });
+});
+
 describe("undoing and saving", () => {
   it("puts everything back where it was", () => {
     const before = withBookings(
@@ -424,9 +560,52 @@ describe("undoing and saving", () => {
       grabTile("a1"), move({ newY: 2 }), drop({ tileId: "a1" }),
       setColor({ tileId: "a1", color: "booking8" }),
     );
-    const state = run(changed, apiAction("postAssignments", "fulfilled"), undoChanges());
+    const state = run(
+      changed, apiAction("postAssignments", "fulfilled", null, { colors: { a: "booking8" }, rooms: { a1: 2 } }), undoChanges()
+    );
 
     expect(state.data.a1).toMatchObject({ roomId: 2, color: "booking8" });
+    expect(state.roomChanges).toEqual({});
+    expect(state.colorChanges).toEqual({});
+  });
+
+  const saved = (rooms: Record<string, number | null>, colors: Record<string, string> = {}) => (
+    apiAction("postAssignments", "fulfilled", null, { colors, rooms })
+  );
+
+  it("has nothing left to save when a tile without a room is saved", () => {
+    const state = run(withBookings(booking("a", [{ id: "a1", roomId: 1 }])), unassign({ tileId: "a1" }), saved({ a1: null }));
+    expect(state.roomChanges).toEqual({});
+  });
+
+  it("keeps the changes that were not sent", () => {
+    const changed = run(
+      withBookings(booking("a", [{ id: "a1", roomId: 1 }]), booking("b", [{ id: "b1", roomId: 2 }])),
+      unassign({ tileId: "a1" }), unassign({ tileId: "b1" }),
+      setColor({ tileId: "a1", color: "booking3" }), setColor({ tileId: "b1", color: "booking4" }),
+    );
+    const state = run(changed, saved({ a1: null }, { b: "booking4" }));
+    expect(state.roomChanges).toEqual({ b1: { originalRoom: 2, newRoom: undefined } });
+    expect(state.colorChanges).toEqual({ a: { originalColor: "booking1", newColor: "booking3" } });
+  });
+
+  it.each([
+    ["to a third room", 3],
+    ["back to the first one", 1],
+  ])("still has to save a tile that is moved %s while it is saved", (_, newY) => {
+    const state = run(
+      withBookings(booking("a", [{ id: "a1", roomId: 1 }])),
+      grabTile("a1"), move({ newY: 2 }), setColor({ tileId: "a1", color: "booking3" }),
+      move({ newY }), setColor({ tileId: "a1", color: "booking1" }), drop({ tileId: "a1" }),
+      saved({ a1: 2 }, { a: "booking3" }),
+    );
+    expect(state.roomChanges).toEqual({ a1: { originalRoom: 2, newRoom: newY } });
+    expect(state.colorChanges).toEqual({ a: { originalColor: "booking3", newColor: "booking1" } });
+  });
+
+  it("forgets a booking that was cancelled while it was saved", () => {
+    const original = booking("a", [{ id: "a1", roomId: 1 }]);
+    const state = run(withBookings(original), addColorizedBookings([{ ...original, status: "cancelled" }]), saved({ a1: 2 }, { a: "booking3" }));
     expect(state.roomChanges).toEqual({});
     expect(state.colorChanges).toEqual({});
   });
