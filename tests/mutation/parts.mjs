@@ -21,11 +21,11 @@ export const parts = {
   },
   tools: {
     code: ["src/components/Tools/**/*.{ts,tsx}", "src/components/m3/{M3Page,M3ConfirmExitDialog,M3TargaAutocomplete}.tsx"],
-    tests: ["tests/integration/{tools,istat}.test.tsx"],
+    tests: ["tests/integration/{tools,istat,version}.test.tsx"],
   },
   settings: {
     code: ["src/components/Settings/**/*.tsx"],
-    tests: ["tests/integration/settings.test.tsx"],
+    tests: ["tests/integration/{settings,version}.test.tsx"],
   },
   // the other files in components/m3 only change the appearance, which the golden tests cover
   pages: {
