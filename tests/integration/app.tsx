@@ -9,14 +9,28 @@ import { trackRedirects } from "../redirects";
 
 export const server = setupServer();
 
+/** The version of the app in the tests, given by vitest.config.mts. */
+export const RUNNING_VERSION = "running";
+
+/** New visitors get this version from now on. Returns the times it is asked for. */
+export function serveVersion(version: string): number[] {
+  const asked: number[] = [];
+  server.use(http.get("*/index.html", () => {
+    asked.push(Date.now());
+    return new HttpResponse(`<!DOCTYPE html><html><head><meta name="version" content="${version}"></head></html>`);
+  }));
+  return asked;
+}
+
 export type App = {
   user: UserEvent,
   api: FakeApi,
-  /** addresses the app sent the whole page to */
+  /** addresses the app sent the whole page to, and "reload" when it loaded the page again */
   redirects: string[],
   store: typeof import("../../src/redux/store")["store"],
   /** the address shown in the browser */
   path: () => string,
+  close: () => void,
 };
 
 type Options = {
@@ -31,6 +45,7 @@ export async function startApp(path: string, { loggedIn = true, prepare }: Optio
   const api = createFakeApi();
   prepare?.(api);
   server.use(...api.handlers);
+  serveVersion(RUNNING_VERSION);
 
   if (loggedIn) {
     window.localStorage.setItem("accessToken", "access-1");
@@ -54,7 +69,7 @@ export async function startApp(path: string, { loggedIn = true, prepare }: Optio
     import("date-fns/locale/it"),
   ]);
 
-  render(
+  const { unmount } = render(
     <Provider store={store}>
       <pickers.LocalizationProvider
         dateAdapter={adapter.AdapterDateFns}
@@ -74,6 +89,7 @@ export async function startApp(path: string, { loggedIn = true, prepare }: Optio
     redirects,
     store,
     path: () => document.location.pathname,
+    close: unmount,
   };
 }
 

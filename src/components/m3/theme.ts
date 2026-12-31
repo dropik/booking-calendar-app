@@ -81,7 +81,7 @@ type M3Colors =
   "surface" | "onSurface" | "surfaceVariant" | "onSurfaceVariant" |
   "surfaceContainerLowest" | "surfaceContainerLow" | "surfaceContainer" | "surfaceContainerHighest" | "surfaceDim" |
   "surface1" | "surface2" | "surface3" | "surface5" |
-  "outline" | "shadow" | "inverseSurface" | "inverseOnSurface";
+  "outline" | "shadow" | "inverseSurface" | "inverseOnSurface" | "inversePrimary";
 
 type M3Typography =
   "displayLarge" | "displayMedium" | "displaySmall" |
@@ -200,6 +200,7 @@ const theme = createTheme({
     shadow: makePalette("shadow"),
     inverseSurface: makePalette("inverseSurface"),
     inverseOnSurface: makePalette("inverseOnSurface"),
+    inversePrimary: makePalette("inversePrimary"),
     background: {
       default: hexFromArgb(themeObj.palettes.neutral.tone(99)),
       paper: hexFromArgb(themeObj.palettes.neutral.tone(99))

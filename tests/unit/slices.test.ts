@@ -4,6 +4,7 @@ import bookingsForm, { setBookingsFormFrom, setBookingsFormName, setBookingsForm
 import dialog, { closeAll, goBack, show as showDialog, showBookingDialog, showClientDialog } from "../../src/redux/dialogSlice";
 import drawer, { toggle } from "../../src/redux/drawerSlice";
 import floors from "../../src/redux/floorsSlice";
+import edits, { setUnsaved } from "../../src/redux/editsSlice";
 import layout, { addAdjustRequest, setSurfaceDim } from "../../src/redux/layoutSlice";
 import roomRates from "../../src/redux/roomRatesSlice";
 import rooms from "../../src/redux/roomsSlice";
@@ -100,6 +101,11 @@ describe("page", () => {
     const state = [addAdjustRequest(), addAdjustRequest(), setSurfaceDim(true)].reduce(layout, undefined);
     expect(state).toEqual({ adjustLayoutRequestId: 2, surfaceDim: true });
     expect(layout(undefined, start)).toEqual({ adjustLayoutRequestId: 0, surfaceDim: false });
+  });
+
+  it("knows whether there are changes that were not saved", () => {
+    expect(edits(undefined, start)).toEqual({ unsaved: false });
+    expect(edits(undefined, setUnsaved(true))).toEqual({ unsaved: true });
   });
 
   it("remembers how far the page is scrolled", () => {

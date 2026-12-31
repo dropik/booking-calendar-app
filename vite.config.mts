@@ -30,18 +30,30 @@ function configFile(apiUrl: string): Plugin {
   };
 }
 
-export default defineConfig(({ mode }) => ({
-  plugins: [react(), configFile(mode === "dev-api" ? "/api/v1" : "http://localhost:5077/api/v1")],
-  define: {
-    "process.env.VERSION": JSON.stringify(process.env.npm_package_version),
-  },
-  server: {
-    host: "0.0.0.0",
-    port: 3000,
-    proxy: mode === "dev-api" ? devApi : undefined,
-  },
-  build: {
-    // one bundle for the whole app, as it is small
-    chunkSizeWarningLimit: 2000,
-  },
-}));
+// An open page compares its own commit with the one in the live index.html, to tell that there is another version.
+function versionTag(commit: string): Plugin {
+  return {
+    name: "version-tag",
+    transformIndexHtml: () => [{ tag: "meta", attrs: { name: "version", content: commit }, injectTo: "head" }],
+  };
+}
+
+export default defineConfig(({ mode, command }) => {
+  const commit = command === "build" ? process.env.COMMIT ?? "local" : "";
+  return {
+    plugins: [react(), versionTag(commit), configFile(mode === "dev-api" ? "/api/v1" : "http://localhost:5077/api/v1")],
+    define: {
+      "process.env.COMMIT": JSON.stringify(commit),
+      "process.env.VERSION": JSON.stringify(process.env.npm_package_version),
+    },
+    server: {
+      host: "0.0.0.0",
+      port: 3000,
+      proxy: mode === "dev-api" ? devApi : undefined,
+    },
+    build: {
+      // one bundle for the whole app, as it is small
+      chunkSizeWarningLimit: 2000,
+    },
+  };
+});
