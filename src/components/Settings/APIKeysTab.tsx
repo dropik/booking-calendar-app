@@ -4,12 +4,12 @@ import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import TextField from "@mui/material/TextField";
 import CircularProgress from "@mui/material/CircularProgress";
+import Divider from "@mui/material/Divider";
 import WarningAmberRoundedIcon from "@mui/icons-material/WarningAmberRounded";
 
 import { api } from "../../api";
 import { Utils } from "../../utils";
 
-import M3Divider from "../m3/M3Divider";
 import M3FilledButton from "../m3/M3FilledButton";
 import M3Dialog from "../m3/M3Dialog";
 import M3TextButton from "../m3/M3TextButton";
@@ -96,7 +96,7 @@ export default function APIKeysTab(): React.JSX.Element {
           onChange={event => setIperbookingPassword(event.target.value)}
         />
       </Stack>
-      <M3Divider />
+      <Divider />
       <Stack spacing={2} sx={{ maxWidth: "30rem" }}>
         <Typography variant="headlineLarge">Polizia di Stato</Typography>
         <TextField
@@ -119,7 +119,7 @@ export default function APIKeysTab(): React.JSX.Element {
           onChange={event => setAsWsKey(event.target.value)}
         />
       </Stack>
-      <M3Divider />
+      <Divider />
       <Stack spacing={2} sx={{ maxWidth: "30rem" }}>
         <Typography variant="headlineLarge">ISTAT</Typography>
         <TextField

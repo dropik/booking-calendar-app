@@ -1,6 +1,8 @@
 import React from "react";
-import { alpha, createTheme, PaletteColor, PaletteColorOptions } from "@mui/material/styles";
+import { createTheme, PaletteColor, PaletteColorOptions } from "@mui/material/styles";
 import { argbFromHex, ColorGroup, hexFromArgb, Scheme, themeFromSourceColor } from "@material/material-color-utilities";
+
+import components from "./components";
 
 const customColors = {
   info: "#02677D",
@@ -147,18 +149,7 @@ declare module "@mui/material/Typography" {
 }
 
 const theme = createTheme({
-  components: {
-    MuiMenuItem: {
-      styleOverrides: {
-        root: ({ theme }) => ({
-          // the chosen entry of a list that was just opened
-          "&.Mui-selected:focus:not(:hover)": {
-            backgroundColor: alpha(theme.palette.primary.main, theme.palette.action.selectedOpacity + theme.palette.action.focusOpacity),
-          },
-        }),
-      },
-    },
-  },
+  components,
   palette: {
     primary:              makePalette("primary"),
     onPrimary:            makePalette("onPrimary"),

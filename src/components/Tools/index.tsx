@@ -8,6 +8,8 @@ import Typography from "@mui/material/Typography";
 import CircularProgress from "@mui/material/CircularProgress";
 import Box from "@mui/material/Box";
 import Collapse from "@mui/material/Collapse";
+import Skeleton from "@mui/material/Skeleton";
+import Chip from "@mui/material/Chip";
 
 import { TokenResponse, api } from "../../api";
 import { config } from "../../config";
@@ -18,8 +20,6 @@ import { Utils } from "../../utils";
 import M3DatePicker from "../m3/M3DatePicker";
 import M3TextButton from "../m3/M3TextButton";
 import { M3SurfaceTint } from "../m3/M3Tints";
-import M3Skeleton from "../m3/M3Skeleton";
-import M3Chip from "../m3/M3Chip";
 import { setTokens } from "../../redux/authSlice";
 import TopAppBar from "../TopAppBar";
 import UpperHeader from "../TopAppBar/UpperHeader";
@@ -77,7 +77,7 @@ export default function Tools(): React.JSX.Element {
           <Typography variant="displaySmall" sx={{ pl: "1rem" }}>Strumenti</Typography>
           <Stack direction="row" spacing={1}>
             <NavLink to="istat">
-              <M3Chip selected={false} onClick={() => void 0} label="ISTAT" />
+              <Chip onClick={() => void 0} label="ISTAT" />
             </NavLink>
           </Stack>
           <Stack direction="row" spacing={2} sx={{ mt: "2rem !important" }}>
@@ -173,7 +173,7 @@ export default function Tools(): React.JSX.Element {
                         pb: "1rem"
                       }}>
                       <Typography variant="titleMedium" sx={{ whiteSpace: "nowrap" }}>Regolari</Typography>
-                      <Typography variant="bodyMedium" sx={{ whiteSpace: "nowrap" }}>{!cityTaxResult.isFetching ? `${cityTaxResult.data?.standard ?? 0} presenze` : <M3Skeleton width="4rem" />}</Typography>
+                      <Typography variant="bodyMedium" sx={{ whiteSpace: "nowrap" }}>{!cityTaxResult.isFetching ? `${cityTaxResult.data?.standard ?? 0} presenze` : <Skeleton width="4rem" />}</Typography>
                     </Stack>
                     <Stack
                       direction="row"
@@ -184,7 +184,7 @@ export default function Tools(): React.JSX.Element {
                         pb: "1rem"
                       }}>
                       <Typography variant="titleMedium" sx={{ whiteSpace: "nowrap" }}>{"Bambini <14"}</Typography>
-                      <Typography variant="bodyMedium" sx={{ whiteSpace: "nowrap" }}>{!cityTaxResult.isFetching ? `${cityTaxResult.data?.children ?? 0} presenze` : <M3Skeleton width="4rem" />}</Typography>
+                      <Typography variant="bodyMedium" sx={{ whiteSpace: "nowrap" }}>{!cityTaxResult.isFetching ? `${cityTaxResult.data?.children ?? 0} presenze` : <Skeleton width="4rem" />}</Typography>
                     </Stack>
                     <Stack
                       direction="row"
@@ -195,7 +195,7 @@ export default function Tools(): React.JSX.Element {
                         pb: "1rem"
                       }}>
                       <Typography variant="titleMedium" sx={{ whiteSpace: "nowrap" }}>{"Permanenze >10 giorni"}</Typography>
-                      <Typography variant="bodyMedium" sx={{ whiteSpace: "nowrap" }}>{!cityTaxResult.isFetching ? `${cityTaxResult.data?.over10Days ?? 0} presenze` : <M3Skeleton width="4rem" />}</Typography>
+                      <Typography variant="bodyMedium" sx={{ whiteSpace: "nowrap" }}>{!cityTaxResult.isFetching ? `${cityTaxResult.data?.over10Days ?? 0} presenze` : <Skeleton width="4rem" />}</Typography>
                     </Stack>
                   </Stack>
                 </Collapse>

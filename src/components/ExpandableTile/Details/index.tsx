@@ -1,5 +1,6 @@
 import React, { useContext } from "react";
 import Stack from "@mui/material/Stack";
+import Skeleton from "@mui/material/Skeleton";
 
 import { api } from "../../../api";
 import { TileContext } from "../../Tile/context";
@@ -10,7 +11,6 @@ import DetailsCollapse from "./DetailsCollapse";
 import Error from "./Error";
 import Clients from "./Clients";
 import ShowBookingButton from "./ShowBookingButton";
-import M3Skeleton from "../../m3/M3Skeleton";
 
 type DetailsProps = {
   open: boolean,
@@ -32,7 +32,7 @@ export default function Details({ open }: DetailsProps): React.JSX.Element {
         <Error />
         {data ? (
           <Clients clients={clients} isLoading={isClientsLoading} />
-        ) : <M3Skeleton variant="rounded" height="7rem" width="15rem" />}
+        ) : <Skeleton variant="rounded" height="7rem" width="15rem" />}
         <ShowBookingButton show={clients.length > 0} />
       </Stack>
     </DetailsCollapse>

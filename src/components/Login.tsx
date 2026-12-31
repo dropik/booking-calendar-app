@@ -8,11 +8,11 @@ import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import TextField from "@mui/material/TextField";
 import CircularProgress from "@mui/material/CircularProgress";
+import Divider from "@mui/material/Divider";
 
 import { api } from "../api";
 
 import M3FilledButton from "./m3/M3FilledButton";
-import M3Divider from "./m3/M3Divider";
 
 export default function Login(): React.JSX.Element {
   const theme = useTheme();
@@ -73,7 +73,7 @@ export default function Login(): React.JSX.Element {
           }}></Box>
           <Typography variant="displayMedium">Booking Calendar</Typography>
         </Stack>
-        <M3Divider orientation="vertical" sx={{ height: "15rem" }} />
+        <Divider orientation="vertical" sx={{ height: "15rem" }} />
         <Box sx={{ position: "relative", minWidth: "26rem", display: "flex", flexDirection: "row", justifyContent: "center", alignItems: "center" }}>
           {!currentUser.isSuccess ? (
             <Stack

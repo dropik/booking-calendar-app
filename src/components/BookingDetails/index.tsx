@@ -6,12 +6,12 @@ import { useTheme } from "@mui/material/styles";
 import Box from "@mui/material/Box";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
+import Skeleton from "@mui/material/Skeleton";
 
 import { api } from "../../api";
 
 import { TileContext } from "../Tile/context";
 import ExpandableTile from "../ExpandableTile";
-import M3Skeleton from "../m3/M3Skeleton";
 import StayDetails from "./StayDetails";
 import { Utils } from "../../utils";
 
@@ -53,8 +53,8 @@ export default function BookingDetails(): React.JSX.Element {
           pr: "1rem",
           pl: "1rem"
         }}>
-          <Typography variant="titleMedium">{(isLoaded && !isFetching) ? Utils.evaluateEntitiesInString(booking.name) : <M3Skeleton width="6rem" />}</Typography>
-          <Typography variant="bodySmall">{periodStr ? periodStr : <M3Skeleton width="10rem" />}</Typography>
+          <Typography variant="titleMedium">{(isLoaded && !isFetching) ? Utils.evaluateEntitiesInString(booking.name) : <Skeleton width="6rem" />}</Typography>
+          <Typography variant="bodySmall">{periodStr ? periodStr : <Skeleton width="10rem" />}</Typography>
         </Stack>
       </Box>
       <Stack spacing={1} sx={{

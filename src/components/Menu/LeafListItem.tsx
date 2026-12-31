@@ -1,9 +1,9 @@
 import React, { ReactNode, useContext } from "react";
+import ListItemIcon from "@mui/material/ListItemIcon";
+import ListItemText from "@mui/material/ListItemText";
 
 import { MenuContext } from ".";
 
-import M3ListItemIcon from "../m3/M3ListItemIcon";
-import M3ListItemText from "../m3/M3ListItemText";
 import M3MenuItem from "../m3/M3MenuItem";
 
 export type MenuItemProps = {
@@ -31,9 +31,9 @@ export default function LeafListItem({ text, icon, disabled, onClick }: LeafMenu
         setFocusedItemId?.(text);
       }}
     >
-      <M3ListItemIcon sx={{ flexBasis: "1.5rem", flexGrow: 0 }}>{icon}</M3ListItemIcon>
-      <M3ListItemText sx={{ flexGrow: 1, mr: "0.75rem" }}>{text}</M3ListItemText>
-      <M3ListItemIcon sx={{ flexBasis: "1.5rem", flexGrow: 1, mr: 0 }} />
+      <ListItemIcon sx={{ flexBasis: "1.5rem", flexGrow: 0 }}>{icon}</ListItemIcon>
+      <ListItemText sx={{ flexGrow: 1, mr: "0.75rem" }}>{text}</ListItemText>
+      <ListItemIcon sx={{ flexBasis: "1.5rem", flexGrow: 1, mr: 0 }} />
     </M3MenuItem>
   );
 }

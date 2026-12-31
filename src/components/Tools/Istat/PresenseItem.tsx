@@ -4,11 +4,11 @@ import { useTheme } from "@mui/material/styles";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import Box from "@mui/material/Box";
+import Skeleton from "@mui/material/Skeleton";
 import SwapHorizOutlinedIcon from "@mui/icons-material/SwapHorizOutlined";
 import DeleteOutlineOutlinedIcon from "@mui/icons-material/DeleteOutlineOutlined";
 import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
 
-import M3Skeleton from "../../m3/M3Skeleton";
 import M3IconButton from "../../m3/M3IconButton";
 
 import { MovementEntry } from "./models";
@@ -36,7 +36,7 @@ export default memo(function PresenseItem({ entry, usableLocations, dialogFloati
 
   if (!entry.targa) {
     return (
-      <M3Skeleton
+      <Skeleton
         variant="rounded"
         sx={{
           height: "6rem",
@@ -93,7 +93,7 @@ export default memo(function PresenseItem({ entry, usableLocations, dialogFloati
             backgroundColor: theme.palette.surfaceContainerLowest.main,
           }}></Box>
         </Stack>
-      </M3Skeleton>
+      </Skeleton>
     );
   }
 

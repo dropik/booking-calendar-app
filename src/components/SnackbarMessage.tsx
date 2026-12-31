@@ -1,12 +1,12 @@
 import React from "react";
 import { useTheme } from "@mui/material/styles";
+import Alert from "@mui/material/Alert";
 import CloseOutlinedIcon from "@mui/icons-material/CloseOutlined";
 
 import { useAppDispatch, useAppSelector } from "../redux/hooks";
 import { hide as hideMessage } from "../redux/snackbarMessageSlice";
 
 import M3Snackbar from "./m3/M3Snackbar";
-import M3Alert from "./m3/M3Alert";
 import M3IconButton from "./m3/M3IconButton";
 
 export default function SnackbarMessage(): React.JSX.Element {
@@ -22,7 +22,7 @@ export default function SnackbarMessage(): React.JSX.Element {
   return (
     <>
       <M3Snackbar open={open} autoHideDuration={message.type === "error" ? undefined : 3000} onClose={close}>
-        <M3Alert icon={<></>} sx={{
+        <Alert icon={<></>} sx={{
           height: "3rem",
           boxSizing: "border-box",
           py: 0,
@@ -52,7 +52,7 @@ export default function SnackbarMessage(): React.JSX.Element {
               }} />
             </M3IconButton>
           ) : null}
-        </M3Alert>
+        </Alert>
       </M3Snackbar>
     </>
   );
