@@ -2,7 +2,7 @@ import { act, fireEvent, screen, waitFor, within } from "@testing-library/react"
 import { describe, expect, it, vi } from "vitest";
 
 import { http, HttpResponse, NOW } from "../fake-api";
-import { endTransition, findIconButton, findMessage, findTile, iconButton, RUNNING_VERSION, server, serveVersion, startApp } from "./app";
+import { endTransition, findIconButton, findMessage, findTile, hold, iconButton, RUNNING_VERSION, server, serveVersion, startApp } from "./app";
 
 const MESSAGE = "È disponibile una nuova versione dell'app.";
 const MINUTE = 60_000;
@@ -218,15 +218,183 @@ describe("unsaved changes", () => {
     expect(await asksToConfirm(app)).toBe(false);
   });
 
+  type Started = Awaited<ReturnType<typeof startApp>>;
+  const openSettings = async (tab: string) => {
+    const app = await startApp("/app/settings");
+    await waitFor(() => expect(app.store.getState().user.username).toBe("reception"));
+    await app.user.click(screen.getByRole("tab", { name: tab }));
+    return app;
+  };
+  const count = ({ store }: Started) => store.getState().edits.unsaved.length;
+  const openDialog = async () => within(await screen.findByRole("dialog"));
+
+  it.each([
+    ["Nome visualizzato", "Reception"],
+    ["Nuova password", ""],
+    ["Conferma nuova password", ""],
+  ])("can be in the field '%s', until it is as before", async (label, before) => {
+    const app = await openSettings("Utente");
+    expect(screen.getByLabelText(label)).toHaveValue(before);
+    expect(count(app)).toBe(0);
+    await app.user.type(screen.getByLabelText(label), "x");
+    expect(count(app)).toBe(1);
+    await app.user.keyboard("{Backspace}");
+    expect(count(app)).toBe(0);
+  });
+
+  it("are not the old password, which the browser can fill in", async () => {
+    const app = await openSettings("Utente");
+    await app.user.type(screen.getByLabelText("Vecchia password"), "x");
+    expect(count(app)).toBe(0);
+  });
+
+  it("are none after the user settings were saved", async () => {
+    const app = await openSettings("Utente");
+    await app.user.type(screen.getByLabelText("Nome visualizzato"), "x");
+    await app.user.click(button("Salva"));
+    await findMessage("Salvato correttamente!");
+    expect(count(app)).toBe(0);
+
+    await app.user.type(screen.getByLabelText("Vecchia password"), app.api.data.user.password);
+    await app.user.type(screen.getByLabelText("Nuova password"), "new-fake");
+    await app.user.type(screen.getByLabelText("Conferma nuova password"), "new-fake");
+    expect(count(app)).toBe(1);
+    await app.user.click(button("Aggiorna password"));
+    await findMessage("La password è stata aggiornata!");
+    expect(count(app)).toBe(0);
+  });
+
+  it.each([
+    ["Nome visualizzato", "users/current/visible-name", "Salva"],
+    ["Nuova password", "users/current/password", "Aggiorna password"],
+  ])("are there while '%s' is being saved", async (label, path, save) => {
+    const app = await openSettings("Utente");
+    const held = hold(path);
+    await app.user.type(screen.getByLabelText(label), "x");
+    if (label === "Nuova password") {
+      await app.user.type(screen.getByLabelText("Conferma nuova password"), "x");
+    }
+    await app.user.click(button(save));
+    await waitFor(() => expect(held).toHaveLength(1));
+    expect(count(app)).toBe(1);
+  });
+
+  it("can be in every key of the API, until they are saved", async () => {
+    const app = await openSettings("Chiavi API");
+    await waitFor(() => expect(document.getElementById("iperbookingHotel")).not.toHaveValue(""));
+    expect(count(app)).toBe(0);
+    for (const id of [
+      "iperbookingHotel", "iperbookingUsername", "iperbookingPassword", "asUsername", "asPassword", "asWsKey",
+      "c59Struttura", "c59Username", "c59Password",
+    ]) {
+      const field = document.getElementById(id) as HTMLInputElement;
+      await app.user.type(field, "1");
+      expect(count(app)).toBe(1);
+      await app.user.type(field, "{Backspace}");
+      expect(count(app)).toBe(0);
+    }
+
+    await app.user.type(document.getElementById("asWsKey") as HTMLElement, "1");
+    await app.user.click(button("Salva modifiche"));
+    await app.user.click((await openDialog()).getByRole("button", { name: "Sì" }));
+    await waitFor(() => expect(count(app)).toBe(0));
+  });
+
+  it("can be in the name of a new floor", async () => {
+    const app = await openSettings("Struttura");
+    await app.user.click(await screen.findByRole("button", { name: "Crea piano" }));
+    const create = await openDialog();
+    expect(count(app)).toBe(0);
+    await app.user.type(create.getByLabelText("Nome"), "attico");
+    expect(count(app)).toBe(1);
+    await app.user.click(create.getByRole("button", { name: "Cancella" }));
+    expect(count(app)).toBe(0);
+  });
+
+  it("can be in a floor and in a room at once", async () => {
+    const app = await openSettings("Struttura");
+    await app.user.click(await screen.findByRole("button", { name: "Modifica Piano terra" }));
+    await app.user.click(screen.getByRole("button", { name: "Modifica camera 201" }));
+    expect(count(app)).toBe(0);
+    await app.user.type(screen.getByRole("textbox", { name: "Nome" }), "x");
+    expect(count(app)).toBe(1);
+    await app.user.type(screen.getByRole("textbox", { name: "Numero" }), "x");
+    expect(count(app)).toBe(2);
+    await app.user.click(screen.getAllByRole("button", { name: "Annulla" })[0]);
+    expect(count(app)).toBe(1);
+    await app.user.click(screen.getByRole("button", { name: "Annulla" }));
+    expect(count(app)).toBe(0);
+  });
+
+  it.each(["edited", "new"])("can be in the type of a room that is %s", async (kind) => {
+    const app = await openSettings("Struttura");
+    await app.user.click((await screen.findAllByRole("button", { name: kind === "new" ? "Crea camera" : "Modifica camera 101" }))[0]);
+    expect(count(app)).toBe(0);
+    await app.user.click(screen.getByRole("combobox", { name: "Tipologia" }));
+    await app.user.click(await screen.findByRole("option", { name: "Suite" }));
+    expect(count(app)).toBe(1);
+  });
+
+  it("can be in the number of a new room", async () => {
+    const app = await openSettings("Struttura");
+    await app.user.click((await screen.findAllByRole("button", { name: "Crea camera" }))[0]);
+    await app.user.type(screen.getByRole("textbox", { name: "Numero" }), "1");
+    expect(count(app)).toBe(1);
+  });
+
+  it("are gone with the tab they were in", async () => {
+    const app = await openSettings("Utente");
+    await app.user.type(screen.getByLabelText("Nome visualizzato"), "x");
+    await app.user.click(screen.getByRole("tab", { name: "Struttura" }));
+    expect(count(app)).toBe(0);
+  });
+
+  it.each(["Arrivi", "Partenze", "Targa"])("can be in '%s' of an open ISTAT dialog", async (label) => {
+    const app = await startApp("/app/tools/istat");
+    await app.user.click(await screen.findByRole("button", { name: "Aggiungi targa: Italiani" }));
+    const dialog = await openDialog();
+    expect(count(app)).toBe(0);
+    if (label === "Targa") {
+      await app.user.click(dialog.getByRole("combobox", { name: label }));
+      await app.user.click((await screen.findAllByRole("option"))[0]);
+    } else {
+      await app.user.type(dialog.getByRole("spinbutton", { name: label }), "3");
+    }
+    expect(count(app)).toBe(1);
+    await app.user.click(dialog.getByRole("button", { name: "Cancella" }));
+    expect(count(app)).toBe(0);
+  });
+
+  it("are not in an ISTAT dialog that only shows an entry", async () => {
+    const app = await startApp("/app/tools/istat");
+    await app.user.click(await screen.findByRole("button", { name: "Modifica RM" }));
+    const dialog = await openDialog();
+    expect(count(app)).toBe(0);
+    await app.user.type(dialog.getByRole("spinbutton", { name: "Arrivi" }), "1");
+    expect(count(app)).toBe(1);
+  });
+
+  it("in a text are not lost without a confirmation", async () => {
+    const app = await openSettings("Utente");
+    await app.user.type(screen.getByLabelText("Nome visualizzato"), "x");
+    serveVersion("newer");
+    await comeBack();
+    expect(await asksToConfirm(app)).toBe(true);
+    await app.user.click((await openDialog()).getByRole("button", { name: "No" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    expect(screen.getByLabelText("Nome visualizzato")).toHaveValue("Receptionx");
+    expect(app.redirects).toEqual([]);
+  });
+
   it("can be on the ISTAT page, until it is left", async () => {
     const app = await startApp("/app/tools");
     await app.user.click(await screen.findByText("ISTAT"));
     const province = (await screen.findByText("RM", { selector: ".MuiTypography-titleLarge" })).parentElement?.parentElement as HTMLElement;
-    expect(app.store.getState().edits.unsaved).toBe(false);
+    expect(app.store.getState().edits.unsaved).toEqual([]);
 
     await app.user.click(iconButton("DeleteOutlineOutlined", province));
     endTransition(province);
-    await waitFor(() => expect(app.store.getState().edits.unsaved).toBe(true));
+    await waitFor(() => expect(app.store.getState().edits.unsaved).toHaveLength(1));
     serveVersion("newer");
     await comeBack();
     expect(await asksToConfirm(app)).toBe(true);
@@ -237,7 +405,7 @@ describe("unsaved changes", () => {
     await app.user.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Sì" }));
     endTransition(screen.getByText("10 presenze precedenti"));
     await waitFor(() => expect(app.path()).toBe("/app/tools"));
-    expect(app.store.getState().edits.unsaved).toBe(false);
+    expect(app.store.getState().edits.unsaved).toEqual([]);
     expect(await asksToConfirm(app)).toBe(false);
   });
 });

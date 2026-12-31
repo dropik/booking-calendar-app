@@ -44,6 +44,23 @@ test("new version while there are changes", async ({ page, open }) => {
   await expect(page).toHaveScreenshot("new-version-confirm.png");
 });
 
+test("new version while a dialog is open that came later than the message", async ({ page, open }) => {
+  await openCalendar(page, open);
+  await publish(page);
+  await iconButton(page, "AccountCircleOutlined").click();
+  await iconButton(page, "Settings").click();
+  await page.getByRole("tab", { name: "Struttura" }).click();
+  await page.getByRole("button", { name: "Crea piano" }).click();
+  await page.getByRole("dialog").getByLabel("Nome").fill("attico");
+
+  // the dialog hides from screen readers what was there before
+  await page.getByRole("button", { name: "Aggiorna", includeHidden: true }).click();
+  // a click works only on what nothing covers
+  await page.getByRole("dialog").filter({ hasText: "Aggiornare?" }).getByRole("button", { name: "No" }).click();
+  await expect(page.getByText("Aggiornare?")).not.toBeVisible();
+  await expect(page.getByRole("dialog").getByLabel("Nome")).toHaveValue("attico");
+});
+
 test("pages that the browser kept from the old app load again", async ({ page, open }) => {
   const kept = "<!DOCTYPE html><html><head><title>Old</title></head><body><script src=\"/dist/bundle.js\"></script></body></html>";
   // one right after the other, in the same tab

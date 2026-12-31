@@ -7,6 +7,7 @@ import CircularProgress from "@mui/material/CircularProgress";
 import AddOutlinedIcon from "@mui/icons-material/AddOutlined";
 
 import { api } from "../../api";
+import { useUnsavedChanges } from "../../redux/hooks";
 
 import M3TextButton from "../m3/M3TextButton";
 import M3Fab from "../m3/M3Fab";
@@ -19,6 +20,8 @@ export default function CreateFloorDialog(): React.JSX.Element {
   const [postFloor, postFloorResult] = api.endpoints.postFloor.useMutation();
 
   const openDialog = creatingState !== "idle";
+
+  useUnsavedChanges(openDialog && name !== "");
 
   function closeDialog(): void {
     setCreatingState("idle");

@@ -1,8 +1,9 @@
-import { useMemo, useSyncExternalStore } from "react";
+import { useEffect, useId, useMemo, useSyncExternalStore } from "react";
 import { useDispatch, TypedUseSelectorHook, useSelector } from "react-redux";
 
 import { Utils } from "../utils";
 import { AppDispatch, RootState } from "./store";
+import { addUnsaved, removeUnsaved } from "./editsSlice";
 import { Floors } from "./floorsSlice";
 
 export const useAppDispatch = () => useDispatch<AppDispatch>();
@@ -49,6 +50,21 @@ export const useColumns: () => number =
 
 export const useFloors: () => Floors =
   () => useAppSelector(state => state.floors.data);
+
+/** Tells whether a part of the page has changes that would be lost with it, until that part is gone. */
+export function useUnsavedChanges(hasChanges: boolean): void {
+  const id = useId();
+  const dispatch = useAppDispatch();
+  useEffect(() => {
+    if (!hasChanges) {
+      return;
+    }
+    dispatch(addUnsaved(id));
+    return () => {
+      dispatch(removeUnsaved(id));
+    };
+  }, [dispatch, hasChanges, id]);
+}
 
 function onFocusChange(callback: () => void): () => void {
   window.addEventListener("focus", callback);

@@ -6,7 +6,7 @@ import TextField from "@mui/material/TextField";
 import CircularProgress from "@mui/material/CircularProgress";
 
 import { api } from "../../api";
-import { useAppDispatch } from "../../redux/hooks";
+import { useAppDispatch, useUnsavedChanges } from "../../redux/hooks";
 import { show as showSnackbarMessage } from "../../redux/snackbarMessageSlice";
 
 import M3FilledButton from "../m3/M3FilledButton";
@@ -22,6 +22,9 @@ export default function ChangePasswordSection(): React.JSX.Element {
     confirmNewPassword: false,
   });
   const [updatePassword, updatePasswordResult] = api.endpoints.updatePassword.useMutation();
+
+  // the old password alone does not count, because the browser can fill it in
+  useUnsavedChanges(newPassword !== "" || confirmNewPassword !== "");
 
   const updateField = {
     oldPassword: (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
