@@ -7,7 +7,7 @@ import M3IconButton from "../../m3/M3IconButton";
 import { useAppDispatch, useAppSelector } from "../../../redux/hooks";
 import { togglePanoramicView } from "../../../redux/tableSlice";
 
-export default function PanoramicViewAction(): JSX.Element {
+export default function PanoramicViewAction(): React.JSX.Element {
   const isPanoramicView = useAppSelector(state => state.table.isPanoramicView);
   const dispatch = useAppDispatch();
 

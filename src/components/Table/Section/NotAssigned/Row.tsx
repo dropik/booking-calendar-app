@@ -16,7 +16,7 @@ type RowProps = {
   isLast: boolean,
 };
 
-export default function Row({ tile, isFirst, isLast }: RowProps): JSX.Element {
+export default function Row({ tile, isFirst, isLast }: RowProps): React.JSX.Element {
   const leftmostDate = useLeftmostDate();
   const columns = useColumns();
 

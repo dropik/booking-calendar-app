@@ -9,7 +9,7 @@ type ToDateInputProps = {
   setIsToComplete: (value: boolean) => void
 };
 
-export default function ToDateInput({ from, to, setTo, setIsToComplete }: ToDateInputProps): JSX.Element {
+export default function ToDateInput({ from, to, setTo, setIsToComplete }: ToDateInputProps): React.JSX.Element {
   return (
     <M3DatePicker
       id="to"

@@ -12,7 +12,7 @@ type SectionHeaderProps = {
   collapseCallback: () => void
 };
 
-export default function SectionHeader({ name, collapseCallback }: SectionHeaderProps): JSX.Element {
+export default function SectionHeader({ name, collapseCallback }: SectionHeaderProps): React.JSX.Element {
   const [iconState, setIconState] = useState(true);
   const capitalizedFloor = getCapitalizedName(name);
 

@@ -12,7 +12,7 @@ import { useAppSelector } from "../../redux/hooks";
 
 import DrawerLists from "./DrawerLists";
 
-export default function AppDrawer(): JSX.Element {
+export default function AppDrawer(): React.JSX.Element {
   const open = useAppSelector((state) => state.drawer.open);
   const theme = useTheme();
 

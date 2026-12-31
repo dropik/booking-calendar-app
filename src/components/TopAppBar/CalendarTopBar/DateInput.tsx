@@ -18,7 +18,7 @@ import { Utils } from "../../../utils";
 import { useAppDispatch, useColumns, useLeftmostDate } from "../../../redux/hooks";
 import * as TableSlice from "../../../redux/tableSlice";
 
-export default function DateInput(): JSX.Element {
+export default function DateInput(): React.JSX.Element {
   const dispatch = useAppDispatch();
   const leftmostDate = useLeftmostDate();
   const columns = useColumns();
@@ -87,7 +87,7 @@ export default function DateInput(): JSX.Element {
 }
 
 /** Shows the months in the calendar, and opens the date picker that it belongs to. */
-function PeriodButton(): JSX.Element {
+function PeriodButton(): React.JSX.Element {
   const { open, setOpen, triggerRef } = usePickerContext();
   const leftmostDate = useLeftmostDate();
   const columns = useColumns();

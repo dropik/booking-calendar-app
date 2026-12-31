@@ -11,6 +11,6 @@ const CustomizedAppBar = styled(AppBar)<AppBarProps>(({ theme }) => ({
   justifyContent: "space-between",
 }));
 
-export default function M3AppBar({ ...props}: AppBarProps): JSX.Element {
+export default function M3AppBar({ ...props}: AppBarProps): React.JSX.Element {
   return <CustomizedAppBar elevation={0} {...props} />;
 }

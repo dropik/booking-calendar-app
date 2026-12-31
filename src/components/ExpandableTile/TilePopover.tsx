@@ -8,7 +8,7 @@ type TilePopoverProps = {
   children: React.ReactNode
 };
 
-export default function TilePopover({ children }: TilePopoverProps): JSX.Element {
+export default function TilePopover({ children }: TilePopoverProps): React.JSX.Element {
   const { anchorEl, anchorElRect, setOpenDetails } = useContext(ExpandableTileContext);
   const open = Boolean(anchorEl);
   const id = open ? "expanded-tile" : undefined;

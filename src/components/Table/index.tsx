@@ -13,7 +13,7 @@ import FetchTiles from "./FetchTiles";
 import CalendarTopBar from "../TopAppBar/CalendarTopBar";
 import PanoramicView from "./PanoramicView";
 
-export default function Table(): JSX.Element {
+export default function Table(): React.JSX.Element {
   const isPanoramicView = useAppSelector(state => state.table.isPanoramicView);
 
   return (

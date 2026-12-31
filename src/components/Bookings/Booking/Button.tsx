@@ -8,7 +8,7 @@ type ButtonProps = {
   children: React.ReactNode
 };
 
-export default function Button({ children }: ButtonProps): JSX.Element {
+export default function Button({ children }: ButtonProps): React.JSX.Element {
   const booking = useContext(BookingContext);
 
   return (

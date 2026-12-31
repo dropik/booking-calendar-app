@@ -6,7 +6,7 @@ type SectionBodyProps = {
   children: ReactNode
 };
 
-export default function SectionBody({ children }: SectionBodyProps): JSX.Element {
+export default function SectionBody({ children }: SectionBodyProps): React.JSX.Element {
   const theme = useTheme();
 
   return (

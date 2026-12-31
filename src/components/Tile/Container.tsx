@@ -12,7 +12,7 @@ type ContainerProps = {
   dropZone?: boolean
 };
 
-export default function Container({ children, dropZone }: ContainerProps): JSX.Element {
+export default function Container({ children, dropZone }: ContainerProps): React.JSX.Element {
   const { data, cropLeft, cropRight } = useContext(TileContext);
   const theme = useTheme();
 

@@ -3,7 +3,7 @@ import { useTheme } from "@mui/material/styles";
 import ListItemText, { ListItemTextProps } from "@mui/material/ListItemText";
 import Typography from "@mui/material/Typography";
 
-export default function M3ListItemText({ children, sx, ...props }: ListItemTextProps): JSX.Element {
+export default function M3ListItemText({ children, sx, ...props }: ListItemTextProps): React.JSX.Element {
   const theme = useTheme();
 
   return (

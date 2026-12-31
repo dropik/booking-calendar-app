@@ -3,7 +3,7 @@ import { useTheme } from "@mui/material/styles";
 
 import M3TextButton, { M3TextButtonProps } from "./M3TextButton";
 
-const M3IconButton = forwardRef<HTMLButtonElement, M3TextButtonProps>(function M3IconButton({ sx, ...props }, ref): JSX.Element {
+const M3IconButton = forwardRef<HTMLButtonElement, M3TextButtonProps>(function M3IconButton({ sx, ...props }, ref): React.JSX.Element {
   const theme = useTheme();
 
   return (

@@ -4,7 +4,7 @@ import Typography from "@mui/material/Typography";
 import BookingContext from "./context";
 import ListItemText from "./ListItemText";
 
-export default function RoomsCount(): JSX.Element {
+export default function RoomsCount(): React.JSX.Element {
   const booking = useContext(BookingContext);
 
   return (

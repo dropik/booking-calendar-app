@@ -10,7 +10,7 @@ type FloorProps = {
   floor: FloorData
 };
 
-export default function Floor({ floor }: FloorProps): JSX.Element {
+export default function Floor({ floor }: FloorProps): React.JSX.Element {
   return (
     <Section header={floor.name}>
       <RoomHeaders floor={floor} />

@@ -53,7 +53,7 @@ const CustomizedSelect = styled(Select<number>)<M3SelectboxProps>(({ theme }) =>
   }
 }));
 
-const M3Selectbox = forwardRef<HTMLInputElement, M3SelectboxProps>(function M3Selectbox({ focused, children, ...props }, ref): JSX.Element {
+const M3Selectbox = forwardRef<HTMLInputElement, M3SelectboxProps>(function M3Selectbox({ focused, children, ...props }, ref): React.JSX.Element {
   return (
     <CustomizedSelect
       className={focused ? "focused" : ""}

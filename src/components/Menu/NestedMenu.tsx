@@ -7,7 +7,7 @@ import NestedMenuSwitch from "./NestedMenuSwitch";
 
 export type NestedMenuProps = ListNestedMenuProps | CustomNestedMenuProps;
 
-export default function NestedMenu({ slotProps, sx, ...props }: NestedMenuProps): JSX.Element {
+export default function NestedMenu({ slotProps, sx, ...props }: NestedMenuProps): React.JSX.Element {
   const [isInTransition, setIsInTransition] = useState(false);
 
   function startTransition() {

@@ -9,7 +9,7 @@ import "@fontsource/roboto/700.css";
 
 import { useAppSelector } from "../../redux/hooks";
 
-export default function M3GlobalStyles(): JSX.Element {
+export default function M3GlobalStyles(): React.JSX.Element {
   const theme = useTheme();
   const surfaceDim = useAppSelector(state => state.layout.surfaceDim);
 

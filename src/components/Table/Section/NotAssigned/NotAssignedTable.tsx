@@ -7,7 +7,7 @@ import { TileData } from "../../../../redux/tilesSlice";
 import Row from "./Row";
 import TableWrapper from "../TableWrapper";
 
-export default function NotAssignedTable(): JSX.Element {
+export default function NotAssignedTable(): React.JSX.Element {
   const leftmostDate = useAppSelector(state => state.table.leftmostDate);
   const columns = useAppSelector(state => state.table.columns);
   const unassignedMap = useAppSelector(state => state.tiles.unassignedMap);

@@ -11,7 +11,7 @@ type DraggableProps = {
   children: React.ReactNode
 };
 
-export default function Draggable({ children }: DraggableProps): JSX.Element {
+export default function Draggable({ children }: DraggableProps): React.JSX.Element {
   const data = useContext(TileContext).data;
 
   if (!data) {
@@ -26,7 +26,7 @@ type DraggableWrappeeProps = {
   data: TileData
 };
 
-function DraggableWrappee({ children, data }: DraggableWrappeeProps): JSX.Element {
+function DraggableWrappee({ children, data }: DraggableWrappeeProps): React.JSX.Element {
   const theme = useTheme();
   const dispatch = useAppDispatch();
   const [startedGrabbing, setStartedGrabbing] = useState(false);

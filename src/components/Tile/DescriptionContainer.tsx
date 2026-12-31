@@ -5,7 +5,7 @@ type DescriptionContainerProps = {
   children: React.ReactNode,
 };
 
-export default function DescriptionContainer({ children }: DescriptionContainerProps): JSX.Element {
+export default function DescriptionContainer({ children }: DescriptionContainerProps): React.JSX.Element {
   return (
     <Box sx={{
       display: "flex",

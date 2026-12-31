@@ -9,7 +9,7 @@ type ContainerProps = {
   isFirst?: boolean
 };
 
-export default function Container({ children, isFirst }: ContainerProps): JSX.Element {
+export default function Container({ children, isFirst }: ContainerProps): React.JSX.Element {
   const { variant } = useContext(ExpandableTileContext);
   const theme = useTheme();
 

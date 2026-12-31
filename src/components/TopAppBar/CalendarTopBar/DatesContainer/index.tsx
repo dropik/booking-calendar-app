@@ -3,7 +3,7 @@ import Box from "@mui/material/Box";
 
 import Dates from "./Dates";
 
-export default function DatesContainer(): JSX.Element {
+export default function DatesContainer(): React.JSX.Element {
   return (
     <Box sx={{
       width: "100%",

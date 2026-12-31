@@ -17,7 +17,7 @@ type ClientCardProps = {
   client?: ClientWithBooking
 };
 
-export default function ClientCard({ client }: ClientCardProps): JSX.Element {
+export default function ClientCard({ client }: ClientCardProps): React.JSX.Element {
   const theme = useTheme();
   const [open, setOpen] = useState(false);
 

@@ -11,7 +11,7 @@ type SizeProps = {
   children: ReactNode
 } & BoxProps;
 
-export default function Size({ children, sx }: SizeProps): JSX.Element {
+export default function Size({ children, sx }: SizeProps): React.JSX.Element {
   const data = useContext(TileContext).data;
   const leftmostDate = useLeftmostDate();
   const rightmostDate = useRightmostDate();

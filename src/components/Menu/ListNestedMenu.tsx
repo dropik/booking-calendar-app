@@ -12,7 +12,7 @@ export type ListNestedMenuExtensionProps = {
 
 export type ListNestedMenuProps = M3MenuProps & ListNestedMenuExtensionProps;
 
-export default function ListNestedMenu({ list, open, ...props }: ListNestedMenuProps): JSX.Element {
+export default function ListNestedMenu({ list, open, ...props }: ListNestedMenuProps): React.JSX.Element {
   const context = useContext(MenuContext);
   const [anchorEl, setAnchorEl] = useState<HTMLElement | undefined>();
   const [focusedItemId, setFocusedItemId] = useState<string>();

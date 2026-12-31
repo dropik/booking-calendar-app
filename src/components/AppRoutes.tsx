@@ -1,6 +1,6 @@
 import React from "react";
 
-import { Routes, Route, Navigate, Outlet } from "react-router-dom";
+import { Routes, Route, Navigate, Outlet } from "react-router";
 
 import { useAppSelector } from "../redux/hooks";
 
@@ -14,7 +14,7 @@ import Settings from "./Settings";
 import Istat from "./Tools/Istat";
 import Login from "./Login";
 
-export default function AppRoutes(): JSX.Element {
+export default function AppRoutes(): React.JSX.Element {
   const auth = useAppSelector(state => state.auth);
   const isAuthenticated = auth && auth.accessToken && auth.accessToken !== "" && auth.refreshToken && auth.refreshToken !== "";
 

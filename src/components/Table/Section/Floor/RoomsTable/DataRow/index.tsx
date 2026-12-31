@@ -10,7 +10,7 @@ type DataRowProps = {
   roomId: number
 };
 
-export default function DataRow({ isFirst, roomId }: DataRowProps): JSX.Element {
+export default function DataRow({ isFirst, roomId }: DataRowProps): React.JSX.Element {
   const columns = useColumns();
   const dates = useDates(true);
 

@@ -16,7 +16,7 @@ export type M3MenuProps = Omit<MenuProps, "slotProps"> & {
   }
 };
 
-export default function M3Menu({ children, slotProps, ...props }: M3MenuProps): JSX.Element {
+export default function M3Menu({ children, slotProps, ...props }: M3MenuProps): React.JSX.Element {
   const theme = useTheme();
 
   return (

@@ -6,7 +6,7 @@ import { TileContext } from "../../Tile/context";
 
 import M3Skeleton from "../../m3/M3Skeleton";
 
-export default function Period(): JSX.Element {
+export default function Period(): React.JSX.Element {
   const { data } = useContext(TileContext);
 
   const periodStr = data ?

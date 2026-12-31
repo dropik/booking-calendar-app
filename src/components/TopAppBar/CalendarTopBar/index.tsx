@@ -9,7 +9,7 @@ import DatesContainer from "./DatesContainer";
 import DateInput from "./DateInput";
 import PanoramicViewAction from "./PanoramicViewAction";
 
-export default function Calendar(): JSX.Element {
+export default function Calendar(): React.JSX.Element {
   return (
     <TopAppBar>
       <Stack sx={{

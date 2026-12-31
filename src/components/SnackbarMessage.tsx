@@ -9,7 +9,7 @@ import M3Snackbar from "./m3/M3Snackbar";
 import M3Alert from "./m3/M3Alert";
 import M3IconButton from "./m3/M3IconButton";
 
-export default function SnackbarMessage(): JSX.Element {
+export default function SnackbarMessage(): React.JSX.Element {
   const theme = useTheme();
   const dispatch = useAppDispatch();
   const message = useAppSelector((state) => state.snackbarMessage.message);

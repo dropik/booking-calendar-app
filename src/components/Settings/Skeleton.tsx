@@ -7,7 +7,7 @@ import Typography from "@mui/material/Typography";
 import M3Skeleton from "../m3/M3Skeleton";
 import { M3SurfaceTint } from "../m3/M3Tints";
 
-export default function Skeleton(): JSX.Element {
+export default function Skeleton(): React.JSX.Element {
   const theme = useTheme();
   const emptyFloors = [0, 1];
 

@@ -7,7 +7,7 @@ type HorizontalScrollWrapperProps = {
   children: React.ReactNode
 };
 
-export default function HorizontalScrollWrapper({ children }: HorizontalScrollWrapperProps): JSX.Element {
+export default function HorizontalScrollWrapper({ children }: HorizontalScrollWrapperProps): React.JSX.Element {
   const scrollLeft = useAppSelector(state => state.table.scrollLeft);
   const ref = useRef<HTMLDivElement>(null);
 

@@ -14,7 +14,7 @@ import M3FilledButton from "../m3/M3FilledButton";
 import M3Dialog from "../m3/M3Dialog";
 import M3TextButton from "../m3/M3TextButton";
 
-export default function APIKeysTab(): JSX.Element {
+export default function APIKeysTab(): React.JSX.Element {
   const { data: originalApiKeys, isSuccess: isLoaded } = api.endpoints.getStructureApiKeys.useQuery(null);
   const [updateApiKeys, updateApiKeysResult] = api.endpoints.updateApiKeys.useMutation();
 

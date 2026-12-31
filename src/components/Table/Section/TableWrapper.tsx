@@ -10,7 +10,7 @@ type TableWrapperProps = {
   children: React.ReactNode,
 };
 
-export default function TableWrapper({ children }: TableWrapperProps): JSX.Element {
+export default function TableWrapper({ children }: TableWrapperProps): React.JSX.Element {
   const dispatch = useAppDispatch();
   const ref = useRef<HTMLDivElement>(null);
   const scrollLeft = useAppSelector(state => state.table.scrollLeft);

@@ -6,14 +6,14 @@ type Props = {
 };
 
 type TableContextType = {
-  canvasRef: React.RefObject<HTMLCanvasElement>
+  canvasRef: React.RefObject<HTMLCanvasElement | null>
 };
 
 export const TableContext = createContext<TableContextType>({
   canvasRef: { current: null }
 });
 
-export default function TextWidthCanvas({ children }: Props): JSX.Element {
+export default function TextWidthCanvas({ children }: Props): React.JSX.Element {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   return (

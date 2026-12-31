@@ -7,7 +7,7 @@ type FlexBasisFixProps = {
   children: React.ReactNode
 };
 
-export default function FlexBasisFix({ children }: FlexBasisFixProps): JSX.Element {
+export default function FlexBasisFix({ children }: FlexBasisFixProps): React.JSX.Element {
   const { anchorElRect, headerRef } = useContext(ExpandableTileContext);
 
   return (

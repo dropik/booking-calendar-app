@@ -17,7 +17,7 @@ type M3DatePickerProps = {
   shouldDisableDate?: (date: string) => boolean,
 };
 
-export default function M3DatePicker({ id, label, value, onChange, onCompleteChange, errorText, shouldDisableDate }: M3DatePickerProps): JSX.Element {
+export default function M3DatePicker({ id, label, value, onChange, onCompleteChange, errorText, shouldDisableDate }: M3DatePickerProps): React.JSX.Element {
   const theme = useTheme();
   // What is in the field can be incomplete, while the value is always a date.
   const [date, setDate] = useState<Date | null>(new Date(value));

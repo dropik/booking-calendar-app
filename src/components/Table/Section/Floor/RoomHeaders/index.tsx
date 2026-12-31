@@ -10,7 +10,7 @@ type RoomHeadersProps = {
   floor: Floor,
 };
 
-export default function RoomHeaders({ floor }: RoomHeadersProps): JSX.Element {
+export default function RoomHeaders({ floor }: RoomHeadersProps): React.JSX.Element {
   const theme = useTheme();
   const roomIds = useFloorRoomIds(floor.id);
 

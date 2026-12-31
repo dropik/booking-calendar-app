@@ -4,7 +4,7 @@ import Stack from "@mui/material/Stack";
 
 import M3Skeleton from "../../m3/M3Skeleton";
 
-export default function Skeleton(): JSX.Element {
+export default function Skeleton(): React.JSX.Element {
   const theme = useTheme();
   const clients = [0, 1];
 

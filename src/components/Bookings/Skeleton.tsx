@@ -4,7 +4,7 @@ import { useTheme } from "@mui/material/styles";
 import React from "react";
 import M3Skeleton from "../m3/M3Skeleton";
 
-export default function Skeleton(): JSX.Element {
+export default function Skeleton(): React.JSX.Element {
   const theme = useTheme();
   const bookings = [0, 1, 2, 3];
 

@@ -10,7 +10,7 @@ type RoomTableProps = {
   floor: Floor,
 };
 
-export default function RoomTable({ floor }: RoomTableProps): JSX.Element {
+export default function RoomTable({ floor }: RoomTableProps): React.JSX.Element {
   const roomIds = useFloorRoomIds(floor.id);
 
   const roomsMemo = useMemo(() => (

@@ -5,7 +5,7 @@ import { TileContext } from "../../Tile/context";
 
 import M3Skeleton from "../../m3/M3Skeleton";
 
-export default function Persons(): JSX.Element {
+export default function Persons(): React.JSX.Element {
   const { data } = useContext(TileContext);
   const personsStr = data ? `${data.persons} person${data.persons === 1 ? "a" : "e"}` : undefined;
 

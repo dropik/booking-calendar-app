@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from "react";
 
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router";
 
 import { useTheme } from "@mui/material/styles";
 import Stack from "@mui/material/Stack";
@@ -20,7 +20,7 @@ type M3PageProps = {
   onBeforeExit?: () => boolean,
 };
 
-export default function M3Page({ children, topBarElement, exit, onExited, onBeforeExit }: M3PageProps): JSX.Element {
+export default function M3Page({ children, topBarElement, exit, onExited, onBeforeExit }: M3PageProps): React.JSX.Element {
   const theme = useTheme();
   const dispatch = useAppDispatch();
   const navigate = useNavigate();

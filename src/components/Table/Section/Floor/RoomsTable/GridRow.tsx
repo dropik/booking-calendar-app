@@ -9,7 +9,7 @@ type Props = {
   isLast: boolean
 };
 
-export default function GridRow({ isFirst, isLast }: Props): JSX.Element {
+export default function GridRow({ isFirst, isLast }: Props): React.JSX.Element {
   const columns = useColumns();
   const theme = useTheme();
   const dates = useDates();

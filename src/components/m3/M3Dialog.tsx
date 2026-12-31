@@ -12,7 +12,7 @@ type M3DialogProps = {
   floating?: "right" | "left",
 } & DialogProps;
 
-export default function M3Dialog({ heightRem, children, open, transitionDuration, floating, ...props }: M3DialogProps): JSX.Element {
+export default function M3Dialog({ heightRem, children, open, transitionDuration, floating, ...props }: M3DialogProps): React.JSX.Element {
   const theme = useTheme();
 
   return (

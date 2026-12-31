@@ -13,7 +13,7 @@ import M3Card from "../m3/M3Card";
 import M3Fab from "../m3/M3Fab";
 import M3TextButton from "../m3/M3TextButton";
 
-export default function ActionButtons(): JSX.Element {
+export default function ActionButtons(): React.JSX.Element {
   const { status, postAssignments } = useContext(SaveAndResetWidgetContext);
   const dispatch = useAppDispatch();
   const hasRoomChanges = useAppSelector((state) => Object.keys(state.tiles.roomChanges).length > 0);

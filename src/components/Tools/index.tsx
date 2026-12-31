@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 
-import { NavLink } from "react-router-dom";
+import { NavLink } from "react-router";
 
 import { useTheme } from "@mui/material/styles";
 import Stack from "@mui/material/Stack";
@@ -25,7 +25,7 @@ import TopAppBar from "../TopAppBar";
 import UpperHeader from "../TopAppBar/UpperHeader";
 import M3DrawerAdjacent from "../m3/M3DrawerAdjacent";
 
-export default function Tools(): JSX.Element {
+export default function Tools(): React.JSX.Element {
   const dispatch = useAppDispatch();
   const leftmostDate = useLeftmostDate();
   const [downloadDate, setDownloadDate] = useState(leftmostDate);

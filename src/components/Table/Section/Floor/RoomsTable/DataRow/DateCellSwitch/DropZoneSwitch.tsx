@@ -10,7 +10,7 @@ type DropZoneSwitchProps = {
   date: string,
 };
 
-export default function DropZoneSwitch({ roomId, date }: DropZoneSwitchProps): JSX.Element | null {
+export default function DropZoneSwitch({ roomId, date }: DropZoneSwitchProps): React.JSX.Element | null {
   const assignedValue = useAppSelector((state) => state.tiles.assignedMap[roomId][date]);
   const grabbedTile = useAppSelector((state) => state.tiles.grabbedTile ? state.tiles.data[state.tiles.grabbedTile] : undefined);
   const leftmostDate = useLeftmostDate();

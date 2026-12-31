@@ -9,7 +9,7 @@ type DateCellSwitchProps = {
   date: string
 };
 
-export default function DateCellSwitch({ roomId, date }: DateCellSwitchProps): JSX.Element | null {
+export default function DateCellSwitch({ roomId, date }: DateCellSwitchProps): React.JSX.Element | null {
   return (
     <>
       <DropZoneSwitch roomId={roomId} date={date} />

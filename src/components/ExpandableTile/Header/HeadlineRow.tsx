@@ -9,7 +9,7 @@ import MoreButton from "./MoreButton";
 import M3Skeleton from "../../m3/M3Skeleton";
 import { Utils } from "../../../utils";
 
-export default function HeadlineRow(): JSX.Element {
+export default function HeadlineRow(): React.JSX.Element {
   const { data } = useContext(TileContext);
   const { variant } = useContext(ExpandableTileContext);
 

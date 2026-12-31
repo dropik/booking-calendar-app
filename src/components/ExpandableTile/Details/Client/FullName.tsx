@@ -4,7 +4,7 @@ import Typography from "@mui/material/Typography";
 import ClientContext from "./context";
 import { Utils } from "../../../../utils";
 
-export default function FullName(): JSX.Element {
+export default function FullName(): React.JSX.Element {
   const client = useContext(ClientContext);
 
   return (

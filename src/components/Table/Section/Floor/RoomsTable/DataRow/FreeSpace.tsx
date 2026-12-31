@@ -12,7 +12,7 @@ export type FreeSpaceProps = {
   cropRight: boolean
 };
 
-export default function FreeSpace({ from, to, cropLeft, cropRight }: FreeSpaceProps): JSX.Element {
+export default function FreeSpace({ from, to, cropLeft, cropRight }: FreeSpaceProps): React.JSX.Element {
   const columns = useColumns();
   const nights = Utils.daysBetweenDates(from, to);
   const size = nights - 0.5 * Number(cropLeft) - 0.5 * Number(cropRight);

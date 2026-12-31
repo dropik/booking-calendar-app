@@ -10,7 +10,7 @@ type TileSwitchProps = {
   date: string,
 };
 
-export default function TileSwitch({ roomId, date }: TileSwitchProps): JSX.Element | null {
+export default function TileSwitch({ roomId, date }: TileSwitchProps): React.JSX.Element | null {
   const assignedValue = useAppSelector(state => state.tiles.assignedMap[roomId][date]);
   const assignedTile = useAppSelector(state => assignedValue ? state.tiles.data[assignedValue] : undefined);
   const leftmostDate = useLeftmostDate();

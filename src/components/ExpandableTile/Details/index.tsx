@@ -16,7 +16,7 @@ type DetailsProps = {
   open: boolean,
 };
 
-export default function Details({ open }: DetailsProps): JSX.Element {
+export default function Details({ open }: DetailsProps): React.JSX.Element {
   const { data } = useContext(TileContext);
   const { clients: clientsInBooking } = useContext(BookingDetailsContext);
   const { variant } = useContext(ExpandableTileContext);

@@ -8,7 +8,7 @@ type BoardIconProps = {
   fontSize?: string,
 };
 
-export default function BoardIcon({ baseBoard, fontSize }: BoardIconProps): JSX.Element {
+export default function BoardIcon({ baseBoard, fontSize }: BoardIconProps): React.JSX.Element {
   if (baseBoard == "BB") {
     return <FreeBreakfastOutlined sx={{ fontSize }} />;
   }

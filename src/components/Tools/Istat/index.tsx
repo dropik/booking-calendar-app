@@ -20,7 +20,7 @@ import NegativePresenseDialog from "./NegativePresenseDialog";
 import M3Page from "../../m3/M3Page";
 import M3DrawerAdjacent from "../../m3/M3DrawerAdjacent";
 
-export default function Istat(): JSX.Element {
+export default function Istat(): React.JSX.Element {
   const dispatch = useAppDispatch();
   const { data: loadedMovements, isSuccess, isFetching } = api.endpoints.getIstatMovements.useQuery(null, { refetchOnMountOrArgChange: true });
   const [postIstat, postIstatResult] = api.endpoints.postIstat.useMutation();

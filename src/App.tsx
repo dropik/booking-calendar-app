@@ -1,5 +1,5 @@
 import React from "react";
-import { BrowserRouter } from "react-router-dom";
+import { BrowserRouter } from "react-router";
 import Box from "@mui/material/Box";
 
 import M3GlobalStyles from "./components/m3/M3GlobalStyles";
@@ -7,11 +7,12 @@ import ResizeHandler from "./components/ResizeHandler";
 import AppRoutes from "./components/AppRoutes";
 import SnackbarMessage from "./components/SnackbarMessage";
 
-export default function App(): JSX.Element {
+export default function App(): React.JSX.Element {
 
 
   return (
-    <BrowserRouter>
+    // a page is replaced at once, instead of staying for a moment after the address has changed
+    <BrowserRouter useTransitions={false}>
       <Box>
         <M3GlobalStyles />
         <AppRoutes />
