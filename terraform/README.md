@@ -130,7 +130,10 @@ asking, so the move has no effect there.
 
 ### Finish
 
-Only when you are sure that the domain stays, because afterwards moving back needs a DNS change first.
+Only when the old site is taken down, for `dev` and `prod` together. Until then the records stay as they are: the new distribution
+answers all the same, and moving back needs no DNS change.
+
+Do this **before** the old distribution is deleted. Its `cloudfront.net` name disappears with it, and the app would be offline.
 
 - [ ] Point the CNAME record of the domain to the new distribution, as in the `app_domain_record` output.
 - [ ] After the old TTL has passed, delete the TXT record.
