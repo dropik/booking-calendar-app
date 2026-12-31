@@ -149,6 +149,16 @@ A client side part of a web app for managing hotel bookings by organazing them i
 
 ## Changes
 
+### v1.7.0
+- New address of the API and new hosting.
+- A message tells when another version is available, also after a rollback.
+- Opening the address of a booking no longer leaves an empty page.
+- Empty or different passwords are no longer sent, and the visible name can no longer be erased by accident.
+- Labels of the ISTAT dialogs belong to the right fields.
+- No text is selected while a booking is dragged.
+- Current versions of React, Redux Toolkit, Material UI and the other libraries. Some colours and the font are slightly different.
+- Automated tests, a delivery pipeline and Terraform.
+
 ### v1.6.3
 - Polling of bookings only if window is focused.
 
