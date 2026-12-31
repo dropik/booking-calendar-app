@@ -33,14 +33,13 @@ function TitleWrappee({ data }: TitleWrappeeProps): React.JSX.Element {
       const titleFontSize = Utils.getCanvasFontSize(titleRef.current);
       const titleLetterSpacing = Utils.getCanvasLetterSpacing(titleRef.current);
 
-      let text = `${data.name} - ${data.persons} person${data.persons > 1 ? "e" : "a"}`;
+      const nameParts = Utils.getWords(data.name);
+      let text = `${nameParts.join(" ")} - ${data.persons} person${data.persons > 1 ? "e" : "a"}`;
       let width = Utils.getTextWidth(canvasRef.current, text, titleFontSize, titleLetterSpacing);
       if (width <= titleRef.current.clientWidth) {
         setTitle(text);
         return;
       }
-
-      const nameParts = data.name.split(" ");
 
       if (nameParts.length > 2) {
         let allCapitalized = true;
@@ -57,12 +56,7 @@ function TitleWrappee({ data }: TitleWrappeeProps): React.JSX.Element {
 
         if (allCapitalized || noneCapitalized) {
           nameParts.splice(2);
-          let name = "";
-          for (const namePart of nameParts) {
-            name += `${namePart} `;
-          }
-          name.trimEnd();
-          text = `${name} - ${data.persons} person${data.persons > 1 ? "e" : "a"}`;
+          text = `${nameParts.join(" ")} - ${data.persons} person${data.persons > 1 ? "e" : "a"}`;
           width = Utils.getTextWidth(canvasRef.current, text, titleFontSize, titleLetterSpacing);
 
           if (width <= titleRef.current.clientWidth) {
@@ -72,24 +66,19 @@ function TitleWrappee({ data }: TitleWrappeeProps): React.JSX.Element {
         }
       }
 
-      let name = "";
-      for (const namePart of nameParts) {
-        name += `${namePart} `;
-      }
-      name.trimEnd();
-      text = `${name} - ${data.persons}`;
+      text = `${nameParts.join(" ")} - ${data.persons}`;
       width = Utils.getTextWidth(canvasRef.current, text, titleFontSize, titleLetterSpacing);
       if (width <= titleRef.current.clientWidth) {
         setTitle(text);
         return;
       }
 
-      let shortenedName = `${nameParts[0][0]}.`;
-      for (let i = 1; i < nameParts.length; i++) {
-        shortenedName += `${nameParts[i]} `;
+      if (nameParts.length === 0) {
+        setTitle(`${data.persons}`);
+        return;
       }
-      shortenedName.trimEnd();
-      text = `${shortenedName} - ${data.persons}`;
+
+      text = `${nameParts[0][0]}.${nameParts.slice(1).join(" ")} - ${data.persons}`;
       width = Utils.getTextWidth(canvasRef.current, text, titleFontSize, titleLetterSpacing);
       if (width <= titleRef.current.clientWidth) {
         setTitle(text);
@@ -99,7 +88,9 @@ function TitleWrappee({ data }: TitleWrappeeProps): React.JSX.Element {
       let initials = `${nameParts[0][0]}.`;
       const nameFirstCharCode = nameParts[0].charCodeAt(0);
       if ((nameFirstCharCode < 65) || (nameFirstCharCode > 90)) {
-        initials += `${nameParts[1][0]}.`;
+        if (nameParts.length > 1) {
+          initials += `${nameParts[1][0]}.`;
+        }
       } else {
         for (let i = 1; i < nameParts.length; i++) {
           const firstCharCode = nameParts[i].charCodeAt(0);

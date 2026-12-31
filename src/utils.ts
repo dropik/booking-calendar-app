@@ -25,6 +25,11 @@ export class Utils {
     return Utils.dateToString(result);
   }
 
+  /** The words of a text, also when it has more spaces than needed. */
+  static getWords(text: string): string[] {
+    return text.split(/\s+/).filter(word => word !== "");
+  }
+
   static evaluateEntitiesInString(source: string): string {
     const split = source.split("&#");
     if (split.length <= 1) {

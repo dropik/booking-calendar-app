@@ -160,6 +160,7 @@ A client side part of a web app for managing hotel bookings by organazing them i
 - A room that is saved while the bookings are loading no longer goes back to the old one for some minutes.
 - Requests no longer wait forever when the login has expired, and those that waited for a new login show their errors.
 - Empty or different passwords are no longer sent, and the visible name can no longer be erased by accident.
+- Names with more spaces than needed, or with a single word, no longer break the calendar and the list of bookings.
 - Labels of the ISTAT dialogs belong to the right fields.
 - Screen readers know the names of all buttons, and read messages and the list of places while a dialog is open.
 - No text is selected while a booking is dragged, and a quick drag also works after scrolling to the side.

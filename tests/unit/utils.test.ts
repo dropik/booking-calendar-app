@@ -108,6 +108,16 @@ describe("sizes", () => {
     expect(context.measureText).toHaveBeenCalledWith("abcd");
   });
 
+  it.each([
+    ["Anna Verdi", ["Anna", "Verdi"]],
+    ["  Anna   Verdi ", ["Anna", "Verdi"]],
+    ["Anna", ["Anna"]],
+    [" ", []],
+    ["", []],
+  ])("finds the words of '%s'", (text, words) => {
+    expect(Utils.getWords(text)).toEqual(words);
+  });
+
   it("measures nothing without a canvas to draw on", () => {
     const canvas = { getContext: () => null } as unknown as HTMLCanvasElement;
     expect(Utils.getTextWidth(canvas, "abcd", "500 14px Roboto", "0.5px")).toBe(0);
