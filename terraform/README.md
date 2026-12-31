@@ -125,12 +125,15 @@ deploy.
 Browsers can keep the pages of the old site for months, because it does not say how long they are good. They open them without
 asking, so the move has no effect there.
 
-- [ ] Tell everybody who uses the app to press Ctrl+F5 on it once. The side menu then shows the new version. This is enough for all
-  pages, because the new app replaces the old script that they share.
+- [ ] Tell everybody who uses the app to reload it once (F5). The side menu then shows the new version. This is enough for all pages,
+  because the new app replaces the old script that they share.
 
 ### Finish
 
-Only when you are sure that the domain stays, because afterwards moving back needs a DNS change first.
+Only when the old site is taken down, for `dev` and `prod` together. Until then the records stay as they are: the new distribution
+answers all the same, and moving back needs no DNS change.
+
+Do this **before** the old distribution is deleted. Its `cloudfront.net` name disappears with it, and the app would be offline.
 
 - [ ] Point the CNAME record of the domain to the new distribution, as in the `app_domain_record` output.
 - [ ] After the old TTL has passed, delete the TXT record.
@@ -157,15 +160,17 @@ to the previous version instead.
 
 To move forward again, check that the TXT record has the name of the **new** distribution, then repeat "Move".
 
-### To confirm on `dev`
+### Rehearsal on `dev`
 
-The AWS documentation leaves these open, so look at them during the rehearsal and correct this file if they differ:
+Done on December 31, 2026: forward, back and forward again, with this list and a request every second.
 
-- The [Developer Guide](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/alternate-domain-names-move-options.html)
-  says that the old distribution can stay enabled during the move, while the reference of the CLI command says to
-  disable it first. This list follows the guide.
-- Moving back relies on the CNAME record alone while the TXT record still names the new distribution. If AWS refuses,
-  change the TXT record as described above, and make that a fixed step.
+- Each move took effect 9 to 11 seconds after its start, and no request failed.
+- The old distribution can stay enabled. The reference of the CLI command says to disable it first, but the
+  [Developer Guide](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/alternate-domain-names-move-options.html)
+  does not, and it was not needed.
+- The CNAME record alone was enough proof for moving back, while the TXT record still named the new distribution.
+- The deploy after the move changed nothing in the distribution.
+- A browser that had kept the old app showed it until the page was reloaded once. Its other pages then followed by themselves.
 
 ## Checks
 
