@@ -116,6 +116,8 @@ jobs:
           .github/scripts/upload.sh package/site "$SITE_BUCKET"
           .github/scripts/config.sh "$API_URL" > config.js
           aws s3 cp --only-show-errors config.js "s3://$SITE_BUCKET/config.js" --content-type "text/javascript; charset=utf-8" --cache-control no-cache
+          # for browsers that kept pages of the app before v1.7.0
+          aws s3 cp --only-show-errors package/site/reload.js "s3://$SITE_BUCKET/dist/bundle.js" --content-type "text/javascript; charset=utf-8" --cache-control no-cache
       - name: Switch to the version
         run: .github/scripts/go-live.sh package/site config.js "$SITE_BUCKET" "$APP_URL"
 

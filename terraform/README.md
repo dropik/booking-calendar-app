@@ -39,8 +39,9 @@ with, so it matters:
 | `versions/<commit>/...` | `public, max-age=31536000, immutable` | never changed or deleted |
 | `config.js` | `no-cache` | settings of the environment, shared by all versions |
 | `index.html` | `no-cache` | copy of the live version's file; replacing it switches version |
+| `dist/bundle.js` | `no-cache` | where the app was until v1.6.3; reloads the pages that browsers kept |
 
-- CloudFront never keeps the two files in the root, whatever their header. Without the header, browsers would.
+- CloudFront never keeps the files outside of `versions/`, whatever their header. Without the header, browsers would.
 - A path without a file gets `index.html` with status 200, because it can be a page of the app. This includes a missing
   file under `versions/`, so a check that a file exists must look at its content or type, not only at the status.
 - The content security policy allows no inline scripts, so `index.html` can only load scripts from files.
@@ -120,6 +121,12 @@ Nothing here affects users.
 
 If AWS refuses the move, the domain is still where it was. Set `ATTACH_APP_DOMAIN` back to `false` before the next
 deploy.
+
+Browsers can keep the pages of the old site for months, because it does not say how long they are good. They open them without
+asking, so the move has no effect there.
+
+- [ ] Tell everybody who uses the app to press Ctrl+F5 on it once. The side menu then shows the new version. This is enough for all
+  pages, because the new app replaces the old script that they share.
 
 ### Finish
 

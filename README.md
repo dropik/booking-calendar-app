@@ -109,6 +109,7 @@ Each environment has a bucket that keeps every version it ever got:
 versions/<commit>/...   the files of one version, never changed or deleted
 config.js               settings of the environment, shared by all versions
 index.html              copy of the index.html of the live version
+dist/bundle.js          copy of public/reload.js, for browsers that kept pages of the app before v1.7.0
 ```
 
 Replacing the `index.html` in the root is what makes a version live. A deploy does that last, then checks that every file is served
