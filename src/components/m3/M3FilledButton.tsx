@@ -1,60 +1,32 @@
 import React from "react";
-import { alpha, styled, Theme, ThemePalettes } from "@mui/material/styles";
-import Button, { ButtonColors, ButtonProps } from "@mui/material/Button";
+import { alpha, styled, ThemePalettes } from "@mui/material/styles";
+import Button, { ButtonProps } from "@mui/material/Button";
 import Typography from "@mui/material/Typography";
 
+import { TileColor } from "../../redux/tilesSlice";
 import { M3StateLayer } from "./M3Tints";
 
 declare module "@mui/material/Button" {
-  interface ButtonPropsColorOverrides {
-    booking1: true;
-    booking2: true;
-    booking3: true;
-    booking4: true;
-    booking5: true;
-    booking6: true;
-    booking7: true;
-    booking8: true;
+  interface ButtonPropsColorOverrides extends Record<TileColor, true> {
+    primary: true;
   }
-
-  type ButtonColors = Exclude<Required<ButtonProps>["color"], "inherit">;
 }
 
 export interface M3FilledButtonProps extends ButtonProps {
+  color?: "primary" | TileColor;
   container?: boolean;
   iconOnly?: boolean;
 }
 
-function getFullColor(theme: Theme, color: ButtonColors | "inherit", container?: boolean): string {
-  return checkInherit(color, (color) => `${theme.palette[getColor(color, container)].main} !important`);
-}
-
-function getFullOnColor(theme: Theme, color: ButtonColors | "inherit", container?: boolean): string {
-  return checkInherit(color, (color) => theme.palette[getOnColor(color, container)].main);
-}
-
-function getColor(color: ButtonColors, container?: boolean): ThemePalettes {
-  return `${color}${container ? "Container" : ""}`;
-}
-
-function getOnColor(color: ButtonColors, container?: boolean): ThemePalettes {
-  return `on${color.charAt(0).toUpperCase()}${color.slice(1)}${container ? "Container" : ""}` as ThemePalettes;
-}
-
-function checkInherit(color: ButtonColors | "inherit", colorFunc: (color: ButtonColors) => string): string {
-  return color === "inherit" ? "inherit" : colorFunc(color);
-}
-
 const CustomizedButton = styled(Button, {
   shouldForwardProp: (prop) => prop !== "container" && prop !== "iconOnly"
-})<M3FilledButtonProps>(({ theme, color: undefinedColor, container, iconOnly }) => {
-  const color = undefinedColor ? undefinedColor : "primary";
-  const backgroundColor = getFullColor(theme, color, container);
-  const textColor = getFullOnColor(theme, color, container);
-  const stateLayerColor = textColor;
+})<M3FilledButtonProps>(({ theme, color = "primary", container, iconOnly }) => {
+  const suffix = container ? "Container" : "";
+  const backgroundColor = theme.palette[`${color}${suffix}`].main;
+  const textColor = theme.palette[`on${color[0].toUpperCase()}${color.slice(1)}${suffix}` as ThemePalettes].main;
 
   return ({
-    backgroundColor: backgroundColor,
+    backgroundColor: `${backgroundColor} !important`,
     color: textColor,
     boxShadow: theme.shadows[0],
     textTransform: "none",
@@ -65,7 +37,7 @@ const CustomizedButton = styled(Button, {
     paddingLeft: iconOnly ? 0 : "1.5rem",
     paddingRight: iconOnly ? 0 : "1.5rem",
     "& .state-layer": {
-      backgroundColor: stateLayerColor,
+      backgroundColor: textColor,
       opacity: 0
     },
     ":disabled": {
