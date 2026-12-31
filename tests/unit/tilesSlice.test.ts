@@ -153,6 +153,15 @@ describe("loading bookings", () => {
     expect(occupied(state)).toEqual({ 1: { "2027-03-10": "b1", "2027-03-11": "b1" }, 2: { "2027-03-10": "a1", "2027-03-11": "a1" } });
   });
 
+  it("keeps a booking in its room when the one that was there before is loaded later", () => {
+    const state = run(
+      withBookings(booking("a", [{ id: "a1", roomId: 1 }])),
+      addColorizedBookings([booking("b", [{ id: "b1", roomId: 1 }])]),
+      addColorizedBookings([booking("a", [{ id: "a1", roomId: 2 }])]),
+    );
+    expect(occupied(state)).toEqual({ 1: { "2027-03-10": "b1", "2027-03-11": "b1" }, 2: { "2027-03-10": "a1", "2027-03-11": "a1" } });
+  });
+
   it("prepares an empty row for every room, without touching the occupied ones", () => {
     const floors = [{ id: 1, name: "a", rooms: [{ id: 1 }, { id: 2 }] }, { id: 2, name: "b", rooms: [{ id: 3 }] }];
     const state = reducer(
@@ -500,7 +509,8 @@ describe("loading bookings again with unsaved changes", () => {
   });
 
   it("offers nothing any more when the held tile is gone", () => {
-    const state = run(withBookings(a(1), b(2)), unassign({ tileId: "b1" }), grabTile("a1"), load(a(1, { status: "cancelled" })));
+    const newRoom = apiAction("postRoom", "fulfilled", { id: 2 });
+    const state = run(withBookings(a(1)), newRoom, grabTile("a1"), load(a(1, { status: "cancelled" })));
     expect(state.grabbedTile).toBeUndefined();
     expect(occupied(state)).toEqual({ 1: {}, 2: {} });
   });
