@@ -1,4 +1,4 @@
-import { BaseQueryFn, FetchArgs, FetchBaseQueryError, FetchBaseQueryMeta, createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
+import { BaseQueryFn, FetchArgs, FetchBaseQueryError, FetchBaseQueryMeta, QueryReturnValue, createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
 
 import { TileColor } from "./redux/tilesSlice";
 import { RootState } from "./redux/store";
@@ -6,7 +6,6 @@ import { show as showSnackbarMessage } from "./redux/snackbarMessageSlice";
 import { setTokens } from "./redux/authSlice";
 import { Mutex } from "async-mutex";
 import { config } from "./config";
-import { QueryReturnValue } from "@reduxjs/toolkit/dist/query/baseQueryTypes";
 
 export type CityTaxData = {
   standard: number,

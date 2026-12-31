@@ -1,3 +1,4 @@
+import { useMemo, useSyncExternalStore } from "react";
 import { useDispatch, TypedUseSelectorHook, useSelector } from "react-redux";
 
 import { Utils } from "../utils";
@@ -24,16 +25,16 @@ export function useDates(useOneDayBefore = false): string[] {
 }
 
 export function useFloorRoomIds(floorId: number): number[] {
-  return useAppSelector(state => {
+  const rooms = useAppSelector(state => state.rooms.data);
+  return useMemo(() => {
     const result: number[] = [];
-    for (const roomId in state.rooms.data) {
-      const room = state.rooms.data[roomId];
-      if (room.floorId === floorId) {
+    for (const roomId in rooms) {
+      if (rooms[roomId].floorId === floorId) {
         result.push(Number.parseInt(roomId));
       }
     }
     return result;
-  });
+  }, [rooms, floorId]);
 }
 
 export function useRightmostDate(): string {
@@ -48,3 +49,16 @@ export const useColumns: () => number =
 
 export const useFloors: () => Floors =
   () => useAppSelector(state => state.floors.data);
+
+function onFocusChange(callback: () => void): () => void {
+  window.addEventListener("focus", callback);
+  window.addEventListener("blur", callback);
+  return () => {
+    window.removeEventListener("focus", callback);
+    window.removeEventListener("blur", callback);
+  };
+}
+
+/** False also when the page is visible behind another window, unlike what Redux Toolkit considers unfocused. */
+export const useWindowFocus: () => boolean =
+  () => useSyncExternalStore(onFocusChange, () => document.hasFocus());
