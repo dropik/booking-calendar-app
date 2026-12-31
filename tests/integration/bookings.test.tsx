@@ -1,7 +1,7 @@
 import { screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import { delay } from "../fake-api";
+import { delay, http, url } from "../fake-api";
 import { chooseDay, disabledDays, enterDate, hold, italianDate, refuse, startApp, writeDate } from "./app";
 
 describe("search of bookings", () => {
@@ -156,6 +156,20 @@ describe("search of bookings", () => {
     // only in the list
     expect(screen.getAllByText("Giulia Bianchi")).toHaveLength(1);
     expect(document.querySelectorAll(".MuiSkeleton-root").length).toBeGreaterThan(2);
+  });
+
+  it("shows a booking opened by its address before the rooms are known", async () => {
+    let sendRooms: () => void = () => undefined;
+    const rooms = new Promise<void>(resolve => { sendRooms = resolve; });
+    // the rooms come with the user. Without an answer of its own this only delays the one of the backend
+    await startApp("/app/bookings/2027-03-10/1", { prepare: ({ handlers }) => handlers.unshift(http.get(url("users/current"), () => rooms)) });
+
+    // in the list and in the details
+    await waitFor(() => expect(screen.getAllByText("Mario Rossi").length).toBeGreaterThan(1));
+    expect(screen.queryByText(/^Camera \d/)).not.toBeInTheDocument();
+
+    sendRooms();
+    expect(await screen.findByText("Camera 102")).toBeInTheDocument();
   });
 
   it("shows an empty booking until it arrives", async () => {
