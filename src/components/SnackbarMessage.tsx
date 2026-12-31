@@ -22,7 +22,7 @@ export default function SnackbarMessage(): React.JSX.Element {
   return (
     <M3Snackbar open={open} autoHideDuration={message.type === "error" ? undefined : 3000} onClose={close}>
       <M3SnackbarAlert action={message.type === "error" ? (
-        <M3IconButton onClick={close} sx={{
+        <M3IconButton aria-label="Chiudi messaggio" onClick={close} sx={{
           ml: "1rem",
         }}>
           <CloseOutlinedIcon sx={{

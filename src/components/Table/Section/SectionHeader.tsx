@@ -27,7 +27,7 @@ export default function SectionHeader({ name, collapseCallback }: SectionHeaderP
       pb: "1rem"
     }}>
       <Typography variant="headlineMedium">{Utils.evaluateEntitiesInString(capitalizedFloor)}</Typography>
-      <M3IconButton onClick={() => {
+      <M3IconButton aria-label={capitalizedFloor} aria-expanded={iconState} onClick={() => {
         collapseCallback();
         setIconState(!iconState);
       }}>

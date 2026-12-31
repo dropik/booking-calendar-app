@@ -22,6 +22,8 @@ export default function M3TargaAutocomplete<T, Multple extends boolean | undefin
         disableClearable
         forcePopupIcon={false}
         size="small"
+        // inside of the dialog: screen readers do not read what is outside of it
+        disablePortal
         open={isOpen}
         onOpen={() => setIsOpen(true)}
         onClose={() => setIsOpening(false)}

@@ -57,10 +57,10 @@ export default function DateInput(): React.JSX.Element {
       <Box sx={{
         display: "flex",
       }}>
-        <M3IconButton onClick={goPrev}>
+        <M3IconButton aria-label="Periodo precedente" onClick={goPrev}>
           <ChevronLeftOutlined />
         </M3IconButton>
-        <M3IconButton onClick={goNext}>
+        <M3IconButton aria-label="Periodo successivo" onClick={goNext}>
           <ChevronRightOutlined />
         </M3IconButton>
       </Box>
@@ -76,7 +76,7 @@ export default function DateInput(): React.JSX.Element {
           popper: { placement: "bottom-end" },
         }}
       />
-      <M3Selectbox value={columns} onChange={tryUpdateColumns}>
+      <M3Selectbox value={columns} onChange={tryUpdateColumns} inputProps={{ "aria-label": "Giorni da mostrare" }}>
         <MenuItem value={15}>15 Giorni</MenuItem>
         <MenuItem value={30}>30 Giorni</MenuItem>
         <MenuItem value={45}>45 Giorni</MenuItem>

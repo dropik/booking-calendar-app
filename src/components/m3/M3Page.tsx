@@ -96,7 +96,7 @@ export default function M3Page({ children, topBarElement, exit, onExited, onBefo
       <Stack direction="row" sx={{
         justifyContent: "space-between"
       }}>
-        <M3IconButton onClick={tryExit}>
+        <M3IconButton aria-label="Indietro" onClick={tryExit}>
           <ArrowBackOutlinedIcon />
         </M3IconButton>
         <M3ConfirmExitDialog floating="left" open={openConfirmExitDialog} onCancel={closeConfirm} onConfirm={confirmExit} />

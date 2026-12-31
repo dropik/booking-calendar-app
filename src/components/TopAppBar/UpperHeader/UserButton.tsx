@@ -46,7 +46,7 @@ export default function UserButton(): React.JSX.Element {
   return (
     <>
       {!isFetching ? (
-        <M3IconButton onClick={openMenu}>
+        <M3IconButton aria-label="Utente" onClick={openMenu}>
           <AccountCircleOutlinedIcon />
         </M3IconButton>
       ) : (
@@ -85,7 +85,7 @@ export default function UserButton(): React.JSX.Element {
             justifyContent: "space-between",
             width: "100%"
           }}>
-          <M3IconButton onClick={openSettings}>
+          <M3IconButton aria-label="Impostazioni" onClick={openSettings}>
             <SettingsIcon />
           </M3IconButton>
           <M3TextButton onClick={logout} startIcon={<LogoutOutlinedIcon />}>Logout</M3TextButton>
