@@ -14,7 +14,7 @@ export const parts = {
   },
   tiles: {
     code: [
-      "src/components/{Tile,ExpandableTile,Menu}/**/*.tsx",
+      "src/components/{Tile,ExpandableTile,Menu}/**/*.{ts,tsx}",
       ...LAYOUT,
     ],
     tests: ["tests/integration/{calendar,tile-text,bookings}.test.tsx"],

@@ -571,6 +571,224 @@ describe("dragging in a calendar that is scrolled to the side", () => {
   });
 });
 
+describe("dragging with a finger", () => {
+  type Place = { x: number, y: number, id?: number };
+  const START = { x: 100, y: 300 };
+
+  function touch(tile: HTMLElement, type: "touchStart" | "touchMove" | "touchEnd" | "touchCancel", ...places: Place[]): boolean {
+    const touches = places.map(({ x, y, id = 1 }) => ({ identifier: id, target: tile, clientX: x, clientY: y }));
+    // false when the browser is kept from doing what it does by itself
+    return !fireEvent[type](tile, { touches: type === "touchStart" || type === "touchMove" ? touches : [], changedTouches: touches });
+  }
+
+  const wait = (time: number) => act(() => vi.advanceTimersByTimeAsync(time));
+
+  async function start() {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const app = await startApp("/app/table");
+    const tile = await findTile("Mario Rossi");
+    const held = () => app.store.getState().tiles.grabbedTile;
+    const changes = () => app.store.getState().tiles.roomChanges;
+    return { ...app, tile, held, changes };
+  }
+
+  /** jsdom draws nothing, so it does not know what is at a point. */
+  function putUnderFinger(element: () => HTMLElement | null) {
+    const asked = vi.fn<(x: number, y: number) => HTMLElement | null>(element);
+    Object.defineProperty(document, "elementFromPoint", { configurable: true, value: asked });
+    return asked;
+  }
+
+  const menu = () => screen.queryByRole("menuitem", { name: "Rimuovi occupazione" });
+
+  it("moves a tile that was held for a moment", async () => {
+    const { tile, held, changes } = await start();
+    const asked = putUnderFinger(() => dropZones()[1]);
+    touch(tile, "touchStart", START);
+    await wait(350);
+    expect(held()).toBeUndefined();
+    await wait(100);
+    expect(held()).toBe("1-1");
+
+    let moved = tile;
+    while (!moved.style.translate) {
+      moved = moved.parentElement as HTMLElement;
+    }
+    // the page must not scroll
+    expect(touch(tile, "touchMove", { x: 107.5, y: 340 })).toBe(true);
+    expect(moved.style.translate).toBe("7.5px 40px");
+    expect(touch(tile, "touchMove", { x: 90, y: 200 })).toBe(true);
+    expect(moved.style.translate).toBe("-10px -100px");
+
+    // nor open the booking
+    expect(touch(tile, "touchEnd", { x: 90, y: 200 })).toBe(true);
+    expect(asked).toHaveBeenCalledExactlyOnceWith(90, 200);
+    expect(changes()).toEqual({ "1-1": { originalRoom: 2, newRoom: 3 } });
+    expect(held()).toBeUndefined();
+    expect(menu()).not.toBeInTheDocument();
+  });
+
+  it.each([
+    ["outside of the free rooms", () => screen.getByText("201")],
+    ["outside of the page", () => null],
+  ])("puts a tile back that is let go %s", async (_, element) => {
+    const { tile, held, changes } = await start();
+    putUnderFinger(element);
+    touch(tile, "touchStart", START);
+    await wait(450);
+    touch(tile, "touchMove", { x: 100, y: 200 });
+    touch(tile, "touchEnd", { x: 100, y: 200 });
+    expect(held()).toBeUndefined();
+    expect(changes()).toEqual({});
+    expect(dropZones()).toHaveLength(0);
+  });
+
+  it("leaves swipes to the browser", async () => {
+    const { tile, held } = await start();
+    touch(tile, "touchStart", START);
+    expect(touch(tile, "touchMove", { x: 100, y: 311 })).toBe(false);
+    await wait(500);
+    expect(held()).toBeUndefined();
+    expect(touch(tile, "touchMove", { x: 100, y: 330 })).toBe(false);
+    expect(touch(tile, "touchEnd", { x: 100, y: 330 })).toBe(false);
+  });
+
+  it("leaves taps to the browser", async () => {
+    const { tile, held } = await start();
+    touch(tile, "touchStart", START);
+    await wait(100);
+    expect(touch(tile, "touchEnd", START)).toBe(false);
+    await wait(500);
+    expect(held()).toBeUndefined();
+    expect(menu()).not.toBeInTheDocument();
+  });
+
+  it("opens the menu when the finger trembles, but does not move", async () => {
+    const { tile, held, changes } = await start();
+    const asked = putUnderFinger(notAssigned);
+    touch(tile, "touchStart", START);
+    expect(touch(tile, "touchMove", { x: 106, y: 308 })).toBe(false);
+    await wait(450);
+    expect(held()).toBe("1-1");
+    // the browser wants to open it earlier, while the finger can still move
+    expect(fireEvent.contextMenu(tile)).toBe(false);
+    expect(menu()).not.toBeInTheDocument();
+    expect(touch(tile, "touchMove", { x: 94, y: 292 })).toBe(true);
+
+    expect(touch(tile, "touchEnd", { x: 94, y: 292 })).toBe(true);
+    expect(await screen.findByRole("menuitem", { name: "Rimuovi occupazione" })).toBeInTheDocument();
+    expect(held()).toBeUndefined();
+    expect(asked).not.toHaveBeenCalled();
+    expect(changes()).toEqual({});
+  });
+
+  it("can put a tile back where it was picked up", async () => {
+    const { tile, changes } = await start();
+    const asked = putUnderFinger(() => screen.getByText("102"));
+    touch(tile, "touchStart", START);
+    await wait(450);
+    touch(tile, "touchMove", { x: 100, y: 200 });
+    touch(tile, "touchMove", START);
+    touch(tile, "touchEnd", START);
+    expect(asked).toHaveBeenCalledOnce();
+    expect(menu()).not.toBeInTheDocument();
+    expect(changes()).toEqual({});
+  });
+
+  it("puts the tile back when the browser takes the finger away", async () => {
+    const { tile, held, changes } = await start();
+    const asked = putUnderFinger(notAssigned);
+    touch(tile, "touchStart", START);
+    touch(tile, "touchCancel", START);
+    await wait(500);
+    expect(held()).toBeUndefined();
+
+    touch(tile, "touchStart", START);
+    await wait(450);
+    touch(tile, "touchMove", { x: 100, y: 200 });
+    touch(tile, "touchCancel", { x: 100, y: 200 });
+    expect(held()).toBeUndefined();
+    expect(asked).not.toHaveBeenCalled();
+    expect(changes()).toEqual({});
+  });
+
+  it("follows only the finger that picked the tile up", async () => {
+    const { tile, held, changes } = await start();
+    putUnderFinger(notAssigned);
+    touch(tile, "touchStart", START);
+    await wait(450);
+    const other = { x: 10, y: 10, id: 2 };
+    touch(tile, "touchStart", other);
+    touch(tile, "touchMove", other);
+    touch(tile, "touchEnd", other);
+    touch(tile, "touchCancel", other);
+    await wait(500);
+    expect(held()).toBe("1-1");
+    touch(tile, "touchMove", { x: 100, y: 200 });
+    touch(tile, "touchEnd", { x: 100, y: 200 });
+    expect(changes()).toEqual({ "1-1": { originalRoom: 2, newRoom: undefined } });
+  });
+
+  it("leaves two fingers to the browser", async () => {
+    const { tile, held } = await start();
+    touch(tile, "touchStart", START);
+    touch(tile, "touchStart", START, { x: 200, y: 300, id: 2 });
+    await wait(500);
+    expect(held()).toBeUndefined();
+  });
+
+  it("does not pick up a tile that is not there any more", async () => {
+    const { tile, held, user } = await start();
+    touch(tile, "touchStart", START);
+    await user.click(iconButton("VisibilityOutlined"));
+    await screen.findByText("piano terra");
+    await wait(500);
+    expect(held()).toBeUndefined();
+  });
+
+  it("scrolls the calendar near the top and the bottom of the page", async () => {
+    const { tile } = await start();
+    const scrollBy = vi.fn<(x: number, y: number) => void>();
+    vi.stubGlobal("scrollBy", scrollBy);
+    vi.stubGlobal("innerHeight", 800);
+    const header = document.querySelector("header") as HTMLElement;
+    vi.spyOn(header, "getBoundingClientRect").mockReturnValue({ bottom: 100 } as DOMRect);
+    putUnderFinger(() => null);
+    /** How far the page scrolls in a second. */
+    const speedAt = async (y: number) => {
+      touch(tile, "touchMove", { x: 100, y });
+      await wait(100);
+      scrollBy.mockClear();
+      await wait(1000);
+      expect(scrollBy.mock.calls.every(([x]) => x === 0)).toBe(true);
+      return scrollBy.mock.calls.reduce((sum, [, distance]) => sum + distance, 0);
+    };
+
+    touch(tile, "touchStart", { x: 100, y: 790 });
+    await wait(450);
+    // not before the finger moves
+    touch(tile, "touchMove", { x: 100, y: 789 });
+    await wait(100);
+    expect(scrollBy).not.toHaveBeenCalled();
+
+    expect(await speedAt(400)).toBe(0);
+    expect(await speedAt(720)).toBeCloseTo(0);
+    expect(await speedAt(180)).toBeCloseTo(0);
+    const near = (value: number, expected: number) => expect(Math.abs(value - expected)).toBeLessThan(40);
+    near(await speedAt(760), 400);
+    near(await speedAt(800), 800);
+    near(await speedAt(900), 800);
+    near(await speedAt(140), -400);
+    near(await speedAt(100), -800);
+    near(await speedAt(50), -800);
+
+    touch(tile, "touchEnd", { x: 100, y: 50 });
+    scrollBy.mockClear();
+    await wait(200);
+    expect(scrollBy).not.toHaveBeenCalled();
+  });
+});
+
 describe("name of a floor", () => {
   it.each([" piano  terra ", "piano terra"])("is written with capital letters: '%s'", async (name) => {
     await startApp("/app/table", { prepare: ({ data }) => { data.floors[0].name = name; } });
