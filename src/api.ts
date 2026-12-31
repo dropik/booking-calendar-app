@@ -176,6 +176,9 @@ export type UpdateAPIKeysRequest = {
 
 const mutex = new Mutex();
 
+/** How many times rooms and colours were saved. */
+let saves = 0;
+
 const baseQuery = fetchBaseQuery({
   baseUrl: `${config.apiUrl}/`,
   mode: "cors",
@@ -360,7 +363,16 @@ export const api = createApi({
     // bookings
 
     getBookings: builder.query<Booking<number>[], { from: string, to: string}>({
-      query: ({ from, to }) => `bookings?from=${from}&to=${to}`,
+      queryFn: async ({ from, to }, _api, _extraOptions, fetchBookings) => {
+        for (;;) {
+          const savesBefore = saves;
+          const result = await fetchBookings(`bookings?from=${from}&to=${to}`);
+          // bookings that were asked for before a save and arrive after it can still have the old rooms
+          if (result.error || saves === savesBefore) {
+            return result as QueryReturnValue<Booking<number>[], FetchBaseQueryError, FetchBaseQueryMeta>;
+          }
+        }
+      },
     }),
 
     getBookingsByName: builder.query<BookingShort[], { name: string, from: string, to: string }>({
@@ -386,6 +398,7 @@ export const api = createApi({
         } catch {
           return;
         }
+        saves++;
         for (const period of api.util.selectCachedArgsForQuery(getState(), "getBookings")) {
           dispatch(api.util.updateQueryData("getBookings", period, (bookings) => {
             for (const booking of bookings) {

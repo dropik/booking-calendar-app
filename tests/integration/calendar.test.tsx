@@ -630,6 +630,34 @@ describe("changes that are not saved yet", () => {
     expect(saved(api)).toHaveLength(1);
   });
 
+  it.each([
+    ["the bookings", 200, false],
+    ["an error", 500, true],
+  ])("are saved while the bookings are loaded, which then bring %s from before", async (_, status, isError) => {
+    const { user, api, store } = await startApp("/app/table");
+    grab(await findTile("Mario Rossi"));
+    dropOn(notAssigned());
+
+    let answer = (): void => undefined;
+    const held = new Promise<void>(resolve => { answer = resolve; });
+    const before = api.data.bookings.map(booking => ({ ...booking, tiles: booking.tiles.map(({ clients, ...tile }) => ({ ...tile, persons: clients.length })) }));
+    let requests = 0;
+    server.use(http.get(url("bookings"), async () => {
+      requests++;
+      await held;
+      return HttpResponse.json(status === 200 ? before : { message: "Non riuscito" }, { status });
+    }, { once: true }));
+    const refreshed = refresh(store);
+    await waitFor(() => expect(requests).toBe(1));
+    await user.click(await findIconButton("Save"));
+    await waitFor(() => expect(store.getState().tiles.roomChanges).toEqual({}));
+    answer();
+    await refreshed;
+
+    expect(store.getState().tiles.data["1-1"].roomId).toBeUndefined();
+    expect(screen.queryAllByText("Non riuscito")).toHaveLength(isError ? 1 : 0);
+  });
+
   it("stay when another period is shown and the bookings come from the cache", async () => {
     const { user, api, store } = await startApp("/app/table");
     grab(await findTile("Mario Rossi"));
