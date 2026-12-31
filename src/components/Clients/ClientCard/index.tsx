@@ -38,7 +38,12 @@ export default function ClientCard({ client }: ClientCardProps): React.JSX.Eleme
           {client ? Utils.evaluateEntitiesInString(`${client.placeOfBirth ? `${client.placeOfBirth}${client.provinceOfBirth ? ` (${client.provinceOfBirth})` : ""} - ` : ""}${client.stateOfBirth}`) : <Skeleton width="9rem" />}
         </Typography>
         {client ? (
-          <M3IconButton sx={{ position: "absolute", right: "1rem", bottom: "0.5rem" }} onClick={() => setOpen(!open)}>
+          <M3IconButton
+            aria-label={`Dettagli di ${Utils.evaluateEntitiesInString(`${client.name} ${client.surname}`)}`}
+            aria-expanded={open}
+            sx={{ position: "absolute", right: "1rem", bottom: "0.5rem" }}
+            onClick={() => setOpen(!open)}
+          >
             {open ? <ExpandLessOutlined /> : <ExpandMoreOutlined />}
           </M3IconButton>
         ) : null}

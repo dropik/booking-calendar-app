@@ -61,11 +61,12 @@ export default function ActionButtons(): React.JSX.Element {
         <Stack spacing={1} direction="row" sx={{
           alignItems: "center"
         }}>
-          <M3Fab size="small" dark elevation="none" onClick={save} sx={{ m: 0 }}>
+          <M3Fab aria-label="Salva modifiche" size="small" dark elevation="none" onClick={save} sx={{ m: 0 }}>
             <SaveIcon />
           </M3Fab>
           <M3TextButton
             iconOnly
+            aria-label="Annulla modifiche"
             onClick={reset}
             sx={{
               width: "2.5rem",

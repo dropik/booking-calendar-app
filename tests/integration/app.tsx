@@ -113,7 +113,7 @@ export function hold(path: string): string[] {
   return held;
 }
 
-/** The button drawn with the given Material icon: these buttons have no accessible name. */
+/** The button drawn with the given Material icon. */
 export function iconButton(icon: string, container: HTMLElement = document.body): HTMLElement {
   return within(container).getByTestId(`${icon}Icon`).closest("button") as HTMLElement;
 }

@@ -26,6 +26,7 @@ export default function DrawerButton(): React.JSX.Element {
       zIndex: theme.zIndex.appBar + 1,
     }}>
       <M3IconButton
+        aria-label={open ? "Chiudi menu" : "Apri menu"}
         onClick={openDrawer}
         sx={{
           color: theme.palette.onSurface.main

@@ -50,6 +50,7 @@ export default function Floor({ id, floor }: FloorProps): React.JSX.Element {
   const [postRoom, postRoomResult] = api.endpoints.postRoom.useMutation();
 
   const floorName = `${floor.name[0].toLocaleUpperCase()}${floor.name.slice(1)}`;
+  const decodedName = Utils.evaluateEntitiesInString(floorName);
   const validated = name !== "";
   const openRemoveDialog = state === "remove";
   const isLoading = putFloorResult.isLoading || deleteFloorResult.isLoading || postRoomResult.isLoading;
@@ -136,13 +137,15 @@ export default function Floor({ id, floor }: FloorProps): React.JSX.Element {
             <Stack direction="row" sx={{
               justifyContent: "space-between"
             }}>
-              <Typography variant="headlineLarge">{Utils.evaluateEntitiesInString(floorName)}</Typography>
+              <Typography variant="headlineLarge">{decodedName}</Typography>
               {state !== "createRoom" ? (
                 <Stack direction="row" sx={{
                   justifyContent: "space-between"
                 }}>
-                  <M3IconButton onClick={startEdit}><EditOutlinedIcon /></M3IconButton>
-                  <M3IconButton onClick={() => setState("remove")}><DeleteOutlineOutlinedIcon /></M3IconButton>
+                  <M3IconButton aria-label={`Modifica ${decodedName}`} onClick={startEdit}><EditOutlinedIcon /></M3IconButton>
+                  <M3IconButton aria-label={`Rimuovi ${decodedName}`} onClick={() => setState("remove")}>
+                    <DeleteOutlineOutlinedIcon />
+                  </M3IconButton>
                 </Stack>
               ) : null}
             </Stack>
@@ -202,8 +205,10 @@ export default function Floor({ id, floor }: FloorProps): React.JSX.Element {
                   {isLoading ?
                     <CircularProgress /> : (
                       <Stack direction="row" spacing={1} sx={{ pt: "0.5rem" }}>
-                        <M3FilledButton iconOnly onClick={addRoom}><CheckOutlinedIcon sx={{ verticalAlign: "bottom" }} /></M3FilledButton>
-                        <M3IconButton onClick={() => setState("idle")}><CloseOutlinedIcon /></M3IconButton>
+                        <M3FilledButton aria-label="Conferma" iconOnly onClick={addRoom}>
+                          <CheckOutlinedIcon sx={{ verticalAlign: "bottom" }} />
+                        </M3FilledButton>
+                        <M3IconButton aria-label="Annulla" onClick={() => setState("idle")}><CloseOutlinedIcon /></M3IconButton>
                       </Stack>
                     )
                   }
@@ -230,8 +235,10 @@ export default function Floor({ id, floor }: FloorProps): React.JSX.Element {
             {isLoading ?
               <CircularProgress /> : (
                 <Stack direction="row" spacing={1}>
-                  <M3FilledButton iconOnly onClick={edit}><CheckOutlinedIcon sx={{ verticalAlign: "bottom" }} /></M3FilledButton>
-                  <M3IconButton onClick={() => setState("idle")}><CloseOutlinedIcon /></M3IconButton>
+                  <M3FilledButton aria-label="Conferma" iconOnly onClick={edit}>
+                    <CheckOutlinedIcon sx={{ verticalAlign: "bottom" }} />
+                  </M3FilledButton>
+                  <M3IconButton aria-label="Annulla" onClick={() => setState("idle")}><CloseOutlinedIcon /></M3IconButton>
                 </Stack>
               )
             }

@@ -81,13 +81,13 @@ export default function Room({ id, floorId }: RoomProps): React.JSX.Element {
               <Typography variant="titleLarge">{`Camera ${room.number}`}</Typography>
             </Stack>
             <Stack direction="row" spacing={1}>
-              <M3IconButton sx={{
+              <M3IconButton aria-label={`Modifica camera ${room.number}`} sx={{
                 borderRadius: "1.25rem",
                 border: `1px solid ${theme.palette.outline.light}`
               }} onClick={() => setState("edit")}>
                 <EditOutlinedIcon />
               </M3IconButton>
-              <M3IconButton sx={{
+              <M3IconButton aria-label={`Rimuovi camera ${room.number}`} sx={{
                 borderRadius: "1.25rem",
                 border: `1px solid ${theme.palette.outline.light}`
               }} onClick={() => setState("remove")}>
@@ -170,8 +170,10 @@ export default function Room({ id, floorId }: RoomProps): React.JSX.Element {
           {isLoading ?
             <CircularProgress /> : (
               <Stack direction="row" spacing={1} sx={{ pt: "0.5rem" }}>
-                <M3FilledButton iconOnly onClick={edit}><CheckOutlinedIcon sx={{ verticalAlign: "bottom" }} /></M3FilledButton>
-                <M3IconButton onClick={() => setState("idle")}><CloseOutlinedIcon /></M3IconButton>
+                <M3FilledButton aria-label="Conferma" iconOnly onClick={edit}>
+                  <CheckOutlinedIcon sx={{ verticalAlign: "bottom" }} />
+                </M3FilledButton>
+                <M3IconButton aria-label="Annulla" onClick={() => setState("idle")}><CloseOutlinedIcon /></M3IconButton>
               </Stack>
             )
           }

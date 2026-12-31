@@ -159,6 +159,7 @@ A client side part of a web app for managing hotel bookings by organazing them i
 - Unsaved changes of rooms and colours stay when the bookings are loaded again. A message names the bookings whose changes do not fit any more.
 - Empty or different passwords are no longer sent, and the visible name can no longer be erased by accident.
 - Labels of the ISTAT dialogs belong to the right fields.
+- Screen readers know the names of all buttons, and read messages and the list of places while a dialog is open.
 - No text is selected while a booking is dragged.
 - Current versions of React, Redux Toolkit, Material UI and the other libraries. Some colours and the font are slightly different.
 - Automated tests, a delivery pipeline and Terraform.

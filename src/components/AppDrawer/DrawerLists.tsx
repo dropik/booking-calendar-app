@@ -47,9 +47,16 @@ export default function DrawerLists({ open, lists }: Props): React.JSX.Element {
             }
           >
             {list.items.map((item, itemIndex) => (
-              <M3NavLink key={item.link} end={item.end} to={item.link} style={{ textDecoration: "none" }} onClick={resetScroll}>
+              <M3NavLink
+                key={item.link}
+                end={item.end}
+                to={item.link}
+                aria-label={item.text}
+                style={{ textDecoration: "none" }}
+                onClick={resetScroll}
+              >
                 {({ isActive }) => (
-                  <ListItemButton selected={isActive} sx={{
+                  <ListItemButton selected={isActive} aria-label={item.text} sx={{
                     overflow: "hidden",
                     transition: theme.transitions.create(["height", "margin-bottom"], {
                       easing: theme.transitions.easing.emphasized,

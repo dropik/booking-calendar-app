@@ -38,13 +38,14 @@ export default function Clients(): React.JSX.Element {
             placeholder="Cerca cliente"
             onChange={(event) => setQuery(event.target.value)}
             slotProps={{
+              htmlInput: { "aria-label": "Cerca cliente" },
               input: {
                 endAdornment: query === "" ? (
                   <InputAdornment position="end">
                     <SearchOutlined />
                   </InputAdornment>
                 ) : (
-                  <M3IconButton onClick={() => setQuery("")}><Cancel /></M3IconButton>
+                  <M3IconButton aria-label="Cancella ricerca" onClick={() => setQuery("")}><Cancel /></M3IconButton>
                 ),
                 sx: {
                   borderRadius: "1.75rem",

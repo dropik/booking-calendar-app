@@ -108,7 +108,13 @@ export default memo(function PresenseList({ title, list, dialogFloating, isItaly
             borderRadius: "16px",
           }}></Box>
         ) : (
-          <M3Fab colorCombination="surface" elevation="none" sx={{ margin: 0 }} onClick={openEdit}>
+          <M3Fab
+            aria-label={`Aggiungi targa: ${title}`}
+            colorCombination="surface"
+            elevation="none"
+            sx={{ margin: 0 }}
+            onClick={openEdit}
+          >
             <AddOutlinedIcon />
           </M3Fab>
         )}

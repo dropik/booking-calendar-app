@@ -18,7 +18,7 @@ export default function PanoramicViewAction(): React.JSX.Element {
   }
 
   return (
-    <M3IconButton onClick={toggleView}>
+    <M3IconButton aria-label={isPanoramicView ? "Vista normale" : "Vista panoramica"} onClick={toggleView}>
       {icon}
     </M3IconButton>
   );

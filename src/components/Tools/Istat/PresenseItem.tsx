@@ -157,7 +157,7 @@ export default memo(function PresenseItem({ entry, usableLocations, dialogFloati
         </Stack>
       </Stack>
       <Stack direction="row" spacing={2}>
-        <M3IconButton onClick={() => {
+        <M3IconButton aria-label={`Rimuovi ${entry.targa}`} onClick={() => {
           if (!isDeleting) {
             setIsDeleting(true);
             if (containerRef.current) {
@@ -169,6 +169,7 @@ export default memo(function PresenseItem({ entry, usableLocations, dialogFloati
           <DeleteOutlineOutlinedIcon />
         </M3IconButton>
         <M3IconButton
+          aria-label={`Modifica ${entry.targa}`}
           variant="contained"
           disableElevation={true}
           onClick={() => setEditOpen(true)}

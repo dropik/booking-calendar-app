@@ -1,6 +1,7 @@
 import React from "react";
 import { BrowserRouter } from "react-router";
 import Box from "@mui/material/Box";
+import Portal from "@mui/material/Portal";
 
 import M3GlobalStyles from "./components/m3/M3GlobalStyles";
 import ResizeHandler from "./components/ResizeHandler";
@@ -15,8 +16,11 @@ export default function App(): React.JSX.Element {
       <Box>
         <M3GlobalStyles />
         <AppRoutes />
-        <SnackbarMessage />
-        <NewVersionMessage />
+        {/* outside of the page, which screen readers do not read while a dialog is open */}
+        <Portal>
+          <SnackbarMessage />
+          <NewVersionMessage />
+        </Portal>
         <ResizeHandler />
       </Box>
     </BrowserRouter>

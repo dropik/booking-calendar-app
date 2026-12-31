@@ -24,7 +24,7 @@ export default function MoreButton(): React.JSX.Element | null {
 
   return (
     <>
-      <M3IconButton focused={Boolean(anchorEl)} onClick={open}><MoreVertOutlined /></M3IconButton>
+      <M3IconButton aria-label="Altre azioni" focused={Boolean(anchorEl)} onClick={open}><MoreVertOutlined /></M3IconButton>
       <TileContextMenu
         tileId={data.id}
         anchorReference="anchorEl"
