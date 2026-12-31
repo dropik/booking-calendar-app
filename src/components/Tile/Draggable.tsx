@@ -104,6 +104,8 @@ function DraggableWrappee({ children, data }: DraggableWrappeeProps): JSX.Elemen
     <Box ref={ref} onMouseDown={startGrab} onMouseMove={checkFirstMove} onMouseUp={release} onTransitionEnd={onTransitionEnd} sx={{
       borderRadius: "0.75rem",
       position: "relative",
+      // otherwise dragging the tile selects its text, and the text of the page on the way
+      userSelect: "none",
       translate: "0px 0px !important",
       transition: theme.transitions.create(["box-shadow"], {
         duration: theme.transitions.duration.short
