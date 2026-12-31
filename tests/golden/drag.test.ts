@@ -112,3 +112,38 @@ for (const way of ["dragged back", "undone"]) {
     expect((await tile(page, "Pierre Dupont").boundingBox())?.x).toBeCloseTo(before?.x ?? 0, 0);
   });
 }
+
+for (const way of ["dragged back", "undone"]) {
+  test(`puts a booking without a room back in its row when its move is ${way}`, async ({ page, open, api }) => {
+    // these three arrive on the same day
+    for (const booking of api.data.bookings.filter(({ id }) => ["5", "8", "10"].includes(id))) {
+      booking.tiles = booking.tiles.slice(-1).map(each => ({ ...each, from: "2027-03-23", nights: 3, roomId: undefined }));
+      booking.from = "2027-03-23";
+      booking.to = "2027-03-26";
+    }
+    const names = ["Famiglia Esposito", "Pierre Dupont", "Sofia Greco"];
+    const places = () => Promise.all(names.map(name => tile(page, name).boundingBox()));
+    await openCalendar(page, open);
+    await tile(page, "Sofia Greco").scrollIntoViewIfNeeded();
+    const before = await places();
+
+    let start = await grab(page, "Famiglia Esposito");
+    await page.mouse.move(start.x + 5, await rowOf(page, "103"), { steps: 10 });
+    await page.mouse.up();
+    await expect(iconButton(page, "Restore")).toBeVisible();
+
+    if (way === "undone") {
+      await iconButton(page, "Restore").click();
+    } else {
+      start = await grab(page, "Famiglia Esposito");
+      await page.mouse.move(start.x + 5, await rowOf(page, "Non Assegnati"), { steps: 10 });
+      await page.mouse.up();
+    }
+    await expect(iconButton(page, "Restore")).toHaveCount(0);
+    await tile(page, "Sofia Greco").scrollIntoViewIfNeeded();
+    const after = await places();
+    const rows = (boxes: typeof before) => boxes.map(box => Math.round((box?.y ?? 0) - (boxes[0]?.y ?? 0)));
+    expect(rows(before)).toEqual([0, 87, 174]);
+    expect(rows(after)).toEqual(rows(before));
+  });
+}

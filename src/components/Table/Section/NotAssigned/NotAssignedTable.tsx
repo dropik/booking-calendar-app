@@ -18,13 +18,15 @@ export default function NotAssignedTable(): React.JSX.Element {
     const tiles: TileData[] = [];
     const dateObj = new Date(leftmostDate);
     const visitedTiles: string[] = [];
+    // The map has a tile that lost its room after all the others of the same day. This order never changes, so the tile returns to its row.
+    const tileIds = Object.keys(allTiles);
     for (let i = 0; i < columns; i++) {
       const date = Utils.dateToString(dateObj);
       const unassignedTiles = unassignedMap[date];
 
       if (unassignedTiles) {
-        Object.entries(unassignedTiles).forEach(([tileId]) => {
-          if (!visitedTiles.includes(tileId)) {
+        tileIds.forEach((tileId) => {
+          if (unassignedTiles[tileId] && !visitedTiles.includes(tileId)) {
             tiles.push(allTiles[tileId]);
             visitedTiles.push(tileId);
           }
