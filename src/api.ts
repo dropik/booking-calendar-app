@@ -202,9 +202,7 @@ const customFetchBase: BaseQueryFn<string | FetchArgs, unknown, FetchBaseQueryEr
     if (result.error?.status === 401) {
       if (!tryReauthenticate) {
         window.location.href = "/login";
-      }
-
-      if (!result.meta?.request.url.includes("auth/token")) {
+      } else if (!result.meta?.request.url.includes("auth/token")) {
         if (!mutex.isLocked()) {
           const release = await mutex.acquire();
 
@@ -230,7 +228,7 @@ const customFetchBase: BaseQueryFn<string | FetchArgs, unknown, FetchBaseQueryEr
           }
         } else {
           await mutex.waitForUnlock();
-          result = await baseQuery(args, api, extraOptions);
+          result = await executeQuery(false);
         }
       }
     } else if (result.error?.status === 403) {

@@ -135,6 +135,40 @@ describe("expired access token", () => {
 
     await waitFor(() => expect(redirects).toContain("href: /login"));
   });
+
+  it("answers every request when the new token is refused too", async () => {
+    const { store } = await startApp("/app/tools");
+    const { api: requests } = await import("../../src/api");
+    server.use(...["users/current", "city-tax"].map(path => http.get(url(path), () => new HttpResponse(null, { status: 401 }))));
+
+    const results = await act(() => Promise.race([
+      Promise.all([
+        store.dispatch(requests.endpoints.getCurrentUser.initiate(null, { forceRefetch: true })),
+        store.dispatch(requests.endpoints.getCityTax.initiate({ from: "2027-03-01", to: "2027-03-31" })),
+      ]),
+      delay(2000),
+    ]));
+
+    expect(results).toEqual([expect.objectContaining({ isError: true }), expect.objectContaining({ isError: true })]);
+  });
+
+  it("shows the error of a request that waited for the new token", async () => {
+    const { store } = await startApp("/app/tools");
+    const { api: requests } = await import("../../src/api");
+    let calls = 0;
+    server.use(
+      http.post(url("auth/refresh"), async () => { await delay(300); }),
+      http.get(url("users/current"), () => new HttpResponse(null, { status: 401 }), { once: true }),
+      http.get(url("city-tax"), () => calls++ === 0
+        ? new HttpResponse(null, { status: 401 })
+        : HttpResponse.json({ message: "Il servizio non risponde" }, { status: 400 })),
+    );
+    await act(() => Promise.all([
+      store.dispatch(requests.endpoints.getCurrentUser.initiate(null, { forceRefetch: true })),
+      store.dispatch(requests.endpoints.getCityTax.initiate({ from: "2027-03-01", to: "2027-03-31" })),
+    ]));
+    expect(await findMessage("Il servizio non risponde")).toBeInTheDocument();
+  });
 });
 
 describe("errors of the API", () => {
