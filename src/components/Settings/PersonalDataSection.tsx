@@ -14,11 +14,14 @@ import M3FilledButton from "../m3/M3FilledButton";
 export default function PersonalDataSection(): React.JSX.Element {
   const dispatch = useAppDispatch();
   const originalVisibleName = useAppSelector(state => state.user.visibleName);
-  const [visibleName, setVisibleName] = useState<string>(originalVisibleName ?? "");
+  const isLoaded = useAppSelector(state => state.user.username !== "");
+  // undefined until something is written, because the user can arrive after this page
+  const [editedVisibleName, setEditedVisibleName] = useState<string>();
+  const visibleName = editedVisibleName ?? originalVisibleName ?? "";
   const [updateVisibleName, updateVisibleNameResult] = api.endpoints.updateVisibleName.useMutation();
 
   function updateField(event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>): void {
-    setVisibleName(event.target?.value ?? "");
+    setEditedVisibleName(event.target?.value ?? "");
   }
 
   function save(): void {
@@ -50,7 +53,7 @@ export default function PersonalDataSection(): React.JSX.Element {
         />
         {updateVisibleNameResult.isLoading
           ? <CircularProgress />
-          : <M3FilledButton onClick={save}>Salva</M3FilledButton>}
+          : <M3FilledButton onClick={save} disabled={!isLoaded}>Salva</M3FilledButton>}
       </Stack>
     </Stack>
   );
