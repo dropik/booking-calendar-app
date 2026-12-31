@@ -155,6 +155,7 @@ A client side part of a web app for managing hotel bookings by organazing them i
 - A message tells when another version is available, also after a rollback.
 - Opening the address of a booking no longer leaves an empty page.
 - A booking no longer disappears from view when it returns to an unassigned area that was empty.
+- A booking that returns to the unassigned area gets its row back, instead of one below all the others of the same day.
 - Empty or different passwords are no longer sent, and the visible name can no longer be erased by accident.
 - Labels of the ISTAT dialogs belong to the right fields.
 - No text is selected while a booking is dragged.
