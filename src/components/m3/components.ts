@@ -96,6 +96,9 @@ const components: ThemeOptions["components"] = {
         ".MuiDrawer-root &": {
           color: theme.palette.onSurfaceVariant.main,
         },
+        ".MuiDrawer-root .Mui-selected &": {
+          color: theme.palette.onSecondaryContainer.main,
+        },
       }),
     },
   },

@@ -38,7 +38,7 @@ const CustomizedButton = styled(Button, {
     paddingRight: iconOnly ? 0 : "1.5rem",
     ...stateLayer(theme, textColor),
     ":disabled": {
-      backgroundColor: alpha(theme.palette.onSurface.main, theme.opacities.disabledContainer),
+      backgroundColor: `${alpha(theme.palette.onSurface.main, theme.opacities.disabledContainer)} !important`,
       color: alpha(theme.palette.onSurface.main, theme.opacities.disabled)
     },
     "&:hover": {

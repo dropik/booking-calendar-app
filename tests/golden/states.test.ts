@@ -3,7 +3,7 @@ import { type Locator, type Page } from "@playwright/test";
 import { expect, iconButton, leave, openCalendar, settle, test, tile } from "./app";
 
 /** Takes pictures of a control: at rest, under the mouse, focused with the keyboard and pressed. */
-async function takeStates(page: Page, control: Locator, name: string, { press = true } = {}): Promise<void> {
+async function takeStates(page: Page, control: Locator, name: string, { press = true, only = "" } = {}): Promise<void> {
   await leave(page);
   await expect(control).toBeVisible();
   const box = await control.boundingBox();
@@ -14,6 +14,7 @@ async function takeStates(page: Page, control: Locator, name: string, { press = 
   const clip = { x, y, width: Math.min(box.width + 24, 1600 - x), height: Math.min(box.height + 24, 900 - y) };
 
   await expect(page).toHaveScreenshot(`${name}-rest.png`, { clip });
+  if (only === "rest") return;
   // the browser shows the focus only after a key was pressed
   await page.keyboard.press("Shift");
   await control.focus();
@@ -96,6 +97,14 @@ test("ISTAT", async ({ page, open }) => {
   await expect(page.getByText("Germania").first()).toBeVisible();
   await takeStates(page, iconButton(page, "AddOutlined").first(), "fab-small");
   await takeStates(page, iconButton(page, "EditOutlined").first(), "icon-button-contained");
+});
+
+test("disabled button", async ({ page, open, hold }) => {
+  hold("users/current");
+  await open("/app/settings");
+  const button = page.getByRole("button", { name: "Salva" });
+  await expect(button).toBeDisabled();
+  await takeStates(page, button, "filled-button-disabled", { only: "rest" });
 });
 
 test("settings", async ({ page, open }) => {
