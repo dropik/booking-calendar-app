@@ -3,11 +3,11 @@ import React, { createContext, ReactNode, useRef } from "react";
 
 type Props = {
   children: ReactNode
-}
+};
 
 type TableContextType = {
   canvasRef: React.RefObject<HTMLCanvasElement>
-}
+};
 
 export const TableContext = createContext<TableContextType>({
   canvasRef: { current: null }

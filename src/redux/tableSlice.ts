@@ -1,5 +1,4 @@
-import { createSlice, PayloadAction } from "@reduxjs/toolkit";
-import { WritableDraft } from "immer/dist/internal";
+import { createSlice, Draft, PayloadAction } from "@reduxjs/toolkit";
 
 import { Utils } from "../utils";
 
@@ -74,8 +73,8 @@ export const { updateHeights, changeDate, goNext, goPrev, updateColums, scrollX,
 
 export default tableSlice.reducer;
 
-function updateStateByNewDate(state: WritableDraft<State>, date: string): void {
+function updateStateByNewDate(state: Draft<State>, date: string): void {
   state.leftmostDate = date;
-  state.lastFetchPeriod.from = state.leftmostDate,
+  state.lastFetchPeriod.from = state.leftmostDate;
   state.lastFetchPeriod.to = Utils.getDateShift(state.leftmostDate, state.columns - 1);
 }

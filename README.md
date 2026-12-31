@@ -3,13 +3,13 @@ React based client side of booking calendar app.
 
 ## How to run?
 ```
-npm i
+npm ci
 
 // for .NET Framework backend run:
 npm start
 
 // for .NET Core backend run:
-npm start:netcore
+npm run start:netcore
 ```
 
 ## Testing
@@ -46,7 +46,7 @@ the appearance, take the screenshots again and review the difference in git:
 npm run test:golden -- --update-snapshots
 ```
 
-`playwright-report/index.html` shows what is different when a test fails. `SITE=<folder>` tests another build than `public`.
+`playwright-report/index.html` shows what is different when a test fails. `SITE=<folder>` tests another build than `dist`.
 
 ### Mutation testing
 

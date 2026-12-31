@@ -25,7 +25,7 @@ type Props = {
       end: boolean
     }[]
   }[]
-}
+};
 
 export default function DrawerLists({ open, lists }: Props): JSX.Element {
   const theme = useTheme();

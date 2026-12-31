@@ -20,7 +20,7 @@ import DepositAlert from "./DepositAlert";
 
 type Props = {
   data: TileData
-}
+};
 
 export default function Tile({ data }: Props): JSX.Element {
   const theme = useTheme();

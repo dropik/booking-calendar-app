@@ -1,4 +1,3 @@
-/* eslint-disable react/prop-types */
 import React, { forwardRef } from "react";
 import { styled } from "@mui/material/styles";
 import Card, { CardProps } from "@mui/material/Card";

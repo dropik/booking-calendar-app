@@ -7,7 +7,7 @@ import { useColumns, useDates } from "../../../../../redux/hooks";
 type Props = {
   isFirst: boolean,
   isLast: boolean
-}
+};
 
 export default function GridRow({ isFirst, isLast }: Props): JSX.Element {
   const columns = useColumns();

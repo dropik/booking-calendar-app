@@ -3,6 +3,7 @@
     "source.fixAll.eslint": "explicit"
   },
   "eslint.validate": [
-    "typescript"
+    "typescript",
+    "typescriptreact"
   ]
 }

@@ -38,7 +38,7 @@ export default function DateInput(): JSX.Element {
   rightmostMonth = `${rightmostMonth[0].toLocaleUpperCase()}${rightmostMonth.substring(1)}`;
   const leftmostYear = leftmostDateObj.getFullYear();
   const rightmostYear = rightmostDateObj.getFullYear();
-  let dateString = "";
+  let dateString: string;
   if (leftmostYear === rightmostYear) {
     if (leftmostMonth === rightmostMonth) {
       dateString = `${leftmostMonth} ${leftmostYear}`;

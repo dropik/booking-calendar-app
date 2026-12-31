@@ -260,7 +260,7 @@ function useGetPoliceRicevuta(): { query: (date: string) => void, data: Blob | u
                   dispatch(setTokens(newAuth));
                   workingAuth = newAuth;
                 }
-              } catch (exception) {
+              } catch {
                 window.location.href = "/login";
               }
               response = await fetch(`${process.env.API_URL}/police/ricevuta?date=${date}`, {
@@ -285,7 +285,7 @@ function useGetPoliceRicevuta(): { query: (date: string) => void, data: Blob | u
             setIsLoading(false);
             setIsSuccess(true);
           } catch (exception) {
-            throw new Error("Formato della risposta sbagliata");
+            throw new Error("Formato della risposta sbagliata", { cause: exception });
           }
         } catch (exception) {
           if (exception && typeof(exception) === "object" && "message" in exception) {

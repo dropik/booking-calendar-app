@@ -11,7 +11,7 @@ export type StayDetailsProps = {
   booking: Booking<Client[]>,
   tile: Tile<Client[]>,
   isFirst: boolean
-}
+};
 
 export default memo(function StayDetails(props: StayDetailsProps): JSX.Element {
   const { booking, tile, isFirst } = props;

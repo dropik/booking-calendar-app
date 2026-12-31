@@ -24,7 +24,7 @@ export default function Alert({ children }: AlertProps): JSX.Element {
 type AlertWrappeeProps = {
   children: ReactNode,
   data: TileData
-}
+};
 
 function AlertWrappee({ children, data }: AlertWrappeeProps): JSX.Element {
   const { cropRight } = useContext(TileContext);

@@ -1,5 +1,4 @@
-import { createSlice, PayloadAction } from "@reduxjs/toolkit";
-import { WritableDraft } from "immer/dist/internal";
+import { createSlice, Draft, PayloadAction } from "@reduxjs/toolkit";
 
 import { Utils } from "../utils";
 import { api, Booking } from "../api";
@@ -211,7 +210,7 @@ export const {
 
 export default tilesSlice.reducer;
 
-function addBookingsToState(state: WritableDraft<State>, bookings: ColoredBooking[]): void {
+function addBookingsToState(state: Draft<State>, bookings: ColoredBooking[]): void {
   for (const booking of bookings) {
     // remove all previous tiles and changes if booking was already fetched
     if (state.bookingsMap[booking.id]) {
@@ -294,7 +293,7 @@ function addBookingsToState(state: WritableDraft<State>, bookings: ColoredBookin
 }
 
 function tryMoveTile(
-  state: WritableDraft<State>,
+  state: Draft<State>,
   action: PayloadAction<{ newY: number }>
 ): void {
   if (!state.grabbedTile) {
@@ -315,7 +314,7 @@ function tryMoveTile(
   }
 }
 
-function tryRemoveAssignment(state: WritableDraft<State>, tileId: string): void {
+function tryRemoveAssignment(state: Draft<State>, tileId: string): void {
   const tileData = state.data[tileId];
   const roomId = tileData.roomId;
   if (roomId !== undefined) {
@@ -335,7 +334,7 @@ function tryRemoveAssignment(state: WritableDraft<State>, tileId: string): void 
   }
 }
 
-function unassignChangedTiles(state: WritableDraft<State>): void {
+function unassignChangedTiles(state: Draft<State>): void {
   for (const tileId of Object.keys(state.roomChanges)) {
     const tileData = state.data[tileId];
     const newRoom = state.roomChanges[tileId].newRoom;
@@ -356,7 +355,7 @@ function unassignChangedTiles(state: WritableDraft<State>): void {
   }
 }
 
-function reassignTiles(state: WritableDraft<State>): void {
+function reassignTiles(state: Draft<State>): void {
   for (const tileId of Object.keys(state.roomChanges)) {
     const tileData = state.data[tileId];
     const originalRoom = state.roomChanges[tileId].originalRoom;
@@ -378,7 +377,7 @@ function reassignTiles(state: WritableDraft<State>): void {
   state.roomChanges = { };
 }
 
-function reassignColors(state: WritableDraft<State>): void {
+function reassignColors(state: Draft<State>): void {
   for (const bookingId of Object.keys(state.colorChanges)) {
     const tileIds = state.bookingsMap[bookingId];
     const change = state.colorChanges[bookingId];
@@ -389,13 +388,13 @@ function reassignColors(state: WritableDraft<State>): void {
   state.colorChanges = { };
 }
 
-function checkRoomReturnedToOriginal(state: WritableDraft<State>, tileId: string): void {
+function checkRoomReturnedToOriginal(state: Draft<State>, tileId: string): void {
   if (state.roomChanges[tileId] && (state.roomChanges[tileId].originalRoom === state.roomChanges[tileId].newRoom)) {
     delete state.roomChanges[tileId];
   }
 }
 
-function moveOrAssignTile(state: WritableDraft<State>, tileId: string, prevY: number | undefined, newY: number): void {
+function moveOrAssignTile(state: Draft<State>, tileId: string, prevY: number | undefined, newY: number): void {
   if (prevY !== undefined) {
     moveTile(state, tileId, prevY, newY);
   } else {
@@ -404,7 +403,7 @@ function moveOrAssignTile(state: WritableDraft<State>, tileId: string, prevY: nu
 }
 
 function moveTile(
-  state: WritableDraft<State>,
+  state: Draft<State>,
   tileId: string,
   prevY: number,
   newY: number
@@ -423,7 +422,7 @@ function moveTile(
 }
 
 function checkHasCollision(
-  state: WritableDraft<State>,
+  state: Draft<State>,
   tileId: string,
   newY: number
 ): boolean {
@@ -440,7 +439,7 @@ function checkHasCollision(
   return false;
 }
 
-function assignTile(state: WritableDraft<State>, tileId: string, newY: number): void {
+function assignTile(state: Draft<State>, tileId: string, newY: number): void {
   const tileData = state.data[tileId];
   const dateCounter = new Date(tileData.from);
   for (let i = 0; i < tileData.nights; i++) {
@@ -454,7 +453,7 @@ function assignTile(state: WritableDraft<State>, tileId: string, newY: number): 
   state.data[tileId].roomId = newY;
 }
 
-function saveRoomChange(state: WritableDraft<State>, tileId: string, prevY: number | undefined, newY: number | undefined): void {
+function saveRoomChange(state: Draft<State>, tileId: string, prevY: number | undefined, newY: number | undefined): void {
   if (!state.roomChanges[tileId]) {
     state.roomChanges[tileId] = {
       originalRoom: prevY

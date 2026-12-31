@@ -11,7 +11,7 @@ import M3TextButton from "../../m3/M3TextButton";
 type NegativePresenseDialogProps = {
   open: boolean,
   onClose: () => void,
-}
+};
 
 export default function NegativePresenseDialog({ open, onClose }: NegativePresenseDialogProps): JSX.Element {
   const theme = useTheme();

@@ -10,7 +10,7 @@ type HeaderProps = {
   roomId: number,
   isFirst: boolean,
   isLast: boolean,
-}
+};
 
 export default function Header({ roomId, isFirst, isLast }: HeaderProps): JSX.Element {
   const room = useAppSelector(state => state.rooms.data[roomId]);

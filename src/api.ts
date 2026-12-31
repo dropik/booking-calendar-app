@@ -172,7 +172,7 @@ export type UpdateAPIKeysRequest = {
   c59Username: string,
   c59Password: string,
   c59Struttura: number,
-}
+};
 
 const mutex = new Mutex();
 
@@ -223,7 +223,7 @@ const customFetchBase: BaseQueryFn<string | FetchArgs, unknown, FetchBaseQueryEr
             } else {
               window.location.href = "/login";
             }
-          } catch (error) {
+          } catch {
             errorMessage = "Errore di reautenticazione";
           } finally {
             release();

@@ -4,7 +4,7 @@ import Stack from "@mui/material/Stack";
 
 type SectionBodyProps = {
   children: ReactNode
-}
+};
 
 export default function SectionBody({ children }: SectionBodyProps): JSX.Element {
   const theme = useTheme();

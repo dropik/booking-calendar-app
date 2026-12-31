@@ -1,4 +1,3 @@
-/* eslint-disable react/prop-types */
 import React, { forwardRef, useEffect, useState } from "react";
 import { useTheme } from "@mui/material/styles";
 import Snackbar, { SnackbarProps } from "@mui/material/Snackbar";

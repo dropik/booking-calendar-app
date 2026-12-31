@@ -1,4 +1,3 @@
-/* eslint-disable react/prop-types */
 import React, { forwardRef } from "react";
 import Alert, { AlertProps } from "@mui/material/Alert";
 

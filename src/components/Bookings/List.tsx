@@ -16,7 +16,7 @@ type ListProps = {
   from: string,
   to: string,
   isValid: boolean
-}
+};
 
 export default function List({ name, from, to, isValid }: ListProps): JSX.Element {
   const { data: bookings, isSuccess: isLoaded, isFetching } = api.endpoints.getBookingsByName.useQuery({ name, from, to });

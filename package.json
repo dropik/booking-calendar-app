@@ -2,19 +2,22 @@
   "name": "booking-calendar",
   "version": "1.6.3",
   "description": "Calendar view of reservations",
-  "main": "dist/bundle.js",
+  "private": true,
+  "engines": {
+    "node": ">=26"
+  },
   "scripts": {
-    "start": "npx webpack serve --host 0.0.0.0 --env API_URL=https://localhost:44346/api/v1 --config webpack.dev.js",
-    "start:netcore": "npx webpack serve --host 0.0.0.0 --env API_URL=http://localhost:5077/api/v1 --config webpack.dev.js",
-    "build:dev": "npx webpack --env API_URL=https://bz47zbi0rb.execute-api.eu-central-1.amazonaws.com/Dev/api/v1 --config webpack.prod.js",
-    "build": "npx webpack --env API_URL=https://bz47zbi0rb.execute-api.eu-central-1.amazonaws.com/Prod/api/v1 --config webpack.prod.js",
+    "start": "vite",
+    "start:netcore": "vite --mode netcore",
+    "build": "vite build",
+    "build:dev": "vite build --mode dev",
+    "build:test": "vite build --mode test",
+    "lint": "eslint .",
+    "types": "tsc",
     "test": "vitest run",
-    "lint": "eslint \"src/**/*.{ts,tsx}\"",
-    "test:golden": "node tests/golden/run.mjs",
-    "build:test": "webpack --env API_URL=/api/v1 --config webpack.prod.js",
     "test:unit": "vitest run --project unit",
     "test:integration": "vitest run --project integration",
-    "types": "tsc --noEmit",
+    "test:golden": "node tests/golden/run.mjs",
     "test:mutation": "node tests/mutation/run.mjs"
   },
   "keywords": [
@@ -24,48 +27,30 @@
   "author": "Daniil Ryzhkov",
   "license": "ISC",
   "devDependencies": {
-    "@babel/cli": "^7.14.5",
-    "@babel/core": "^7.14.6",
-    "@babel/preset-env": "^7.14.7",
-    "@babel/preset-react": "^7.14.5",
+    "@eslint/js": "^10.0.1",
     "@msw/playwright": "^0.7.0",
     "@playwright/test": "^1.66.1",
-    "@pmmmwh/react-refresh-webpack-plugin": "^0.5.5",
     "@stryker-mutator/core": "^10.3.0",
     "@stryker-mutator/typescript-checker": "^10.3.0",
     "@stryker-mutator/vitest-runner": "^10.3.0",
+    "@stylistic/eslint-plugin": "^6.1.2",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",
     "@testing-library/user-event": "^14.6.15",
-    "@types/jest": "^27.0.3",
-    "@types/node": "^17.0.0",
+    "@types/node": "^26.0.0",
     "@types/react": "^18.0.5",
     "@types/react-dom": "^18.0.1",
-    "@typescript-eslint/eslint-plugin": "^5.7.0",
-    "@typescript-eslint/parser": "^5.7.0",
+    "@vitejs/plugin-react": "^6.4.0",
     "@vitest/coverage-v8": "^5.1.2",
-    "babel-loader": "^8.2.2",
-    "css-loader": "^6.7.1",
-    "eslint": "^8.5.0",
-    "eslint-import-resolver-typescript": "^3.0.0",
-    "eslint-plugin-import": "^2.25.3",
-    "eslint-plugin-react": "^7.27.1",
-    "eslint-plugin-react-hooks": "^4.3.0",
+    "eslint": "^10.17.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
     "jsdom": "^31.3.0",
     "msw": "^3.0.13",
-    "react-refresh": "^0.12.0",
-    "react-refresh-typescript": "^2.0.4",
-    "style-loader": "^3.3.1",
-    "ts-loader": "^9.2.6",
-    "tslib": "^2.3.1",
-    "typescript": "^4.5.4",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.79.0",
     "vite": "^8.4.6",
-    "vitest": "^5.1.2",
-    "webpack": "^5.40.0",
-    "webpack-cli": "^4.7.2",
-    "webpack-dev-server": "^4.6.0",
-    "webpack-merge": "^5.8.0"
+    "vitest": "^5.1.2"
   },
   "dependencies": {
     "@date-io/date-fns": "^2.13.1",
@@ -85,16 +70,5 @@
     "react-redux": "^8.0.0",
     "react-router-dom": "^6.4.0",
     "use-window-focus": "^1.4.2"
-  },
-  "overrides": {
-    "vitest": {
-      "@types/node": "$@types/node"
-    },
-    "vite": {
-      "@types/node": "$@types/node"
-    },
-    "msw": {
-      "typescript": "$typescript"
-    }
   }
 }

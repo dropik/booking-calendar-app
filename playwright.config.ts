@@ -29,7 +29,7 @@ export default defineConfig({
     trace: "retain-on-failure",
   },
   webServer: {
-    command: `node tests/golden/server.mjs ${process.env.SITE ?? "public"} 4173`,
+    command: `node tests/golden/server.mjs ${process.env.SITE ?? "dist"} 4173`,
     url: "http://127.0.0.1:4173",
   },
 });

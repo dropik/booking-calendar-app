@@ -4,7 +4,7 @@ import Box, { BoxProps } from "@mui/material/Box";
 type HeaderProps = {
   isFirst: boolean,
   isLast: boolean,
-} & BoxProps
+} & BoxProps;
 
 export default function RowHeader({ children, sx, isFirst, isLast }: HeaderProps): JSX.Element {
   return (

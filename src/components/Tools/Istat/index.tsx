@@ -197,7 +197,7 @@ export default function Istat(): JSX.Element {
               <>
                 {isEntered ? (
                   <M3FilledButton onClick={sendData} startIcon={<CheckOutlinedIcon />}>
-                Accetta
+                    Accetta
                   </M3FilledButton>
                 ) : null}
                 <NegativePresenseDialog open={openErrorDialog} onClose={() => setOpenErrorDialog(false)} />
