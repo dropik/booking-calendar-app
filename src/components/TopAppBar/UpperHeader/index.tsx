@@ -21,27 +21,33 @@ export default function UpperHeader({ children, actions }: UpperHeaderProps): JS
     <Grid container columns={3} sx={{
       height: "4rem",
     }}>
-      <Grid item xs={1} sx={{
-        display: "flex",
-        justifyContent: "flex-start",
-        alignItems: "center",
-      }}>
+      <Grid
+        sx={{
+          display: "flex",
+          justifyContent: "flex-start",
+          alignItems: "center",
+        }}
+        size={1}>
         {headerParts[0]}
       </Grid>
-      <Grid item xs={1} sx={{
-        display: "flex",
-        justifyContent: "center",
-        alignItems: "center",
-      }}>
+      <Grid
+        sx={{
+          display: "flex",
+          justifyContent: "center",
+          alignItems: "center",
+        }}
+        size={1}>
         {headerParts[1]}
       </Grid>
-      <Grid item xs={1} sx={{
-        display: "flex",
-        justifyContent: "flex-end",
-        alignItems: "center",
-        pr: "1rem",
-        gap: "0.5rem",
-      }}>
+      <Grid
+        sx={{
+          display: "flex",
+          justifyContent: "flex-end",
+          alignItems: "center",
+          pr: "1rem",
+          gap: "0.5rem",
+        }}
+        size={1}>
         {actions?.map(action => action)}
         <UserButton />
       </Grid>

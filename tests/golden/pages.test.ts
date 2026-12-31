@@ -35,7 +35,7 @@ test.describe("calendar", () => {
 
   test("fifteen days", async ({ page, open }) => {
     await openCalendar(page, open);
-    await page.getByRole("button", { name: "30 Giorni" }).click();
+    await page.getByRole("combobox").click();
     await expect(page.getByRole("option", { name: "15 Giorni" })).toBeVisible();
     await leave(page);
     await expect(page).toHaveScreenshot("calendar-days-list.png");
@@ -195,7 +195,8 @@ test.describe("bookings", () => {
   test("wrong period", async ({ page, open }) => {
     await open("/app/bookings");
     await expect(page.getByText("Mario Rossi")).toBeVisible();
-    await page.getByLabel("Al", { exact: true }).fill("09/03/2027");
+    await page.getByRole("group", { name: "Al", exact: true }).getByRole("spinbutton").first().click();
+    await page.keyboard.type("09032027");
     await page.getByLabel("Nome").focus();
     await expect(page.getByText("Periodo non valido").first()).toBeVisible();
     await expect(page).toHaveScreenshot("bookings-wrong-period.png", { caret: "hide" });

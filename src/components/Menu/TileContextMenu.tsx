@@ -70,8 +70,8 @@ export default function TileContextMenu({
           disabled: unassigned
         }
       ]}
-      PaperProps={{
-        onClick: (event) => { event.stopPropagation(); }
+      slotProps={{
+        paper: { onClick: (event) => { event.stopPropagation(); } }
       }}
     />
   );

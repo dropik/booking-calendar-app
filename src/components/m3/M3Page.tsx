@@ -93,7 +93,9 @@ export default function M3Page({ children, topBarElement, exit, onExited, onBefo
         }
       }}
     >
-      <Stack direction="row" justifyContent="space-between">
+      <Stack direction="row" sx={{
+        justifyContent: "space-between"
+      }}>
         <M3IconButton onClick={tryExit}>
           <ArrowBackOutlinedIcon />
         </M3IconButton>

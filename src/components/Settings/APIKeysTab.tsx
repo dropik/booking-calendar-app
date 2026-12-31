@@ -66,7 +66,12 @@ export default function APIKeysTab(): JSX.Element {
         <Typography variant="headlineMedium">
           Attenzione a modificare le seguenti credenziali!
         </Typography>
-        <Typography variant="bodyLarge" textAlign="center" sx={{ maxWidth: "50rem" }}>
+        <Typography
+          variant="bodyLarge"
+          sx={{
+            textAlign: "center",
+            maxWidth: "50rem"
+          }}>
           Sono essenziali per il corretto funzionamento del sistema. Consulta le pagine dei relativi servizi per ottenere le credenziali corretti per la tua struttura.
         </Typography>
       </Stack>
@@ -157,12 +162,16 @@ export default function APIKeysTab(): JSX.Element {
         heightRem={-Utils.pxToRem(window.innerHeight) + 50}
       >
         <Stack spacing={3} sx={{ p: "1.5rem", maxWidth: "30rem" }}>
-          <Stack spacing={2} alignItems="center">
+          <Stack spacing={2} sx={{
+            alignItems: "center"
+          }}>
             <WarningAmberRoundedIcon fontSize="large" />
             <Typography variant="headlineSmall">Salvare le modifiche?</Typography>
             <Typography variant="bodyMedium">Le credenziali inseriti non correttamente non permetterranno al sistema di eseguire le certe azioni. Vuoi procedere?</Typography>
           </Stack>
-          <Stack direction="row" justifyContent="flex-end">
+          <Stack direction="row" sx={{
+            justifyContent: "flex-end"
+          }}>
             <M3TextButton onClick={() => setOpenConfirmDialog(false)}>No</M3TextButton>
             <M3TextButton onClick={send}>Sì</M3TextButton>
           </Stack>

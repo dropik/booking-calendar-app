@@ -1,4 +1,5 @@
 import { expect, test as base, type Locator, type Page } from "@playwright/test";
+import { readFileSync } from "node:fs";
 import { defineNetworkFixture, type NetworkFixture } from "@msw/playwright";
 
 import { createFakeApi, http, HttpResponse, NOW, url, type FakeApi } from "../fake-api";
@@ -51,9 +52,12 @@ export const test = base.extend<Fixtures>({
   }),
 });
 
+/** The button with the given Material icon, recognized by its shape: a build has no names of icons. */
 export function iconButton(scope: Page | Locator, icon: string): Locator {
   const page = "page" in scope ? scope.page() : scope;
-  return scope.getByRole("button").filter({ has: page.getByTestId(`${icon}Icon`) });
+  // read as text: importing it loads all of Material UI, which takes half a minute in Docker on Windows
+  const [, shape] = / d: "([^"]+)"/.exec(readFileSync(`node_modules/@mui/icons-material/${icon}.js`, "utf8"))!;
+  return scope.getByRole("button").filter({ has: page.locator(`svg:has(path[d="${shape}"])`) });
 }
 
 /** The text of a tile in the calendar. */

@@ -13,12 +13,14 @@ export default memo(function Day({ x }: Props): JSX.Element {
   dayOfWeek = `${dayOfWeek[0].toLocaleUpperCase()}${dayOfWeek.substring(1)}`;
 
   return (
-    <Grid item xs={1} sx={{
-      display: "flex",
-      flexDirection: "column",
-      justifyContent: "center",
-      alignItems: "center"
-    }}>
+    <Grid
+      sx={{
+        display: "flex",
+        flexDirection: "column",
+        justifyContent: "center",
+        alignItems: "center"
+      }}
+      size={1}>
       <Typography variant="bodySmall">{dayOfWeek}</Typography>
       <Typography variant="labelLarge">{day}</Typography>
     </Grid>

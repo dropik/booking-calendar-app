@@ -42,7 +42,7 @@ export async function startApp(path: string, { loggedIn = true, prepare }: Optio
 
   // the store and the refresh lock are created when their modules load
   vi.resetModules();
-  const [{ store }, { default: App }, { default: theme }, { Provider }, { ThemeProvider }, pickers, adapter, { default: locale }] = await Promise.all([
+  const [{ store }, { default: App }, { default: theme }, { Provider }, { ThemeProvider }, pickers, adapter, { itIT }, { it }] = await Promise.all([
     import("../../src/redux/store"),
     import("../../src/App"),
     import("../../src/components/m3/theme"),
@@ -50,12 +50,17 @@ export async function startApp(path: string, { loggedIn = true, prepare }: Optio
     import("@mui/material/styles"),
     import("@mui/x-date-pickers/LocalizationProvider"),
     import("@mui/x-date-pickers/AdapterDateFns"),
+    import("@mui/x-date-pickers/locales"),
     import("date-fns/locale/it"),
   ]);
 
   render(
     <Provider store={store}>
-      <pickers.LocalizationProvider dateAdapter={adapter.AdapterDateFns} locale={locale}>
+      <pickers.LocalizationProvider
+        dateAdapter={adapter.AdapterDateFns}
+        adapterLocale={it}
+        localeText={itIT.components.MuiLocalizationProvider.defaultProps.localeText}
+      >
         <ThemeProvider theme={theme}>
           <App />
         </ThemeProvider>
@@ -115,12 +120,19 @@ export function endTransition(element: HTMLElement): void {
   fireEvent.transitionEnd(element);
 }
 
+/** Puts a date, given as year-month-day, in a date field. */
+export async function writeDate(user: UserEvent, field: HTMLElement, date: string): Promise<void> {
+  await user.click(within(field).getAllByRole("spinbutton")[0]);
+  await user.paste(date.split("-").reverse().join("/"));
+}
+
 /** Puts a date, given as year-month-day, in a date field and leaves the field. */
 export async function enterDate(user: UserEvent, field: HTMLElement, date: string): Promise<void> {
-  await user.clear(field);
-  await user.click(field);
-  await user.paste(date.split("-").reverse().join("/"));
-  await user.tab();
+  await writeDate(user, field, date);
+  // past the month, the year and the button of the calendar
+  while (field.contains(document.activeElement)) {
+    await user.tab();
+  }
 }
 
 /** Opens the calendar of a date field and tells which of the given days can not be chosen. Closes it again. */
@@ -146,5 +158,10 @@ export function italianDate(date: string): string {
 
 /** Resolves with the message at the bottom of the page. An open dialog hides it from assistive technology. */
 export async function findMessage(text: string | RegExp): Promise<HTMLElement> {
-  return within(await screen.findByRole("alert", { hidden: true })).findByText(text);
+  // one message can follow another, for example "saved" after "saving"
+  return waitFor(() => {
+    const found = screen.getAllByRole("alert", { hidden: true }).flatMap(message => within(message).queryAllByText(text));
+    expect(found).toHaveLength(1);
+    return found[0];
+  });
 }

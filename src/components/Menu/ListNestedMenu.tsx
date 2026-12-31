@@ -1,9 +1,8 @@
 import React, { useContext, useEffect, useState } from "react";
-import { MenuProps } from "@mui/material/Menu";
 
 import { MenuContext, MenuContextProps } from ".";
 
-import M3Menu from "../m3/M3Menu";
+import M3Menu, { M3MenuProps } from "../m3/M3Menu";
 import LeafListItem, { LeafMenuItemProps } from "./LeafListItem";
 import BranchListItem, { BranchMenuItemProps } from "./BranchListItem";
 
@@ -11,7 +10,7 @@ export type ListNestedMenuExtensionProps = {
   list: (LeafMenuItemProps | BranchMenuItemProps)[]
 };
 
-export type ListNestedMenuProps = MenuProps & ListNestedMenuExtensionProps;
+export type ListNestedMenuProps = M3MenuProps & ListNestedMenuExtensionProps;
 
 export default function ListNestedMenu({ list, open, ...props }: ListNestedMenuProps): JSX.Element {
   const context = useContext(MenuContext);

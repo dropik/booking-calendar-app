@@ -210,12 +210,15 @@ export default function Istat(): JSX.Element {
       >
         <Stack
           direction="row"
-          justifyContent="space-between"
-          alignItems="center"
-          py="1rem"
-        >
+          sx={{
+            justifyContent: "space-between",
+            alignItems: "center",
+            py: "1rem"
+          }}>
           <Typography variant="displaySmall">ISTAT</Typography>
-          <Stack direction="column" alignItems="flex-end">
+          <Stack direction="column" sx={{
+            alignItems: "flex-end"
+          }}>
             <Typography variant="titleLarge">{(isFetching || !isSuccess) ? <M3Skeleton width="8rem" /> : loadedMovements.date}</Typography>
             <Typography variant="titleMedium">
               {(isFetching || !isSuccess) ? <M3Skeleton width="12rem" /> : `${loadedMovements.prevTotal} presenze precedenti`}

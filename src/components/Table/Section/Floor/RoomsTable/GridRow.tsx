@@ -23,12 +23,15 @@ export default function GridRow({ isFirst, isLast }: Props): JSX.Element {
           width: `calc((8rem + 1px) * ${columns})`,
         }}>
           {dates.map((date, dateIndex) => (
-            <Grid key={date} item xs={1} sx={{
-              borderRight: `1px solid ${theme.palette.surfaceVariant.light}`,
-              ...((dateIndex === dates.length - 1) && {
-                borderRight: 0
-              })
-            }}></Grid>
+            <Grid
+              key={date}
+              sx={{
+                borderRight: `1px solid ${theme.palette.surfaceVariant.light}`,
+                ...((dateIndex === dates.length - 1) && {
+                  borderRight: 0
+                })
+              }}
+              size={1}></Grid>
           ))}
         </Grid>
       ) : null}
@@ -41,12 +44,15 @@ export default function GridRow({ isFirst, isLast }: Props): JSX.Element {
         }),
       }}>
         {dates.map((date, dateIndex) => (
-          <Grid key={date} item xs={1} sx={{
-            borderRight: `1px solid ${theme.palette.surfaceVariant.light}`,
-            ...((dateIndex === dates.length - 1) && {
-              borderRight: 0
-            })
-          }}></Grid>
+          <Grid
+            key={date}
+            sx={{
+              borderRight: `1px solid ${theme.palette.surfaceVariant.light}`,
+              ...((dateIndex === dates.length - 1) && {
+                borderRight: 0
+              })
+            }}
+            size={1}></Grid>
         ))}
       </Grid>
       {isLast ? (
@@ -56,12 +62,15 @@ export default function GridRow({ isFirst, isLast }: Props): JSX.Element {
           top: "calc(5.5rem - 1px)",
         }}>
           {dates.map((date, dateIndex) => (
-            <Grid key={date} item xs={1} sx={{
-              borderRight: `1px solid ${theme.palette.surfaceVariant.light}`,
-              ...((dateIndex === dates.length - 1) && {
-                borderRight: 0
-              })
-            }}></Grid>
+            <Grid
+              key={date}
+              sx={{
+                borderRight: `1px solid ${theme.palette.surfaceVariant.light}`,
+                ...((dateIndex === dates.length - 1) && {
+                  borderRight: 0
+                })
+              }}
+              size={1}></Grid>
           ))}
         </Grid>
       ) : null}

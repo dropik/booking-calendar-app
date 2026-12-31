@@ -5,7 +5,6 @@ import { NavLink } from "react-router-dom";
 import { useTheme } from "@mui/material/styles";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
-import TextField from "@mui/material/TextField";
 import CircularProgress from "@mui/material/CircularProgress";
 import Box from "@mui/material/Box";
 import Collapse from "@mui/material/Collapse";
@@ -32,9 +31,9 @@ export default function Tools(): JSX.Element {
   const [downloadDate, setDownloadDate] = useState(leftmostDate);
   const [from, setFrom] = useState(leftmostDate);
   const [to, setTo] = useState(Utils.getDateShift(leftmostDate, 1));
-  const [isFromValid, setIsFromValid] = useState(true);
-  const [isToValid, setIsToValid] = useState(true);
-  const isCityTaxValid = isFromValid && isToValid;
+  const [isFromComplete, setIsFromComplete] = useState(true);
+  const [isToComplete, setIsToComplete] = useState(true);
+  const isCityTaxValid = isFromComplete && isToComplete && from <= to;
   const theme = useTheme();
   const drawerOpened = useAppSelector((state) => state.drawer.open);
   const [postPoliceRicevuta, postPoliceRicevutaResult] = api.endpoints.postPoliceRicevuta.useMutation();
@@ -92,18 +91,12 @@ export default function Tools(): JSX.Element {
             }}>
               <Stack spacing={2}>
                 <Typography variant="headlineMedium">Esporta dati</Typography>
-                <M3DatePicker
-                  value={new Date(downloadDate)}
-                  onChange={(date: Date | null) => {
-                    if (date) {
-                      setDownloadDate(Utils.dateToString(date));
-                    }
-                  }}
-                  renderInput={(props) => <TextField {...props} />}
-                />
+                <M3DatePicker value={downloadDate} onChange={setDownloadDate} />
               </Stack>
               <a ref={anchorRef}></a>
-              <Stack spacing={1} direction="row" justifyContent="flex-end">
+              <Stack spacing={1} direction="row" sx={{
+                justifyContent: "flex-end"
+              }}>
                 {isPoliceLoading ? <CircularProgress color="primary" /> : (
                   <>
                     <M3TextButton onClick={() => getPoliceRicevuta.query(downloadDate)}>Scarica ricevuta</M3TextButton>
@@ -132,50 +125,26 @@ export default function Tools(): JSX.Element {
                   <Typography variant="headlineMedium">Tassa di soggiorno</Typography>
                   <Stack direction={drawerOpened ? "column" : "row"} spacing={1}>
                     <M3DatePicker
-                      value={new Date(from)}
-                      onChange={(date: Date | null) => {
-                        if (date) {
-                          setIsFromValid(false);
-                          setFrom(Utils.dateToString(date));
-                        }
-                      }}
-                      onAccept={() => setIsFromValid(true)}
-                      onError={(reason) => setIsFromValid(reason === null)}
-                      shouldDisableDate={(date) => Utils.daysBetweenDates(to, Utils.dateToString(date)) > 0}
-                      renderInput={({ error, ...props }) => (
-                        <TextField
-                          {...props}
-                          label="Dal"
-                          error={error}
-                          helperText={error ? "Periodo non valido" : undefined}
-                          onBlur={() => setIsFromValid(!error)}
-                        />
-                      )}
+                      label="Dal"
+                      value={from}
+                      onChange={setFrom}
+                      onCompleteChange={setIsFromComplete}
+                      errorText="Periodo non valido"
+                      shouldDisableDate={(date) => date > to}
                     />
                     <M3DatePicker
-                      value={new Date(to)}
-                      onChange={(date: Date | null) => {
-                        if (date) {
-                          setIsToValid(false);
-                          setTo(Utils.dateToString(date));
-                        }
-                      }}
-                      onAccept={() => setIsToValid(true)}
-                      onError={(reason) => setIsToValid(reason === null)}
-                      shouldDisableDate={(date) => Utils.daysBetweenDates(Utils.dateToString(date), from) > 0}
-                      renderInput={({ error, ...props }) => (
-                        <TextField
-                          {...props}
-                          label="Al"
-                          error={error}
-                          helperText={error ? "Periodo non valido" : undefined}
-                          onBlur={() => setIsToValid(!error)}
-                        />
-                      )}
+                      label="Al"
+                      value={to}
+                      onChange={setTo}
+                      onCompleteChange={setIsToComplete}
+                      errorText="Periodo non valido"
+                      shouldDisableDate={(date) => date < from}
                     />
                   </Stack>
                 </Stack>
-                <Stack direction="row" justifyContent="flex-end">
+                <Stack direction="row" sx={{
+                  justifyContent: "flex-end"
+                }}>
                   {cityTaxResult.isFetching ?
                     <CircularProgress color="primary" /> :
                     <M3TextButton onClick={() => {
@@ -195,15 +164,36 @@ export default function Tools(): JSX.Element {
               <Box>
                 <Collapse in={openDetails} orientation="horizontal">
                   <Stack spacing={2} sx={{ p: "1rem" }}>
-                    <Stack direction="row" spacing={2} justifyContent="space-between" sx={{ pt: "1rem", pb: "1rem" }}>
+                    <Stack
+                      direction="row"
+                      spacing={2}
+                      sx={{
+                        justifyContent: "space-between",
+                        pt: "1rem",
+                        pb: "1rem"
+                      }}>
                       <Typography variant="titleMedium" sx={{ whiteSpace: "nowrap" }}>Regolari</Typography>
                       <Typography variant="bodyMedium" sx={{ whiteSpace: "nowrap" }}>{!cityTaxResult.isFetching ? `${cityTaxResult.data?.standard ?? 0} presenze` : <M3Skeleton width="4rem" />}</Typography>
                     </Stack>
-                    <Stack direction="row" spacing={2} justifyContent="space-between" sx={{ pt: "1rem", pb: "1rem" }}>
+                    <Stack
+                      direction="row"
+                      spacing={2}
+                      sx={{
+                        justifyContent: "space-between",
+                        pt: "1rem",
+                        pb: "1rem"
+                      }}>
                       <Typography variant="titleMedium" sx={{ whiteSpace: "nowrap" }}>{"Bambini <14"}</Typography>
                       <Typography variant="bodyMedium" sx={{ whiteSpace: "nowrap" }}>{!cityTaxResult.isFetching ? `${cityTaxResult.data?.children ?? 0} presenze` : <M3Skeleton width="4rem" />}</Typography>
                     </Stack>
-                    <Stack direction="row" spacing={2} justifyContent="space-between" sx={{ pt: "1rem", pb: "1rem" }}>
+                    <Stack
+                      direction="row"
+                      spacing={2}
+                      sx={{
+                        justifyContent: "space-between",
+                        pt: "1rem",
+                        pb: "1rem"
+                      }}>
                       <Typography variant="titleMedium" sx={{ whiteSpace: "nowrap" }}>{"Permanenze >10 giorni"}</Typography>
                       <Typography variant="bodyMedium" sx={{ whiteSpace: "nowrap" }}>{!cityTaxResult.isFetching ? `${cityTaxResult.data?.over10Days ?? 0} presenze` : <M3Skeleton width="4rem" />}</Typography>
                     </Stack>

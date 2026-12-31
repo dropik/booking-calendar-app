@@ -21,34 +21,36 @@ export default function AppDrawer(): JSX.Element {
       variant="permanent"
       anchor="left"
       open={open}
-      SlideProps={{
-        easing: theme.transitions.easing.emphasized
-      }}
       transitionDuration={theme.transitions.duration.long2}
-      PaperProps={{
-        sx: {
-          top: "10.5rem",
-          width: "5rem",
-          justifyContent: "space-between",
-          height: "calc(100vh - 12rem)",
-          boxSizing: "border-box",
-          backgroundColor: "transparent",
-          border: "none",
-          borderTopRightRadius: "1rem",
-          borderBottomRightRadius: "1rem",
-          paddingLeft: "0.75rem",
-          paddingRight: "0.75rem",
-          overflow: "hidden",
-          transition: theme.transitions.create(["width"], {
-            easing: theme.transitions.easing.emphasized,
-            duration: theme.transitions.duration.long2,
-          }),
-          ...(open && {
-            width: theme.drawerWidth
-          })
+      slotProps={{
+        paper: {
+          sx: {
+            top: "10.5rem",
+            width: "5rem",
+            justifyContent: "space-between",
+            height: "calc(100vh - 12rem)",
+            boxSizing: "border-box",
+            backgroundColor: "transparent",
+            border: "none",
+            borderTopRightRadius: "1rem",
+            borderBottomRightRadius: "1rem",
+            paddingLeft: "0.75rem",
+            paddingRight: "0.75rem",
+            overflow: "hidden",
+            transition: theme.transitions.create(["width"], {
+              easing: theme.transitions.easing.emphasized,
+              duration: theme.transitions.duration.long2,
+            }),
+            ...(open && {
+              width: theme.drawerWidth
+            })
+          }
+        },
+
+        transition: {
+          easing: theme.transitions.easing.emphasized
         }
-      }}
-    >
+      }}>
       <div></div>
       <Box sx={{ mb: "10rem" }}>
         <DrawerLists open={open} lists={[

@@ -37,22 +37,24 @@ export default function TilePopover({ children }: TilePopoverProps): JSX.Element
       elevation={0}
       transitionDuration={0}
       keepMounted={true}
-      PaperProps={{
-        sx: {
-          display: "flex",
-          flexDirection: "column-reverse",
-          width: `${anchorElWidthRemCaped}rem`,
-          height: "calc(100vh - 2rem)",
-          maxHeight: "calc(100vh - 2rem)",
-          backgroundColor: "transparent",
-          overflow: "visible",
-          pointerEvents: "none"
+      slotProps={{
+        paper: {
+          sx: {
+            display: "flex",
+            flexDirection: "column-reverse",
+            width: `${anchorElWidthRemCaped}rem`,
+            height: "calc(100vh - 2rem)",
+            maxHeight: "calc(100vh - 2rem)",
+            backgroundColor: "transparent",
+            overflow: "visible",
+            pointerEvents: "none"
+          }
+        },
+
+        transition: {
+          onEntered: () => { setOpenDetails(true); }
         }
-      }}
-      TransitionProps={{
-        onEntered: () => { setOpenDetails(true); }
-      }}
-    >
+      }}>
       {children}
     </Popover>
   );

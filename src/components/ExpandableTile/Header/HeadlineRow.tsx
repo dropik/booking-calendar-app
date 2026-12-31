@@ -14,7 +14,9 @@ export default function HeadlineRow(): JSX.Element {
   const { variant } = useContext(ExpandableTileContext);
 
   return (
-    <Stack direction="row" justifyContent="space-between">
+    <Stack direction="row" sx={{
+      justifyContent: "space-between"
+    }}>
       <Typography variant="headlineMedium">{data ? Utils.evaluateEntitiesInString(data.name) : <M3Skeleton width="10rem" />}</Typography>
       {variant === "popup" ? <MoreButton /> : null}
     </Stack>

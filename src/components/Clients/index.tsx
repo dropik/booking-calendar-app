@@ -36,20 +36,22 @@ export default function Clients(): JSX.Element {
           <TextField
             value={query}
             placeholder="Cerca cliente"
-            InputProps={{
-              endAdornment: query === "" ? (
-                <InputAdornment position="end">
-                  <SearchOutlined />
-                </InputAdornment>
-              ) : (
-                <M3IconButton onClick={() => setQuery("")}><Cancel /></M3IconButton>
-              ),
-              sx: {
-                borderRadius: "1.75rem",
-                minWidth: "20rem",
+            onChange={(event) => setQuery(event.target.value)}
+            slotProps={{
+              input: {
+                endAdornment: query === "" ? (
+                  <InputAdornment position="end">
+                    <SearchOutlined />
+                  </InputAdornment>
+                ) : (
+                  <M3IconButton onClick={() => setQuery("")}><Cancel /></M3IconButton>
+                ),
+                sx: {
+                  borderRadius: "1.75rem",
+                  minWidth: "20rem",
+                }
               }
             }}
-            onChange={(event) => setQuery(event.target.value)}
           />
         </UpperHeader>
       </TopAppBar>

@@ -2,7 +2,7 @@ import { screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import { delay } from "../fake-api";
-import { chooseDay, disabledDays, enterDate, hold, italianDate, refuse, startApp } from "./app";
+import { chooseDay, disabledDays, enterDate, hold, italianDate, refuse, startApp, writeDate } from "./app";
 
 describe("search of bookings", () => {
   it("shows the bookings of today and tomorrow", async () => {
@@ -21,9 +21,9 @@ describe("search of bookings", () => {
     const { user, api } = await startApp("/app/bookings");
     await screen.findByText("Mario Rossi");
 
-    await enterDate(user, screen.getByLabelText("Al"), "2027-04-10");
+    await enterDate(user, screen.getByRole("group", { name: "Al" }), "2027-04-10");
     expect(await screen.findByText("Anna Verdi")).toBeInTheDocument();
-    await enterDate(user, screen.getByLabelText("Dal"), "2027-03-12");
+    await enterDate(user, screen.getByRole("group", { name: "Dal" }), "2027-03-12");
     await user.type(screen.getByLabelText("Nome"), "esposito");
 
     expect(await screen.findByText("Famiglia Esposito")).toBeInTheDocument();
@@ -36,18 +36,18 @@ describe("search of bookings", () => {
   it("refuses a period that ends before it starts", async () => {
     const { user } = await startApp("/app/bookings");
     await screen.findByText("Mario Rossi");
-    await enterDate(user, screen.getByLabelText("Al"), "2027-03-09");
+    await enterDate(user, screen.getByRole("group", { name: "Al" }), "2027-03-09");
     // under both dates
     await waitFor(() => expect(screen.getAllByText("Periodo non valido")).toHaveLength(2));
 
-    await enterDate(user, screen.getByLabelText("Al"), "2027-03-10");
+    await enterDate(user, screen.getByRole("group", { name: "Al" }), "2027-03-10");
     await waitFor(() => expect(screen.queryByText("Periodo non valido")).not.toBeInTheDocument());
   });
 
   it("does not offer days that would end the period before it starts", async () => {
     const { user } = await startApp("/app/bookings");
-    expect(await disabledDays(user, await screen.findByLabelText("Al"), [8, 9, 10, 11, 12])).toEqual([8, 9]);
-    expect(await disabledDays(user, screen.getByLabelText("Dal"), [9, 10, 11, 12, 13])).toEqual([12, 13]);
+    expect(await disabledDays(user, await screen.findByRole("group", { name: "Al" }), [8, 9, 10, 11, 12])).toEqual([8, 9]);
+    expect(await disabledDays(user, screen.getByRole("group", { name: "Dal" }), [9, 10, 11, 12, 13])).toEqual([12, 13]);
   });
 
   it("saves no colours for a period that is not valid", async () => {
@@ -58,13 +58,13 @@ describe("search of bookings", () => {
     await waitFor(() => expect(saved.length).toBeGreaterThan(0));
     const before = saved.length;
 
-    await enterDate(user, screen.getByLabelText("Al"), "2027-03-09");
+    await enterDate(user, screen.getByRole("group", { name: "Al" }), "2027-03-09");
     await screen.findAllByText("Periodo non valido");
     await waitFor(() => expect(api.callsTo("GET", "bookings/by-name").pop()?.path).toContain("to=2027-03-09"));
     await screen.findByText("Giulia Bianchi");
     expect(saved).toHaveLength(before);
 
-    await enterDate(user, screen.getByLabelText("Al"), "2027-03-13");
+    await enterDate(user, screen.getByRole("group", { name: "Al" }), "2027-03-13");
     await waitFor(() => expect(saved.length).toBeGreaterThan(before));
   });
 
@@ -76,16 +76,16 @@ describe("search of bookings", () => {
     const { user, api } = await startApp("/app/bookings", { prepare: ({ data }) => data.bookings.forEach(booking => { booking.color = undefined; }) });
     const saved = refuse("assignments");
     await waitFor(() => expect(saved).toHaveLength(1));
-    const field = screen.getByLabelText(label);
+    const field = screen.getByRole("group", { name: label });
     const type = async (date: string) => {
-      await user.clear(field);
-      await user.click(field);
-      await user.paste(date.split("-").reverse().join("/"));
+      await writeDate(user, field, date);
       await waitFor(() => expect(api.callsTo("GET", "bookings/by-name").pop()?.path).toContain(date));
       await screen.findByText("Giulia Bianchi");
       // enough for a request that should not be sent
       await delay(100);
     };
+
+    const leave = () => user.click(screen.getByLabelText("Nome"));
 
     await chooseDay(user, field, day);
     await waitFor(() => expect(saved.length).toBeGreaterThan(1));
@@ -94,14 +94,14 @@ describe("search of bookings", () => {
     saved.length = 0;
     await type(valid);
     expect(saved).toEqual([]);
-    await user.tab();
+    await leave();
     await waitFor(() => expect(saved).not.toEqual([]));
     await delay(100);
 
     saved.length = 0;
     await type(wrong);
     expect(saved).toEqual([]);
-    await user.tab();
+    await leave();
     await delay(100);
     expect(saved).toEqual([]);
 
@@ -126,7 +126,7 @@ describe("search of bookings", () => {
 
   it("shows the stays of a booking", async () => {
     const { user, path, api } = await startApp("/app/bookings");
-    await enterDate(user, screen.getByLabelText("Al"), "2027-04-10");
+    await enterDate(user, screen.getByRole("group", { name: "Al" }), "2027-04-10");
     await user.click(await screen.findByText("Famiglia Esposito"));
 
     expect(path()).toBe("/app/bookings/2027-03-12/5");

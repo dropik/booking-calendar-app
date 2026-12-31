@@ -51,7 +51,13 @@ export default function CreateFloorDialog(): JSX.Element {
         width: "auto",
         minWidth: "5rem"
       }}>
-        <Stack direction="row" spacing={1.5} alignItems="center" sx={{ p: "1rem" }}>
+        <Stack
+          direction="row"
+          spacing={1.5}
+          sx={{
+            alignItems: "center",
+            p: "1rem"
+          }}>
           <AddOutlinedIcon />
           <Typography variant="labelLarge">Crea piano</Typography>
         </Stack>
@@ -62,7 +68,9 @@ export default function CreateFloorDialog(): JSX.Element {
       </M3Fab>
       <M3Dialog open={openDialog} onClose={closeDialog} heightRem={18.25}>
         <Stack spacing={3} sx={{ p: "1.5rem" }}>
-          <Stack spacing={2} alignItems="center">
+          <Stack spacing={2} sx={{
+            alignItems: "center"
+          }}>
             <AddOutlinedIcon />
             <Typography variant="headlineSmall">Crea piano</Typography>
             <Typography variant="bodyMedium" sx={{ display: "block", width: "100%", textAlign: "left" }}>
@@ -88,7 +96,9 @@ export default function CreateFloorDialog(): JSX.Element {
               helperText={validated ? undefined : "Il nome non può essere vuoto."}
               sx={{ minWidth: "20rem" }} />
           </Stack>
-          <Stack direction="row" spacing={1} justifyContent="flex-end">
+          <Stack direction="row" spacing={1} sx={{
+            justifyContent: "flex-end"
+          }}>
             {postFloorResult.isLoading ?
               <CircularProgress /> :
               (<>

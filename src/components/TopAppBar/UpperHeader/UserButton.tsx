@@ -59,25 +59,32 @@ export default function UserButton(): JSX.Element {
         open={open}
         onClose={closeMenu}
         anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
-        PaperProps={{ sx: {
-          minWidth: "20rem",
-          maxWidth: "20rem",
-          minHeight: "10rem",
-        }}}
-        MenuListProps={{ sx: {
-          p: "1rem",
-          boxSizing: "border-box",
-          display: "flex",
-          minWidth: "20rem",
-          minHeight: "10rem",
-          flexDirection: "column",
-          justifyContent: "space-between"
-        } }}>
+        slotProps={{
+          paper: { sx: {
+            minWidth: "20rem",
+            maxWidth: "20rem",
+            minHeight: "10rem",
+          } },
+          list: { sx: {
+            p: "1rem",
+            boxSizing: "border-box",
+            display: "flex",
+            minWidth: "20rem",
+            minHeight: "10rem",
+            flexDirection: "column",
+            justifyContent: "space-between"
+          } }
+        }}>
         <Stack spacing={0}>
           <Typography variant="displaySmall">{user?.visibleName ?? user?.username ?? ""}</Typography>
           <Typography variant="titleMedium">{user?.structure}</Typography>
         </Stack>
-        <Stack direction="row" justifyContent="space-between" sx={{ width: "100%" }}>
+        <Stack
+          direction="row"
+          sx={{
+            justifyContent: "space-between",
+            width: "100%"
+          }}>
           <M3IconButton onClick={openSettings}>
             <SettingsIcon />
           </M3IconButton>

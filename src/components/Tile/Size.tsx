@@ -1,26 +1,28 @@
 import React, { ReactNode, useContext } from "react";
-import Grid, { GridProps } from "@mui/material/Grid";
+import Box, { BoxProps } from "@mui/material/Box";
 
 import { Utils } from "../../utils";
-import { useAppSelector, useLeftmostDate } from "../../redux/hooks";
+import { useColumns, useLeftmostDate, useRightmostDate } from "../../redux/hooks";
+import { getDaysWidth } from "../Table/getDaysWidth";
 import { TileContext } from "./context";
 import { TileData } from "../../redux/tilesSlice";
 
 type SizeProps = {
   children: ReactNode
-} & GridProps;
+} & BoxProps;
 
 export default function Size({ children, sx }: SizeProps): JSX.Element {
   const data = useContext(TileContext).data;
   const leftmostDate = useLeftmostDate();
-  const rightmostDate = useAppSelector((state) => Utils.getDateShift(state.table.leftmostDate, state.table.columns - 1));
+  const rightmostDate = useRightmostDate();
+  const columns = useColumns();
   const { size, cropLeft, cropRight } = getSize(leftmostDate, rightmostDate, data);
 
   return (
-    <Grid
-      item
-      xs={size}
+    <Box
       sx={{
+        width: getDaysWidth(size, columns),
+        boxSizing: "border-box",
         ...(!cropRight && {
           pr: "0.25rem"
         }),
@@ -30,12 +32,11 @@ export default function Size({ children, sx }: SizeProps): JSX.Element {
         pt: "0.25rem",
         pb: "0.25rem",
         ...sx
-      }}
-    >
+      }}>
       <TileContext.Provider value={{ data: data, cropLeft: cropLeft, cropRight: cropRight }}>
         {children}
       </TileContext.Provider>
-    </Grid>
+    </Box>
   );
 }
 

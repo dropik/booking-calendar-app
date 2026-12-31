@@ -20,10 +20,10 @@ export default function Form({ children }: FormProps): JSX.Element {
   const from = useAppSelector((state) => state.bookingsForm.from);
   const to = useAppSelector((state) => state.bookingsForm.to);
   const name = useAppSelector((state) => state.bookingsForm.name);
-  const [isFromValid, setIsFromValid] = useState(true);
-  const [isToValid, setIsToValid] = useState(true);
+  const [isFromComplete, setIsFromComplete] = useState(true);
+  const [isToComplete, setIsToComplete] = useState(true);
 
-  const isValid = isFromValid && isToValid;
+  const isValid = isFromComplete && isToComplete && from <= to;
 
   function setFrom(value: string): void {
     dispatch(setBookingsFormFrom(value));
@@ -49,8 +49,8 @@ export default function Form({ children }: FormProps): JSX.Element {
       }}>
         <Typography variant="displayLarge" sx={{ pt: "2rem", pb: "2rem", textAlign: "center" }}>Prenotazioni</Typography>
         <Stack spacing={1} direction="row">
-          <FromDateInput from={from} to={to} setFrom={setFrom} setIsFromValid={setIsFromValid} />
-          <ToDateInput from={from} to={to} setTo={setTo} setIsToValid={setIsToValid} />
+          <FromDateInput from={from} to={to} setFrom={setFrom} setIsFromComplete={setIsFromComplete} />
+          <ToDateInput from={from} to={to} setTo={setTo} setIsToComplete={setIsToComplete} />
         </Stack>
         <TextField value={name} id="name" label="Nome" onChange={(event) => { setName(event.target.value); }} />
       </Stack>

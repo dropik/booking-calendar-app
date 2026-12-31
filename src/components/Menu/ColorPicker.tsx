@@ -27,7 +27,7 @@ export default function ColorPicker({ tileId }: Props): JSX.Element {
   return (
     <Grid container spacing={1} sx={{ pr: "0.5rem", pl: "0.5rem" }}>
       {colors.map((color, index) => (
-        <Grid key={index} item xs={3}>
+        <Grid key={index} size={3}>
           <M3FilledButton sx={{ ml: "calc(50% - 1.25rem)" }} container iconOnly color={color} onClick={() => changeColor(color)}></M3FilledButton>
         </Grid>
       ))}
