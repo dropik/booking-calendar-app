@@ -1,8 +1,8 @@
 import React from "react";
 
 import Stack from "@mui/material/Stack";
+import AppBar from "@mui/material/AppBar";
 
-import M3AppBar from "../m3/M3AppBar";
 import M3DrawerAdjacent from "../m3/M3DrawerAdjacent";
 import Tint from "./Tint";
 
@@ -12,7 +12,7 @@ type TopAppBarProps = {
 
 export default function TopAppBar({ children }: TopAppBarProps): React.JSX.Element {
   return (
-    <M3AppBar sx={{
+    <AppBar sx={{
       position: "sticky",
       pr: "0 !important",
       display: "flex",
@@ -24,6 +24,6 @@ export default function TopAppBar({ children }: TopAppBarProps): React.JSX.Eleme
         </Stack>
       </M3DrawerAdjacent>
       <Tint />
-    </M3AppBar>
+    </AppBar>
   );
 }

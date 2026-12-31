@@ -1,8 +1,8 @@
 import React, { useContext } from "react";
+import Alert from "@mui/material/Alert";
 
 import { SaveAndResetWidgetContext } from ".";
 
-import M3Alert from "../m3/M3Alert";
 import M3Snackbar from "../m3/M3Snackbar";
 
 export default function SavedNotification(): React.JSX.Element {
@@ -14,7 +14,7 @@ export default function SavedNotification(): React.JSX.Element {
 
   return (
     <M3Snackbar open={status.isSuccess} onClose={resetIdle} autoHideDuration={1000}>
-      <M3Alert severity="success">Modifiche salvate!</M3Alert>
+      <Alert severity="success">Modifiche salvate!</Alert>
     </M3Snackbar>
   );
 }

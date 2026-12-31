@@ -2,8 +2,7 @@ import React from "react";
 import { useTheme } from "@mui/material/styles";
 import Stack from "@mui/material/Stack";
 import Box from "@mui/material/Box";
-
-import M3Skeleton from "../m3/M3Skeleton";
+import MuiSkeleton from "@mui/material/Skeleton";
 
 export default function Skeleton(): React.JSX.Element {
   const theme = useTheme();
@@ -18,7 +17,7 @@ export default function Skeleton(): React.JSX.Element {
         pb: "1rem",
         borderBottom: `1px solid ${theme.palette.outline.light}`
       }}>
-        <M3Skeleton sx={{ fontSize: theme.typography.headlineMedium.fontSize }} width="10rem" />
+        <MuiSkeleton sx={{ fontSize: theme.typography.headlineMedium.fontSize }} width="10rem" />
       </Box>
       <Stack sx={{ borderBottom: `1px solid ${theme.palette.outline.light}` }}>
         {rows.map((row) => (
@@ -31,8 +30,8 @@ export default function Skeleton(): React.JSX.Element {
               pr: "1rem",
               pl: "1rem"
             }}>
-              <M3Skeleton sx={{ fontSize: theme.typography.labelLarge.fontSize }} width="1rem" />
-              <M3Skeleton sx={{ fontSize: theme.typography.bodySmall.fontSize }} width="4rem" />
+              <MuiSkeleton sx={{ fontSize: theme.typography.labelLarge.fontSize }} width="1rem" />
+              <MuiSkeleton sx={{ fontSize: theme.typography.bodySmall.fontSize }} width="4rem" />
             </Stack>
             <Box sx={{
               flexGrow: 1,
@@ -43,7 +42,7 @@ export default function Skeleton(): React.JSX.Element {
                 pb: "0.25rem"
               })
             }}>
-              <M3Skeleton variant="rectangular" height="5.5rem" />
+              <MuiSkeleton variant="rectangular" height="5.5rem" />
             </Box>
           </Stack>
         ))}

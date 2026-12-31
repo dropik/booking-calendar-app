@@ -4,6 +4,7 @@ import { useNavigate } from "react-router";
 
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
+import Skeleton from "@mui/material/Skeleton";
 import LogoutOutlinedIcon from "@mui/icons-material/LogoutOutlined";
 import AccountCircleOutlinedIcon from "@mui/icons-material/AccountCircleOutlined";
 import SettingsIcon from "@mui/icons-material/Settings";
@@ -14,7 +15,6 @@ import { logout as dispatchLogout } from "../../../redux/authSlice";
 
 import M3TextButton from "../../m3/M3TextButton";
 import M3Menu from "../../m3/M3Menu";
-import M3Skeleton from "../../m3/M3Skeleton";
 import M3IconButton from "../../m3/M3IconButton";
 
 export default function UserButton(): React.JSX.Element {
@@ -51,7 +51,7 @@ export default function UserButton(): React.JSX.Element {
         </M3IconButton>
       ) : (
         <Typography variant="titleSmall">
-          <M3Skeleton variant="text" width="2rem" />
+          <Skeleton variant="text" width="2rem" />
         </Typography>
       )}
       <M3Menu

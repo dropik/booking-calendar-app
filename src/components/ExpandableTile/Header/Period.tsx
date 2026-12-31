@@ -1,10 +1,9 @@
 import React, { useContext } from "react";
 import Typography from "@mui/material/Typography";
+import Skeleton from "@mui/material/Skeleton";
 
 import { Utils } from "../../../utils";
 import { TileContext } from "../../Tile/context";
-
-import M3Skeleton from "../../m3/M3Skeleton";
 
 export default function Period(): React.JSX.Element {
   const { data } = useContext(TileContext);
@@ -14,6 +13,6 @@ export default function Period(): React.JSX.Element {
     undefined;
 
   return (
-    <Typography variant="bodySmall">{periodStr ? periodStr : <M3Skeleton width="8rem" />}</Typography>
+    <Typography variant="bodySmall">{periodStr ? periodStr : <Skeleton width="8rem" />}</Typography>
   );
 }

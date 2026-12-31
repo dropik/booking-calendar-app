@@ -4,10 +4,10 @@ import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import Box from "@mui/material/Box";
 import CircularProgress from "@mui/material/CircularProgress";
+import Skeleton from "@mui/material/Skeleton";
 import CheckOutlinedIcon from "@mui/icons-material/CheckOutlined";
 
 import M3FilledButton from "../../m3/M3FilledButton";
-import M3Skeleton from "../../m3/M3Skeleton";
 
 import { useAppDispatch } from "../../../redux/hooks";
 import { show as showSnackbarMessage } from "../../../redux/snackbarMessageSlice";
@@ -219,12 +219,12 @@ export default function Istat(): React.JSX.Element {
           <Stack direction="column" sx={{
             alignItems: "flex-end"
           }}>
-            <Typography variant="titleLarge">{(isFetching || !isSuccess) ? <M3Skeleton width="8rem" /> : loadedMovements.date}</Typography>
+            <Typography variant="titleLarge">{(isFetching || !isSuccess) ? <Skeleton width="8rem" /> : loadedMovements.date}</Typography>
             <Typography variant="titleMedium">
-              {(isFetching || !isSuccess) ? <M3Skeleton width="12rem" /> : `${loadedMovements.prevTotal} presenze precedenti`}
+              {(isFetching || !isSuccess) ? <Skeleton width="12rem" /> : `${loadedMovements.prevTotal} presenze precedenti`}
             </Typography>
             <Typography variant="titleMedium">
-              {(isFetching || !isSuccess) ? <M3Skeleton width="12rem" /> : `${nextTotal} presenze attuali`}
+              {(isFetching || !isSuccess) ? <Skeleton width="12rem" /> : `${nextTotal} presenze attuali`}
             </Typography>
           </Stack>
         </Stack>
