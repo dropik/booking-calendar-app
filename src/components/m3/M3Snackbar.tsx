@@ -21,14 +21,7 @@ const M3Snackbar = forwardRef<HTMLDivElement, SnackbarProps>(function M3Snackbar
       open={open}
       ref={ref}
       anchorOrigin={anchorOrigin ? anchorOrigin : { vertical: "bottom", horizontal: "left" }}
-      TransitionComponent={Collapse}
       transitionDuration={theme.transitions.duration.short}
-      TransitionProps={{
-        easing: {
-          enter: theme.transitions.easing.emphasizedDecelerate,
-          exit: theme.transitions.easing.emphasizedAccelerate,
-        },
-      }}
       sx={{
         ".MuiCollapse-root": {
           height: !open ? "auto !important" : undefined,
@@ -43,6 +36,17 @@ const M3Snackbar = forwardRef<HTMLDivElement, SnackbarProps>(function M3Snackbar
           opacity: enterPaper ? 1 : 0,
         },
         ...sx,
+      }}
+      slots={{
+        transition: Collapse
+      }}
+      slotProps={{
+        transition: {
+          easing: {
+            enter: theme.transitions.easing.emphasizedDecelerate,
+            exit: theme.transitions.easing.emphasizedAccelerate,
+          },
+        }
       }}
     >
       {children}

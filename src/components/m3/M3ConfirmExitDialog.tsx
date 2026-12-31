@@ -31,7 +31,9 @@ export default function M3ConfirmExitDialog({ open, onCancel, onConfirm }: Confi
     >
       <Stack direction="column" spacing={3} sx={{ p: "1.5rem", minWidth: "20rem", alignItems: "center" }}>
         <Typography variant="headlineSmall">Uscire?</Typography>
-        <Typography variant="bodyMedium" width="100%">Le modifiche effettuate non verranno salvate.</Typography>
+        <Typography variant="bodyMedium" sx={{
+          width: "100%"
+        }}>Le modifiche effettuate non verranno salvate.</Typography>
         <Stack direction="row" spacing={1} sx={{
           width: "100%",
           justifyContent: "flex-end",

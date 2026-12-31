@@ -53,8 +53,16 @@ export default function Login(): JSX.Element {
       justifyContent: "center",
       alignItems: "center",
     }}>
-      <Stack direction="row" spacing={6} alignItems="center">
-        <Stack direction="row" spacing={2} alignItems="center" mb="2rem">
+      <Stack direction="row" spacing={6} sx={{
+        alignItems: "center"
+      }}>
+        <Stack
+          direction="row"
+          spacing={2}
+          sx={{
+            alignItems: "center",
+            pb: "2rem"
+          }}>
           <Box sx={{
             backgroundImage: "url(/assets/avatar.svg)",
             backgroundPosition: "center",
@@ -78,11 +86,17 @@ export default function Login(): JSX.Element {
                 pl: "0.5rem",
                 pr: "2rem",
               }}>
-              <Typography variant="headlineMedium" mb="1rem">Log-in</Typography>
+              <Typography variant="headlineMedium" sx={{ pb: "1rem" }}>Log-in</Typography>
               <TextField fullWidth inputRef={usernameRef} name="username" label="Username" autoComplete="username" />
               <TextField fullWidth inputRef={passwordRef} name="password" type="password" label="Password" autoComplete="current-password" />
-              <Stack direction="row" width="100%" justifyContent="space-between" alignItems="center">
-                <Typography variant="labelMedium" color={theme.palette.error.main}>{authResult.isError ? "Username o password sbagliati" : null}</Typography>
+              <Stack
+                direction="row"
+                sx={{
+                  width: "100%",
+                  justifyContent: "space-between",
+                  alignItems: "center"
+                }}>
+                <Typography variant="labelMedium" sx={{ color: theme.palette.error.main }}>{authResult.isError ? "Username o password sbagliati" : null}</Typography>
                 {authResult.isLoading || currentUser.isFetching ? <CircularProgress /> : <M3FilledButton type="submit">Log-in</M3FilledButton>}
               </Stack>
             </Stack>

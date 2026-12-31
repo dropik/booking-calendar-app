@@ -1,5 +1,4 @@
 import React, { ReactNode, useContext, useState } from "react";
-import { MenuProps } from "@mui/material/Menu";
 import ArrowRightIcon from "@mui/icons-material/ArrowRight";
 
 import { MenuContext } from ".";
@@ -8,6 +7,7 @@ import { MenuItemProps } from "./LeafListItem";
 
 import M3ListItemIcon from "../m3/M3ListItemIcon";
 import M3ListItemText from "../m3/M3ListItemText";
+import { M3MenuProps } from "../m3/M3Menu";
 import M3MenuItem from "../m3/M3MenuItem";
 import NestedMenu from "./NestedMenu";
 
@@ -15,7 +15,7 @@ type CustomNestedMenuExtensionProps = {
   children: ReactNode
 };
 
-export type CustomNestedMenuProps = MenuProps & CustomNestedMenuExtensionProps;
+export type CustomNestedMenuProps = M3MenuProps & CustomNestedMenuExtensionProps;
 
 type NestedMenuExtensionProps = ListNestedMenuExtensionProps | CustomNestedMenuExtensionProps;
 
@@ -53,7 +53,7 @@ export default function BranchListItem({ text, icon, disabled, ...props}: Branch
         anchorEl={anchorEl}
         open={open}
         sx={{ pointerEvents: "none" }}
-        PaperProps={{ ref: setMenuRef, sx: { pointerEvents: "all" } }}
+        slotProps={{ paper: { ref: setMenuRef, sx: { pointerEvents: "all" } } }}
         anchorOrigin={{ vertical: "top", horizontal: anchorOriginHorizontal }}
         transformOrigin={{ vertical: "top", horizontal: transforOriginHorizontal }}
       />

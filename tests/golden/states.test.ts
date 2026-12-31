@@ -37,7 +37,7 @@ test("login", async ({ page, open }) => {
 
 test("calendar", async ({ page, open }) => {
   await openCalendar(page, open);
-  await takeStates(page, page.getByRole("button", { name: "30 Giorni" }), "select", { press: false }); // it opens as soon as it is pressed
+  await takeStates(page, page.getByRole("combobox"), "select", { press: false }); // it opens as soon as it is pressed
   await takeStates(page, page.getByRole("button", { name: "Mar - Apr 2027" }), "text-button-period");
   await takeStates(page, iconButton(page, "ChevronRightOutlined"), "icon-button");
 });

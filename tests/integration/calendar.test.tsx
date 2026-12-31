@@ -9,7 +9,7 @@ const saved = (api: FakeApi) => api.callsTo("POST", "assignments").map(({ body }
 
 /** The places where the held tile can be dropped, from the first room to the last. */
 function dropZones(): HTMLElement[] {
-  return Array.from(document.querySelectorAll<HTMLElement>(".MuiGrid-item *"))
+  return Array.from(document.querySelectorAll<HTMLElement>(".MuiBox-root"))
     .filter(element => window.getComputedStyle(element).borderStyle.includes("dashed"));
 }
 
@@ -180,7 +180,7 @@ describe("calendar", () => {
     const { user, api } = await startApp("/app/table");
     await findTile("Elena Ricci");
 
-    await user.click(screen.getByRole("button", { name: "30 Giorni" }));
+    await user.click(screen.getByRole("combobox"));
     await user.click(await screen.findByRole("option", { name: "15 Giorni" }));
 
     expect(await screen.findByText("Mar 2027")).toBeInTheDocument();

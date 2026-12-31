@@ -31,7 +31,9 @@ export default function Details({ client }: DetailsProps): JSX.Element {
         <Typography variant="titleMedium">{Utils.evaluateEntitiesInString(client.bookingName)}</Typography>
         <Typography variant="bodySmall">{periodStr}</Typography>
       </Stack>
-      <Stack alignItems="flex-end">
+      <Stack sx={{
+        alignItems: "flex-end"
+      }}>
         <Link to={`/app/bookings/${client.bookingFrom}/${client.bookingId}`} style={{ textDecoration: "none" }}>
           <M3TextButton onClick={() => {
             dispatch(setBookingsFormFrom(client.bookingFrom));

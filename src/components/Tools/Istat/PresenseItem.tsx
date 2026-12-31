@@ -56,7 +56,9 @@ export default memo(function PresenseItem({ entry, usableLocations, dialogFloati
         }}
       >
         <Stack direction="column" spacing={1}>
-          <Box height="1.75rem"></Box>
+          <Box sx={{
+            height: "1.75rem"
+          }}></Box>
           <Stack direction="row" spacing={1}>
             <Box
               sx={{

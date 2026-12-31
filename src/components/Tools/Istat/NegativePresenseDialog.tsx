@@ -27,7 +27,7 @@ export default function NegativePresenseDialog({ open, onClose }: NegativePresen
         <ReportProblemOutlinedIcon />
         <Typography variant="headlineSmall">Presenze negative</Typography>
         <Typography variant="bodyMedium">Non è possibile effettuare l&apos;upload dei dati impostati, in quanto il totale delle presenze per questo giorno sarebbe inferiore di zero. Controlla i dati e riprova.</Typography>
-        <Stack direction="row" width={{ width: "100%", justifyContent: "flex-end" }}>
+        <Stack direction="row" sx={{ width: "100%", justifyContent: "flex-end" }}>
           <M3TextButton onClick={onClose}>Ok</M3TextButton>
         </Stack>
       </Stack>

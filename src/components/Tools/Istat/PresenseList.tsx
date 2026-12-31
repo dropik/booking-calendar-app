@@ -96,7 +96,7 @@ export default memo(function PresenseList({ title, list, dialogFloating, isItaly
       >
         <Typography
           variant="headlineMedium"
-          color={theme.palette.onSurfaceVariant.main}
+          sx={{ color: theme.palette.onSurfaceVariant.main }}
         >
           {title}
         </Typography>

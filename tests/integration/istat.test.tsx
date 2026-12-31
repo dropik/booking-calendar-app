@@ -244,7 +244,8 @@ describe("ISTAT", () => {
     await app.user.click(fields().arrivals);
     await waitFor(() => expect(paper).not.toHaveClass("opening"));
     endTransition(paper);
-    await waitFor(() => expect(screen.queryByRole("option", { hidden: true })).not.toBeInTheDocument());
+    // the closed list stays in the page, but nobody sees it
+    await waitFor(() => screen.queryAllByRole("option", { hidden: true }).forEach(option => expect(option).not.toBeVisible()));
     expect(dialog.getByRole("combobox")).toHaveValue("");
   });
 

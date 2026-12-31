@@ -16,16 +16,18 @@ export default function M3Dialog({ heightRem, children, open, transitionDuration
   const theme = useTheme();
 
   return (
-    <Dialog {...props} open={open} keepMounted PaperProps={{
-      elevation: 0,
-      sx: {
-        height: "calc(100vh - 4rem)",
-        backgroundColor: "transparent",
-        overflow: "visible",
-        pointerEvents: "none",
-        maxWidth: floating === undefined ? "50rem" : "unset",
-        alignItems: floating === undefined ? "center" : (floating === "left" ? "flex-start" : "flex-end"),
-        flexGrow: floating === undefined ? undefined : 1,
+    <Dialog {...props} open={open} keepMounted slotProps={{
+      paper: {
+        elevation: 0,
+        sx: {
+          height: "calc(100vh - 4rem)",
+          backgroundColor: "transparent",
+          overflow: "visible",
+          pointerEvents: "none",
+          maxWidth: floating === undefined ? "50rem" : "unset",
+          alignItems: floating === undefined ? "center" : (floating === "left" ? "flex-start" : "flex-end"),
+          flexGrow: floating === undefined ? undefined : 1,
+        }
       }
     }}>
       <Paper elevation={3} sx={{

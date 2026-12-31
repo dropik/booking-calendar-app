@@ -127,17 +127,28 @@ export default function Floor({ id, floor }: FloorProps): JSX.Element {
         flexDirection: "column"
       }}>
         {state !== "edit" ? (
-          <Stack justifyContent="space-between" sx={{ height: "100%", flexGrow: 1 }}>
-            <Stack direction="row" justifyContent="space-between">
+          <Stack
+            sx={{
+              justifyContent: "space-between",
+              height: "100%",
+              flexGrow: 1
+            }}>
+            <Stack direction="row" sx={{
+              justifyContent: "space-between"
+            }}>
               <Typography variant="headlineLarge">{Utils.evaluateEntitiesInString(floorName)}</Typography>
               {state !== "createRoom" ? (
-                <Stack direction="row" justifyContent="space-between">
+                <Stack direction="row" sx={{
+                  justifyContent: "space-between"
+                }}>
                   <M3IconButton onClick={startEdit}><EditOutlinedIcon /></M3IconButton>
                   <M3IconButton onClick={() => setState("remove")}><DeleteOutlineOutlinedIcon /></M3IconButton>
                 </Stack>
               ) : null}
             </Stack>
-            <Stack direction="row" spacing={2} alignItems="top">
+            <Stack direction="row" spacing={2} sx={{
+              alignItems: "top"
+            }}>
               {state !== "createRoom" ?
                 <M3FilledButton onClick={() => setState("createRoom")}>Crea camera</M3FilledButton> :
                 (<>
@@ -168,21 +179,23 @@ export default function Floor({ id, floor }: FloorProps): JSX.Element {
                         }}
                         error={!isRoomTypeValid}
                         MenuProps={{
-                          PaperProps: {
-                            elevation: 2,
-                            sx: {
-                              borderRadius: "0.25rem",
-                              "::after": {
-                                content: "' '",
-                                position: "absolute",
-                                top: 0,
-                                left: 0,
-                                right: 0,
-                                bottom: 0,
-                                zIndex: 999,
-                                pointerEvents: "none",
-                                backgroundColor: theme.palette.primary.light,
-                                opacity: theme.opacities.surface2
+                          slotProps: {
+                            paper: {
+                              elevation: 2,
+                              sx: {
+                                borderRadius: "0.25rem",
+                                "::after": {
+                                  content: "' '",
+                                  position: "absolute",
+                                  top: 0,
+                                  left: 0,
+                                  right: 0,
+                                  bottom: 0,
+                                  zIndex: 999,
+                                  pointerEvents: "none",
+                                  backgroundColor: theme.palette.primary.light,
+                                  opacity: theme.opacities.surface2
+                                }
                               }
                             }
                           }
@@ -209,7 +222,9 @@ export default function Floor({ id, floor }: FloorProps): JSX.Element {
             </Stack>
           </Stack>
         ): (
-          <Stack direction="row" spacing={2} alignItems="center">
+          <Stack direction="row" spacing={2} sx={{
+            alignItems: "center"
+          }}>
             <TextField
               label="Nome"
               value={name}
@@ -243,7 +258,9 @@ export default function Floor({ id, floor }: FloorProps): JSX.Element {
       </Stack>
       <M3Dialog open={openRemoveDialog} onClose={closeRemoveDialog} heightRem={16.25}>
         <Stack spacing={3} sx={{ p: "1.5rem" }}>
-          <Stack spacing={2} alignItems="center">
+          <Stack spacing={2} sx={{
+            alignItems: "center"
+          }}>
             <DeleteOutlineOutlinedIcon />
             <Typography variant="headlineSmall">Rimuovere il piano?</Typography>
             <Typography variant="bodyMedium" sx={{ display: "block", width: "100%", textAlign: "left" }}>
@@ -251,7 +268,9 @@ export default function Floor({ id, floor }: FloorProps): JSX.Element {
               Tutte le prenotazioni assegnate a qualsiasi stanza di questo piano diventeranno non assegnati a nessuna stanza.
             </Typography>
           </Stack>
-          <Stack direction="row" spacing={1} justifyContent="flex-end">
+          <Stack direction="row" spacing={1} sx={{
+            justifyContent: "flex-end"
+          }}>
             {isLoading ?
               <CircularProgress /> :
               (<>

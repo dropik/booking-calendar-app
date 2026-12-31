@@ -58,7 +58,9 @@ export default function ActionButtons(): JSX.Element {
       sx={{ pr: "1rem", pb: "1rem" }}
     >
       <M3Card borderRadius="1.75rem">
-        <Stack spacing={1} direction="row" alignItems="center">
+        <Stack spacing={1} direction="row" sx={{
+          alignItems: "center"
+        }}>
           <M3Fab size="small" dark elevation="none" onClick={save} sx={{ m: 0 }}>
             <SaveIcon />
           </M3Fab>

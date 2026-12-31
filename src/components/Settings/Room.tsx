@@ -74,7 +74,9 @@ export default function Room({ id, floorId }: RoomProps): JSX.Element {
     }}>
       {state === "idle" || state === "remove" ? (
         <>
-          <Stack direction="row" alignItems="center">
+          <Stack direction="row" sx={{
+            alignItems: "center"
+          }}>
             <Stack direction="row" sx={{ flexBasis: "10rem", flexShrink: 0 }}>
               <Typography variant="titleLarge">{`Camera ${room.number}`}</Typography>
             </Stack>
@@ -93,14 +95,18 @@ export default function Room({ id, floorId }: RoomProps): JSX.Element {
               </M3IconButton>
               <M3Dialog open={openRemoveDialog} onClose={closeRemoveDialog} heightRem={16.25}>
                 <Stack spacing={3} sx={{ p: "1.5rem" }}>
-                  <Stack spacing={2} alignItems="center">
+                  <Stack spacing={2} sx={{
+                    alignItems: "center"
+                  }}>
                     <DeleteOutlineOutlinedIcon />
                     <Typography variant="headlineSmall">Rimuovere la camera?</Typography>
                     <Typography variant="bodyMedium" sx={{ display: "block", width: "100%", textAlign: "left" }}>
                       Tutte le prenotazioni assegnate a questa camera diventeranno non assegnati a nessuna camera.
                     </Typography>
                   </Stack>
-                  <Stack direction="row" spacing={1} justifyContent="flex-end">
+                  <Stack direction="row" spacing={1} sx={{
+                    justifyContent: "flex-end"
+                  }}>
                     {isLoading ?
                       <CircularProgress /> :
                       (<>
@@ -142,21 +148,23 @@ export default function Room({ id, floorId }: RoomProps): JSX.Element {
                 value={roomTypeField}
                 onChange={(event) => setRoomTypeField(event.target.value)}
                 MenuProps={{
-                  PaperProps: {
-                    elevation: 2,
-                    sx: {
-                      borderRadius: "0.25rem",
-                      "::after": {
-                        content: "' '",
-                        position: "absolute",
-                        top: 0,
-                        left: 0,
-                        right: 0,
-                        bottom: 0,
-                        zIndex: 999,
-                        pointerEvents: "none",
-                        backgroundColor: theme.palette.primary.light,
-                        opacity: theme.opacities.surface2
+                  slotProps: {
+                    paper: {
+                      elevation: 2,
+                      sx: {
+                        borderRadius: "0.25rem",
+                        "::after": {
+                          content: "' '",
+                          position: "absolute",
+                          top: 0,
+                          left: 0,
+                          right: 0,
+                          bottom: 0,
+                          zIndex: 999,
+                          pointerEvents: "none",
+                          backgroundColor: theme.palette.primary.light,
+                          opacity: theme.opacities.surface2
+                        }
                       }
                     }
                   }

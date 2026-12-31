@@ -127,7 +127,9 @@ export default function MovementEntryDialog({ locations, open, onClose, floating
       floating={floating}
     >
       <Stack spacing={3} sx={{ p: "1.5rem", minWidth: "45rem", }}>
-        <Stack spacing={4} alignItems="center">
+        <Stack spacing={4} sx={{
+          alignItems: "center"
+        }}>
           <AddchartOutlinedIcon />
           <Typography variant="headlineSmall">{!entry ? "Aggiungi targa" : entry.targa}</Typography>
           <Stack direction="row" spacing={1} sx={{
@@ -166,8 +168,10 @@ export default function MovementEntryDialog({ locations, open, onClose, floating
               onChange={event => updateNumberValue(event, setArrivals, "arrivals")}
               id="arrivi"
               type="number"
-              inputProps={{ min: 0 }}
               label="Arrivi"
+              slotProps={{
+                htmlInput: { min: 0 }
+              }}
             ></TextField>
             <TextField
               fullWidth
@@ -177,13 +181,19 @@ export default function MovementEntryDialog({ locations, open, onClose, floating
               onChange={event => updateNumberValue(event, setDepartures, "departures")}
               id="partenze"
               type="number"
-              inputProps={{ min: 0 }}
               label="Partenze"
+              slotProps={{
+                htmlInput: { min: 0 }
+              }}
             ></TextField>
           </Stack>
-          <Stack direction="row" spacing={1} justifyContent="flex-end" sx={{
-            width: "100%",
-          }}>
+          <Stack
+            direction="row"
+            spacing={1}
+            sx={{
+              justifyContent: "flex-end",
+              width: "100%"
+            }}>
             <M3TextButton onClick={onClose}>Cancella</M3TextButton>
             <M3TextButton onClick={acceptAndClose}>Salva</M3TextButton>
           </Stack>

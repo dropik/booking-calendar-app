@@ -25,7 +25,9 @@ export default function ShowBookingButton({ show }: ShowBookingButtonProps): JSX
   }
 
   return (
-    <Stack direction="row" justifyContent="end">
+    <Stack direction="row" sx={{
+      justifyContent: "end"
+    }}>
       {show && data ? (
         <Link to={`/app/bookings/${data.from}/${data.bookingId}`} style={{ textDecoration: "none" }}>
           <M3TextButton onClick={() => {

@@ -35,7 +35,9 @@ export default function PersonalDataSection(): JSX.Element {
   return (
     <Stack spacing={2}>
       <Typography variant="headlineLarge">Dati personali</Typography>
-      <Stack direction="row" alignItems="center" spacing={2}>
+      <Stack direction="row" spacing={2} sx={{
+        alignItems: "center"
+      }}>
         <TextField
           id="visibleName"
           label="Nome visualizzato"

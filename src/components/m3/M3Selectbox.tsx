@@ -5,9 +5,9 @@ import Typography from "@mui/material/Typography";
 import { M3StateLayer } from "./M3Tints";
 import Select, { SelectProps } from "@mui/material/Select";
 
-export interface M3SelectboxProps extends SelectProps<number> {
-  focused?: boolean;
-}
+export type M3SelectboxProps = SelectProps<number> & {
+  focused?: boolean,
+};
 
 const CustomizedSelect = styled(Select<number>)<M3SelectboxProps>(({ theme }) => ({
   textTransform: "none",

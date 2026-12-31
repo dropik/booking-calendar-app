@@ -55,11 +55,13 @@ export default function PanoramicView(): JSX.Element {
         <Stack direction="row" sx={{
           height: "100%"
         }}>
-          <Stack justifyContent="space-between" sx={{
-            width: "7.5rem",
-            borderRight: `1px solid ${theme.palette.outline.main}`,
-            overflowX: "scroll",
-          }}>
+          <Stack
+            sx={{
+              justifyContent: "space-between",
+              width: "7.5rem",
+              borderRight: `1px solid ${theme.palette.outline.main}`,
+              overflowX: "scroll"
+            }}>
             {floorIds.map((floorId) => <FloorHeader key={floorId} floorId={floorId} />)}
           </Stack>
           <Box sx={{
@@ -111,13 +113,15 @@ function FloorHeader({ floorId }: FloorHeaderProps): JSX.Element {
   const floor = useAppSelector(state => state.floors.data[floorId]);
 
   return (
-    <Stack justifyContent="space-between" sx={{
-      position: "relative",
-      flex: roomIds.length,
-      pl: "1rem",
-      pr: "1rem",
-      borderTop: `1px dashed ${theme.palette.outline.main}`,
-    }}>
+    <Stack
+      sx={{
+        justifyContent: "space-between",
+        position: "relative",
+        flex: roomIds.length,
+        pl: "1rem",
+        pr: "1rem",
+        borderTop: `1px dashed ${theme.palette.outline.main}`
+      }}>
       {roomIds.map(roomId => <Box key={roomId} sx={{ flex: 1 }}></Box>)}
       <Box sx={{
         position: "absolute",
@@ -151,11 +155,13 @@ const FloorContent = memo(function FloorContent({ floorId }: FloorContentProps):
   ), [roomIds]);
 
   return (
-    <Stack justifyContent="space-between" sx={{
-      flex: roomIds.length,
-      borderTop: `1px dashed ${theme.palette.outline.main}`,
-      width: "fit-content",
-    }}>
+    <Stack
+      sx={{
+        justifyContent: "space-between",
+        flex: roomIds.length,
+        borderTop: `1px dashed ${theme.palette.outline.main}`,
+        width: "fit-content"
+      }}>
       {rooms}
     </Stack>
   );

@@ -7,8 +7,8 @@ import { chooseDay, disabledDays, enterDate, findMessage, hold, server, startApp
 describe("city tax", () => {
   it("is calculated for the chosen period", async () => {
     const { user, api } = await startApp("/app/tools");
-    await enterDate(user, screen.getByLabelText("Dal"), "2027-02-01");
-    await enterDate(user, screen.getByLabelText("Al"), "2027-02-28");
+    await enterDate(user, screen.getByRole("group", { name: "Dal" }), "2027-02-01");
+    await enterDate(user, screen.getByRole("group", { name: "Al" }), "2027-02-28");
     await user.click(screen.getByRole("button", { name: "Calcola" }));
 
     expect(await screen.findByText("42 presenze")).toBeInTheDocument();
@@ -27,8 +27,8 @@ describe("city tax", () => {
 
   it("is calculated for days chosen in the calendar", async () => {
     const { user, api } = await startApp("/app/tools");
-    await chooseDay(user, screen.getByLabelText("Al"), 25);
-    await chooseDay(user, screen.getByLabelText("Dal"), 20);
+    await chooseDay(user, screen.getByRole("group", { name: "Al" }), 25);
+    await chooseDay(user, screen.getByRole("group", { name: "Dal" }), 20);
     await user.click(screen.getByRole("button", { name: "Calcola" }));
 
     await waitFor(() => expect(api.callsTo("GET", "city-tax").map(({ path }) => path)).toEqual(["city-tax?from=2027-03-20&to=2027-03-25"]));
@@ -39,10 +39,10 @@ describe("city tax", () => {
     ["Dal", "2027-04-01", "2027-03-02", "from=2027-03-02&to=2027-03-11"],
   ])("is calculated once a wrong date in \"%s\" is corrected", async (label, wrong, corrected, period) => {
     const { user, api } = await startApp("/app/tools");
-    await enterDate(user, screen.getByLabelText(label), wrong);
+    await enterDate(user, screen.getByRole("group", { name: label }), wrong);
     // under both dates
     await waitFor(() => expect(screen.getAllByText("Periodo non valido")).toHaveLength(2));
-    await enterDate(user, screen.getByLabelText(label), corrected);
+    await enterDate(user, screen.getByRole("group", { name: label }), corrected);
     await waitFor(() => expect(screen.queryByText("Periodo non valido")).not.toBeInTheDocument());
     await user.click(screen.getByRole("button", { name: "Calcola" }));
     await waitFor(() => expect(api.callsTo("GET", "city-tax").map(({ path }) => path)).toEqual([`city-tax?${period}`]));
@@ -50,15 +50,15 @@ describe("city tax", () => {
 
   it("is not calculated for a period that ends before it starts", async () => {
     const { user, api } = await startApp("/app/tools");
-    await enterDate(user, screen.getByLabelText("Al"), "2027-03-01");
+    await enterDate(user, screen.getByRole("group", { name: "Al" }), "2027-03-01");
     expect(await screen.findAllByText("Periodo non valido")).not.toHaveLength(0);
 
     await user.click(screen.getByRole("button", { name: "Calcola" }));
     expect(api.callsTo("GET", "city-tax")).toEqual([]);
 
-    await enterDate(user, screen.getByLabelText("Al"), "2027-03-31");
+    await enterDate(user, screen.getByRole("group", { name: "Al" }), "2027-03-31");
     await waitFor(() => expect(screen.queryByText("Periodo non valido")).not.toBeInTheDocument());
-    await enterDate(user, screen.getByLabelText("Dal"), "2027-04-01");
+    await enterDate(user, screen.getByRole("group", { name: "Dal" }), "2027-04-01");
     expect(await screen.findAllByText("Periodo non valido")).not.toHaveLength(0);
     await user.click(screen.getByRole("button", { name: "Calcola" }));
     expect(api.callsTo("GET", "city-tax")).toEqual([]);
@@ -66,10 +66,10 @@ describe("city tax", () => {
 
   it("does not offer days that would end the period before it starts", async () => {
     const { user } = await startApp("/app/tools");
-    await enterDate(user, screen.getByLabelText("Dal"), "2027-03-05");
-    await enterDate(user, screen.getByLabelText("Al"), "2027-03-20");
-    expect(await disabledDays(user, screen.getByLabelText("Al"), [3, 4, 5, 6])).toEqual([3, 4]);
-    expect(await disabledDays(user, screen.getByLabelText("Dal"), [19, 20, 21, 22])).toEqual([21, 22]);
+    await enterDate(user, screen.getByRole("group", { name: "Dal" }), "2027-03-05");
+    await enterDate(user, screen.getByRole("group", { name: "Al" }), "2027-03-20");
+    expect(await disabledDays(user, screen.getByRole("group", { name: "Al" }), [3, 4, 5, 6])).toEqual([3, 4]);
+    expect(await disabledDays(user, screen.getByRole("group", { name: "Dal" }), [19, 20, 21, 22])).toEqual([21, 22]);
   });
 });
 
@@ -121,7 +121,7 @@ describe("receipt of the police", () => {
 
   it("is downloaded for the chosen day", async () => {
     const { user, api, ask } = await askReceipt();
-    await enterDate(user, screen.getAllByRole("textbox")[0], "2027-03-05");
+    await enterDate(user, screen.getAllByRole("group")[0], "2027-03-05");
     await ask();
 
     await waitFor(() => expect(download).toHaveBeenCalledWith("blob:fake", "polizia-ricevuta-2027-03-05.pdf"));
@@ -132,7 +132,7 @@ describe("receipt of the police", () => {
     expect(screen.queryByRole("progressbar")).not.toBeInTheDocument();
 
     // and once more
-    await enterDate(user, screen.getAllByRole("textbox")[0], "2027-03-06");
+    await enterDate(user, screen.getAllByRole("group")[0], "2027-03-06");
     expect(download).toHaveBeenCalledOnce();
     await ask();
     await waitFor(() => expect(download.mock.calls.slice(1)).toEqual([["blob:fake", "polizia-ricevuta-2027-03-06.pdf"]]));

@@ -39,7 +39,9 @@ export default function Skeleton(): JSX.Element {
                   height: "4.5rem",
                   boxSizing: "border-box"
                 }}>
-                  <Stack direction="row" justifyContent="space-between">
+                  <Stack direction="row" sx={{
+                    justifyContent: "space-between"
+                  }}>
                     <Typography variant="titleLarge"><M3Skeleton width="6rem" /></Typography>
                     <Typography variant="labelLarge"><M3Skeleton width="10rem" /></Typography>
                   </Stack>
