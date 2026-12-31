@@ -26,6 +26,11 @@ createServer((request, response) => {
     response.end('window.config = { apiUrl: "/api/v1" };');
     return;
   }
+  if (pathname === "/dist/bundle.js") {
+    response.writeHead(200, { "Content-Type": types[".js"], "Cache-Control": "no-cache" });
+    createReadStream(join(site, "reload.js")).pipe(response);
+    return;
+  }
   let file = normalize(join(site, decodeURIComponent(pathname.slice(folder.length))));
   if (!pathname.startsWith(folder) || !file.startsWith(site) || !existsSync(file) || !statSync(file).isFile()) {
     file = join(site, "index.html");

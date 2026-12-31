@@ -44,6 +44,22 @@ test("new version while there are changes", async ({ page, open }) => {
   await expect(page).toHaveScreenshot("new-version-confirm.png");
 });
 
+test("pages that the browser kept from the old app load again", async ({ page, open }) => {
+  const kept = "<!DOCTYPE html><html><head><title>Old</title></head><body><script src=\"/dist/bundle.js\"></script></body></html>";
+  // one right after the other, in the same tab
+  for (const path of ["/login", "/"]) {
+    await page.route(url => url.pathname === path, route => route.fulfill({ contentType: "text/html", body: kept }), { times: 1 });
+    await open(path, { loggedIn: false });
+    await expect(page.getByRole("button", { name: "Log-in" })).toBeVisible();
+  }
+});
+
+test("the app replaces the script of the old one", async ({ page, open }) => {
+  const script = page.waitForResponse("**/dist/bundle.js");
+  await open("/login", { loggedIn: false });
+  expect(await (await script).text()).toContain("location.reload()");
+});
+
 test("updating loads the page again", async ({ page, open }) => {
   await openCalendar(page, open);
   await publish(page);

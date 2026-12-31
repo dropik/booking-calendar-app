@@ -12,6 +12,9 @@ import theme from "./components/m3/theme";
 
 import App from "./App";
 
+// Replaces the script of the old app that the browser may have kept, so that its other old pages load again too: see public/reload.js
+fetch("/dist/bundle.js", { cache: "reload" }).catch(() => undefined);
+
 const root = createRoot(document.getElementById("root")!);
 root.render(
   <Provider store={store}>
