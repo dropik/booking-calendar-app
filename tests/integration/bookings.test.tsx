@@ -17,6 +17,11 @@ describe("search of bookings", () => {
     expect(api.callsTo("POST", "assignments")).toEqual([]);
   });
 
+  it.each([["Rossi", "R"], [" mario  de rossi", "MD"]])("shows the first letters of '%s'", async (name, initials) => {
+    await startApp("/app/bookings", { prepare: ({ data }) => { data.bookings.find(booking => booking.name === "Mario Rossi")!.name = name; } });
+    expect(await screen.findByText(initials)).toBeInTheDocument();
+  });
+
   it("searches by period and name", async () => {
     const { user, api } = await startApp("/app/bookings");
     await screen.findByText("Mario Rossi");

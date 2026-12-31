@@ -37,30 +37,41 @@ describe("name in a tile", () => {
   it.each([
     ["Maria Teresa Colonna", 320, "Maria Teresa Colonna - 2 persone"],
     ["Maria Teresa Colonna", 319, "Maria Teresa - 2 persone"],
-    ["Maria Teresa Colonna", 250, "Maria Teresa - 2 persone"],
-    ["Maria Teresa Colonna", 249, "Maria Teresa - 2"],
-    ["Maria Teresa Colonna", 170, "Maria Teresa - 2"],
-    ["Maria Teresa Colonna", 169, "M.Teresa - 2"],
-    ["Maria Teresa Colonna", 130, "M.Teresa - 2"],
-    ["Maria Teresa Colonna", 129, "M.T. - 2"],
+    ["Maria Teresa Colonna", 240, "Maria Teresa - 2 persone"],
+    ["Maria Teresa Colonna", 239, "Maria Teresa - 2"],
+    ["Maria Teresa Colonna", 160, "Maria Teresa - 2"],
+    ["Maria Teresa Colonna", 159, "M.Teresa - 2"],
+    ["Maria Teresa Colonna", 120, "M.Teresa - 2"],
+    ["Maria Teresa Colonna", 119, "M.T. - 2"],
     ["Maria Teresa Colonna", 80, "M.T. - 2"],
     ["Maria Teresa Colonna", 79, "2"],
     // parts written in different ways: none is left out
     ["Pino de Rossi", 250, "Pino de Rossi - 2 persone"],
     ["Pino de Rossi", 249, "Pino de Rossi - 2"],
-    ["Pino de Rossi", 179, "P.de Rossi - 2"],
-    ["Pino de Rossi", 149, "P.R. - 2"],
+    ["Pino de Rossi", 169, "P.de Rossi - 2"],
+    ["Pino de Rossi", 139, "P.R. - 2"],
     ["anna maria verdi", 279, "anna maria - 2 persone"],
-    ["anna maria verdi", 119, "a.m. - 2"],
+    ["anna maria verdi", 109, "a.m. - 2"],
     ["Anna Verdi", 219, "Anna Verdi - 2"],
     // the first and the last capital letter, and what is not a letter
     ["Anna Zoe Abate", 259, "Anna Zoe - 2 persone"],
-    ["Anna de Zoe", 129, "A.Z. - 2"],
-    ["Zoe de Abate", 149, "Z.A. - 2"],
+    ["Anna de Zoe", 119, "A.Z. - 2"],
+    ["Zoe de Abate", 139, "Z.A. - 2"],
     ["Maria Teresa 2", 260, "Maria Teresa 2 - 2 persone"],
     ["Maria Teresa 2", 259, "Maria Teresa 2 - 2"],
-    ["Anna 4 Rossi", 139, "A.R. - 2"],
-    ["3b hotel srl", 119, "3.h. - 2"],
+    ["Anna 4 Rossi", 129, "A.R. - 2"],
+    ["3b hotel srl", 109, "3.h. - 2"],
+    // a single word
+    ["Verdi", 170, "Verdi - 2 persone"],
+    ["Verdi", 89, "V. - 2"],
+    ["verdi", 89, "v. - 2"],
+    ["verdi", 59, "2"],
+    // spaces around and between the words
+    [" Anna  Verdi ", 220, "Anna Verdi - 2 persone"],
+    [" Anna  Verdi ", 219, "Anna Verdi - 2"],
+    [" Anna  Verdi ", 129, "A.Verdi - 2"],
+    [" anna  maria  verdi ", 109, "a.m. - 2"],
+    ["", 39, "2"],
   ])("%s in %i pixels", async (name, width, expected) => {
     await showTile(name, ["Suite"], width);
     expect(await findInTile(expected)).toBeInTheDocument();
@@ -92,6 +103,7 @@ describe("room type in a tile", () => {
     ["Camera Doppia uso singola", 100, "DUS"],
     ["camera doppia", 60, "doppia"],
     ["Suite", 49, "St"],
+    ["Camera Doppia  uso singola ", 100, "DUS"],
   ])("%s in %i pixels", async (roomType, width, expected) => {
     await showTile("Anna Verdi", [roomType], width);
     expect(await findInTile(expected)).toBeInTheDocument();

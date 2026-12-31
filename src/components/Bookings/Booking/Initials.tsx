@@ -5,15 +5,13 @@ import Typography from "@mui/material/Typography";
 
 import BookingContext from "./context";
 import ListItemText from "./ListItemText";
+import { Utils } from "../../../utils";
 
 export default function Initials(): React.JSX.Element {
   const theme = useTheme();
   const booking = useContext(BookingContext);
 
-  const nameSplit = booking.name.split(" ");
-  const initials = nameSplit.length === 1 ?
-    nameSplit[0][0].toLocaleUpperCase() :
-    `${nameSplit[0][0].toLocaleUpperCase()}${nameSplit[1][0].toLocaleUpperCase()}`;
+  const initials = Utils.getWords(booking.name).slice(0, 2).map(word => word[0].toLocaleUpperCase()).join("");
 
   return (
     <Box sx={{

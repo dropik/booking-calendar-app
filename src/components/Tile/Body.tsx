@@ -26,7 +26,7 @@ export default function Body(): React.JSX.Element {
         return;
       }
 
-      const entityParts = significantEntity.split(" ");
+      const entityParts = Utils.getWords(significantEntity);
       let entityAbbreviation = "";
       if (entityParts.length > 1) {
         for (const entityPart of entityParts) {

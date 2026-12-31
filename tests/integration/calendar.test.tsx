@@ -571,6 +571,14 @@ describe("dragging in a calendar that is scrolled to the side", () => {
   });
 });
 
+describe("name of a floor", () => {
+  it.each([" piano  terra ", "piano terra"])("is written with capital letters: '%s'", async (name) => {
+    await startApp("/app/table", { prepare: ({ data }) => { data.floors[0].name = name; } });
+    expect(await findTile("Mario Rossi")).toBeInTheDocument();
+    expect(screen.getByText("Piano Terra")).toBeInTheDocument();
+  });
+});
+
 describe("changes that are not saved yet", () => {
   /** Asks for the bookings again, as it happens every three minutes and when the window gets the focus. */
   async function refresh(store: Awaited<ReturnType<typeof startApp>>["store"]) {

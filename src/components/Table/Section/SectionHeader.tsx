@@ -38,11 +38,5 @@ export default function SectionHeader({ name, collapseCallback }: SectionHeaderP
 }
 
 function getCapitalizedName(name: string): string {
-  const nameParts = name.split(" ");
-  let capitalized = "";
-  for (const part of nameParts) {
-    capitalized += `${part[0].toLocaleUpperCase()}${part.substring(1)} `;
-  }
-  capitalized.trimEnd();
-  return capitalized;
+  return Utils.getWords(name).map(word => `${word[0].toLocaleUpperCase()}${word.substring(1)}`).join(" ");
 }
