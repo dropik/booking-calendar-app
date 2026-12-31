@@ -7,7 +7,7 @@ type ExpandableTileContextType = {
   onClose?: () => void,
   setOpenDetails: (value: boolean) => void,
   headerRef: React.RefObject<HTMLDivElement>
-}
+};
 
 const ExpandableTileContext = createContext<ExpandableTileContextType>({
   variant: "popup",

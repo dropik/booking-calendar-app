@@ -18,7 +18,7 @@ export type DialogDescriptor = {
 
 export type State = {
   dialogs: DialogDescriptor[]
-}
+};
 
 const initialState: State = {
   dialogs: []

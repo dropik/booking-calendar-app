@@ -1,14 +1,14 @@
 import React from "react";
 import Stack from "@mui/material/Stack";
 
-import { Client } from "../../../../api";
+import { Client as ClientData } from "../../../../api";
 
 import FullName from "./FullName";
 import BirthInfo from "./BirthInfo";
 import ClientContext from "./context";
 
 type ClientProps = {
-  client: Client
+  client: ClientData
 };
 
 export default function Client({ client }: ClientProps): JSX.Element {

@@ -9,16 +9,12 @@ export const parts = {
   calendar: {
     code: [
       "src/components/{Table,SaveAndResetWidget,TopAppBar/CalendarTopBar}/**/*.tsx", "src/redux/hooks.ts", ...LAYOUT,
-      // Stryker can not read it: a type and a component have the same name
-      "!src/components/Table/Section/Floor/index.tsx",
     ],
     tests: ["tests/integration/{calendar,refresh}.test.tsx"],
   },
   tiles: {
     code: [
       "src/components/{Tile,ExpandableTile,Menu}/**/*.tsx",
-      // as above
-      "!src/components/ExpandableTile/Details/Client/index.tsx",
       ...LAYOUT,
     ],
     tests: ["tests/integration/{calendar,tile-text,bookings}.test.tsx"],

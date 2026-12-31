@@ -14,7 +14,7 @@ const { status, error } = spawnSync("docker", [
   // on Linux the screenshots would otherwise belong to root
   ...(process.getuid ? ["--user", `${process.getuid()}:${process.getgid()}`, "--env", "HOME=/tmp"] : []),
   "--volume", `${repository}:/work`, "--workdir", "/work",
-  "--env", `SITE=${process.env.SITE ?? "public"}`, "--env", `CI=${process.env.CI ?? ""}`,
+  "--env", `SITE=${process.env.SITE ?? "dist"}`, "--env", `CI=${process.env.CI ?? ""}`,
   `mcr.microsoft.com/playwright:v${version}-noble`,
   "node", "node_modules/@playwright/test/cli.js", "test", ...process.argv.slice(2),
 ], { stdio: "inherit" });

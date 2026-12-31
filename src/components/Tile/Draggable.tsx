@@ -148,7 +148,7 @@ function DraggableWrappee({ children, data }: DraggableWrappeeProps): JSX.Elemen
 
 type ScrollLeftChangeListenerProps = {
   onScrollLeftChange: (value: number) => void,
-}
+};
 
 function ScrollLeftChangeListener({ onScrollLeftChange }: ScrollLeftChangeListenerProps): null {
   const scrollLeft = useAppSelector(state => state.table.scrollLeft);

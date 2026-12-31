@@ -18,7 +18,7 @@ type M3PageProps = {
   exit?: boolean,
   onExited?: () => void,
   onBeforeExit?: () => boolean,
-}
+};
 
 export default function M3Page({ children, topBarElement, exit, onExited, onBeforeExit }: M3PageProps): JSX.Element {
   const theme = useTheme();

@@ -8,7 +8,7 @@ import { scrollX } from "../../../redux/tableSlice";
 
 type TableWrapperProps = {
   children: React.ReactNode,
-}
+};
 
 export default function TableWrapper({ children }: TableWrapperProps): JSX.Element {
   const dispatch = useAppDispatch();

@@ -8,7 +8,7 @@ type RoomProps = {
   isFirst: boolean,
   isLast: boolean,
   roomId: number
-}
+};
 
 export default memo(function Room({ isFirst, isLast, roomId }: RoomProps): JSX.Element {
   return (

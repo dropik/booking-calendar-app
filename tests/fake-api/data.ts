@@ -1,5 +1,5 @@
 import type {
-  APIKeysResponse, CityTaxData, Client, CurrentUser, Floor, MovementDTO, RoomRate, RoomType,
+  APIKeysResponse, CityTaxData, Client, Floor, MovementDTO, RoomRate, RoomType,
 } from "../../src/api";
 import type { TileColor } from "../../src/redux/tilesSlice";
 

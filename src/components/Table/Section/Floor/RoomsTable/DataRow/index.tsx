@@ -8,7 +8,7 @@ import DateCellSwitch from "./DateCellSwitch";
 type DataRowProps = {
   isFirst: boolean,
   roomId: number
-}
+};
 
 export default function DataRow({ isFirst, roomId }: DataRowProps): JSX.Element {
   const columns = useColumns();
