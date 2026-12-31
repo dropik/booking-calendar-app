@@ -1,4 +1,5 @@
 import React, { useMemo } from "react";
+import Box from "@mui/material/Box";
 
 import { Utils } from "../../../../utils";
 import { useAppSelector } from "../../../../redux/hooks";
@@ -39,7 +40,10 @@ export default function NotAssignedTable(): React.JSX.Element {
 
   return (
     <TableWrapper>
-      {rows}
+      {rows.length > 0 ? rows : (
+        // Keeps the width without bookings too. A narrower table loses its scroll position, and all the others follow it.
+        <Box sx={{ position: "absolute", width: `calc((8rem + 1px) * ${columns})`, height: "1px" }} />
+      )}
     </TableWrapper>
   );
 }
