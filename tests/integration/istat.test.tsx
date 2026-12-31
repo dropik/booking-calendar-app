@@ -17,14 +17,14 @@ async function openIstat(prepare?: Parameters<typeof startApp>[1]) {
   return app;
 }
 
-/**
- * The fields of the open dialog. Every entry has its own dialog in the page and their fields share the same ids,
- * so labels lead to the wrong one and can not be used to find them.
- */
+/** The fields of the open dialog. Every entry has its own dialog in the page, so a label must lead to the one of its own dialog. */
 function fields(): { targa: HTMLElement, arrivals: HTMLElement, departures: HTMLElement } {
   const dialog = within(screen.getByRole("dialog"));
-  const [arrivals, departures] = dialog.getAllByRole("spinbutton");
-  return { targa: dialog.getByRole("combobox"), arrivals, departures };
+  return {
+    targa: dialog.getByRole("combobox", { name: "Targa" }),
+    arrivals: dialog.getByRole("spinbutton", { name: "Arrivi" }),
+    departures: dialog.getByRole("spinbutton", { name: "Partenze" }),
+  };
 }
 
 async function fillDialog({ user }: App, { targa, arrivals, departures }: { targa?: string, arrivals?: string, departures?: string }) {
@@ -47,6 +47,12 @@ async function fillDialog({ user }: App, { targa, arrivals, departures }: { targ
 const addButtons = () => screen.getAllByTestId("AddOutlinedIcon").map(icon => icon.closest("button") as HTMLElement);
 
 describe("ISTAT", () => {
+  it("gives every field in the page an id of its own", async () => {
+    await openIstat();
+    const ids = [...document.querySelectorAll("[id]")].map(({ id }) => id);
+    expect(ids.filter((id, index) => ids.indexOf(id) !== index)).toEqual([]);
+  });
+
   it("shows yesterday's movements and the resulting presences", async () => {
     const { path } = await openIstat();
 
