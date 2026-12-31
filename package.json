@@ -55,7 +55,7 @@
     "@emotion/react": "^11.14.0",
     "@emotion/styled": "^11.14.1",
     "@fontsource/roboto": "^4.5.5",
-    "@material/material-color-utilities": "^0.2.0",
+    "@material/material-color-utilities": "^0.4.0",
     "@mui/icons-material": "^9.6.0",
     "@mui/material": "^9.6.0",
     "@mui/x-date-pickers": "^9.20.0",
