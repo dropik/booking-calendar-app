@@ -1,6 +1,7 @@
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import { http, url } from "../fake-api";
 import { endTransition, findIconButton, findMessage, findTile, hold, iconButton, refuse, startApp, type App } from "./app";
 
 async function openTab(name: string, options?: Parameters<typeof startApp>[1]) {
@@ -33,6 +34,22 @@ describe("user", () => {
     await user.click(await findIconButton("AccountCircleOutlined"));
     await user.click(await findIconButton("Settings"));
     expect(screen.getByLabelText("Nome visualizzato")).toHaveValue("Reception");
+  });
+
+  it("fills the visible name when the user arrives after the page, and saves nothing before", async () => {
+    let sendUser: () => void = () => undefined;
+    const answer = new Promise<void>(resolve => { sendUser = resolve; });
+    // without an answer of its own this only delays the one of the backend
+    const app = await startApp("/app/settings", { prepare: ({ handlers }) => handlers.unshift(http.get(url("users/current"), () => answer)) });
+    const save = await screen.findByRole("button", { name: "Salva" });
+    expect(screen.getByLabelText("Nome visualizzato")).toHaveValue("");
+    expect(save).toBeDisabled();
+
+    sendUser();
+    await waitFor(() => expect(screen.getByLabelText("Nome visualizzato")).toHaveValue("Reception"));
+    await app.user.click(save);
+    expect(await findMessage("Salvato correttamente!")).toBeInTheDocument();
+    expect(bodies(app, "PATCH", "users/current/visible-name")).toEqual([{ visibleName: "Reception" }]);
   });
 
   it("changes the visible name, or removes it", async () => {
@@ -97,6 +114,23 @@ describe("user", () => {
     expect(fireEvent.submit(form)).toBe(false);
     expect(await screen.findByText("Password non può essere vuota")).toBeInTheDocument();
     expect(screen.getByLabelText("Nuova password")).toBeInvalid();
+  });
+
+  it.each([
+    ["an empty password", "", "", "Password non può essere vuota"],
+    ["different passwords", "new-fake", "other", "Le password non coincidono"],
+    ["a password that is not confirmed", "new-fake", "", "Le password non coincidono"],
+  ])("does not send %s", async (_, password, confirmation, message) => {
+    const app = await openTab("Utente");
+    await app.user.type(screen.getByLabelText("Vecchia password"), "fake-password");
+    if (password) await app.user.type(screen.getByLabelText("Nuova password"), password);
+    if (confirmation) await app.user.type(screen.getByLabelText("Conferma nuova password"), confirmation);
+    await app.user.click(screen.getByRole("button", { name: "Aggiorna password" }));
+
+    expect((await screen.findAllByText(message)).length).toBeGreaterThan(0);
+    // a form that was sent would show the spinner instead of the button
+    expect(screen.getByRole("button", { name: "Aggiorna password" })).toBeInTheDocument();
+    expect(bodies(app, "PATCH", "users/current/password")).toEqual([]);
   });
 
   it("goes back to the page before", async () => {

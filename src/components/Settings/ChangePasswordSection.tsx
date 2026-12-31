@@ -41,15 +41,17 @@ export default function ChangePasswordSection(): React.JSX.Element {
     confirmNewPassword: "",
   };
 
-  const isValid = Object.keys(error).every(key => error[key as keyof typeof error] === "");
-
   if (newPassword === "") {
     error.newPassword = "Password non può essere vuota";
   }
-  if (confirmNewPassword !== newPassword && confirmNewPassword !== "") {
-    error.newPassword = "Le password non coincidono";
+  if (confirmNewPassword !== newPassword) {
     error.confirmNewPassword = "Le password non coincidono";
+    if (confirmNewPassword !== "") {
+      error.newPassword = "Le password non coincidono";
+    }
   }
+
+  const isValid = Object.keys(error).every(key => error[key as keyof typeof error] === "");
 
   const showError = {
     oldPassword: touched.oldPassword && (error.oldPassword !== ""),
