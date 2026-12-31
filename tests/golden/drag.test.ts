@@ -80,3 +80,35 @@ test("gives a room to a booking without one", async ({ page, open, api }) => {
   await iconButton(page, "Save").click();
   await expect.poll(() => api.callsTo("POST", "assignments").map(({ body }) => body)).toEqual([{ colors: {}, rooms: { "10-1": 3 } }]);
 });
+
+for (const way of ["dragged back", "undone"]) {
+  test(`shows the only booking without a room again when its move is ${way}`, async ({ page, open, api }) => {
+    // Pierre Dupont arrives late in the month, so the calendar has to be scrolled to reach the booking
+    for (const { id, tiles } of api.data.bookings) {
+      for (const each of tiles) {
+        each.roomId = id === "8" ? undefined : each.roomId ?? 3;
+      }
+    }
+    await openCalendar(page, open);
+    await tile(page, "Pierre Dupont").scrollIntoViewIfNeeded();
+    const before = await tile(page, "Pierre Dupont").boundingBox();
+
+    let start = await grab(page, "Pierre Dupont");
+    await page.mouse.move(start.x + 5, await rowOf(page, "103"), { steps: 10 });
+    await page.mouse.up();
+    await expect(iconButton(page, "Restore")).toBeVisible();
+    // the calendar must not jump back to its first day
+    await expect(tile(page, "Pierre Dupont")).toBeInViewport();
+
+    if (way === "undone") {
+      await iconButton(page, "Restore").click();
+    } else {
+      start = await grab(page, "Pierre Dupont");
+      await page.mouse.move(start.x + 5, await rowOf(page, "Non Assegnati"), { steps: 10 });
+      await page.mouse.up();
+    }
+    await expect(iconButton(page, "Restore")).toHaveCount(0);
+    await expect(tile(page, "Pierre Dupont")).toBeInViewport();
+    expect((await tile(page, "Pierre Dupont").boundingBox())?.x).toBeCloseTo(before?.x ?? 0, 0);
+  });
+}
