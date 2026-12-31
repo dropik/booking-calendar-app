@@ -305,8 +305,8 @@ const theme = createTheme({
     focus: 0.12,
     press: 0.12,
     drag: 0.16,
-    disabled: 0.12,
-    disabledContainer: 0.38,
+    disabled: 0.38,
+    disabledContainer: 0.12,
     surface1: 0.05,
     surface3: 0.11
   },

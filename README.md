@@ -164,6 +164,7 @@ A client side part of a web app for managing hotel bookings by organazing them i
 - Labels of the ISTAT dialogs belong to the right fields.
 - Screen readers know the names of all buttons, and read messages and the list of places while a dialog is open.
 - No text is selected while a booking is dragged, and a quick drag also works after scrolling to the side.
+- Pressed entries of the menu and of the list of bookings no longer flash red, and the disabled button and the selected menu entry have readable text.
 - Current versions of React, Redux Toolkit, Material UI and the other libraries. Some colours and the font are slightly different.
 - Automated tests, a delivery pipeline and Terraform.
 
