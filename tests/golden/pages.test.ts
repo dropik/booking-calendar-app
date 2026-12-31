@@ -160,6 +160,8 @@ test.describe("around the pages", () => {
     await iconButton(page, "Menu").click();
     await expect(page.getByText("Strumenti")).toBeVisible();
     await leave(page);
+    // every release has another number, and the screenshot must not change with it
+    await page.getByText(/^\d+\.\d+\.\d+$/).evaluate(version => { version.textContent = "1.6.3"; });
     await expect(page).toHaveScreenshot("drawer.png");
   });
 
