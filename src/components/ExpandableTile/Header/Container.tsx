@@ -10,7 +10,7 @@ type ContainerProps = {
   children: React.ReactNode
 };
 
-const Container = forwardRef<HTMLDivElement, ContainerProps>(function Container({ children }, ref): JSX.Element {
+const Container = forwardRef<HTMLDivElement, ContainerProps>(function Container({ children }, ref): React.JSX.Element {
   const { data } = useContext(TileContext);
   const { variant } = useContext(ExpandableTileContext);
   const theme = useTheme();

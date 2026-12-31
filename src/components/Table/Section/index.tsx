@@ -11,7 +11,7 @@ type Props = {
   header: string
 } & BoxProps;
 
-export default function Section({ children, header, ...props }: Props): JSX.Element {
+export default function Section({ children, header, ...props }: Props): React.JSX.Element {
   const theme = useTheme();
   const [open, setOpen] = useState(true);
 

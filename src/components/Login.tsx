@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from "react";
 
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router";
 
 import { useTheme } from "@mui/material/styles";
 import Box from "@mui/material/Box";
@@ -14,7 +14,7 @@ import { api } from "../api";
 import M3FilledButton from "./m3/M3FilledButton";
 import M3Divider from "./m3/M3Divider";
 
-export default function Login(): JSX.Element {
+export default function Login(): React.JSX.Element {
   const theme = useTheme();
   const navigate = useNavigate();
   const usernameRef = useRef<HTMLInputElement | null>(null);

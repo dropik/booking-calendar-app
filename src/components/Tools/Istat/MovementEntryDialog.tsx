@@ -21,7 +21,7 @@ type MovementEntryDialogProps = {
   onAcceptAction: (entry: MovementEntry) => void,
 };
 
-export default function MovementEntryDialog({ locations, open, onClose, floating, entry, onAcceptAction }: MovementEntryDialogProps): JSX.Element {
+export default function MovementEntryDialog({ locations, open, onClose, floating, entry, onAcceptAction }: MovementEntryDialogProps): React.JSX.Element {
   const theme = useTheme();
 
   const usableLocations = !entry ? locations : [...locations, entry.targa];

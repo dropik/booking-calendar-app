@@ -7,7 +7,7 @@ type ContextTriggerProps = {
   children: React.ReactNode
 };
 
-export default function ContextTrigger({ children }: ContextTriggerProps): JSX.Element {
+export default function ContextTrigger({ children }: ContextTriggerProps): React.JSX.Element {
   const { data } = useContext(TileContext);
   const [contextPos, setContextPos] = useState<{ top: number, left: number } | undefined>(undefined);
 

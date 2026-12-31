@@ -21,7 +21,7 @@ type NestedMenuExtensionProps = ListNestedMenuExtensionProps | CustomNestedMenuE
 
 export type BranchMenuItemProps = MenuItemProps & NestedMenuExtensionProps;
 
-export default function BranchListItem({ text, icon, disabled, ...props}: BranchMenuItemProps): JSX.Element {
+export default function BranchListItem({ text, icon, disabled, ...props}: BranchMenuItemProps): React.JSX.Element {
   const { anchorEl, setAnchorEl, focusedItemId, setFocusedItemId } = useContext(MenuContext);
   const [menuRef, setMenuRef] = useState<HTMLElement | null>(null);
 

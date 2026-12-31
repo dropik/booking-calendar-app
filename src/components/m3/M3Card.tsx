@@ -54,7 +54,7 @@ const CustomizedCard = styled(Card, {
   }
 }));
 
-const M3Card = forwardRef<HTMLDivElement, M3CardProps>(function M3Card({children, ...props }, ref): JSX.Element {
+const M3Card = forwardRef<HTMLDivElement, M3CardProps>(function M3Card({children, ...props }, ref): React.JSX.Element {
   return (
     <CustomizedCard {...props} ref={ref}>
       <M3StateLayer />

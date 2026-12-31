@@ -34,7 +34,7 @@ type FloorProps = {
   floor: FloorData
 };
 
-export default function Floor({ id, floor }: FloorProps): JSX.Element {
+export default function Floor({ id, floor }: FloorProps): React.JSX.Element {
   const theme = useTheme();
   const dispatch = useAppDispatch();
   const [state, setState] = useState<"idle" | "edit" | "remove" | "createRoom">("idle");

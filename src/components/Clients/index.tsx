@@ -18,7 +18,7 @@ import { Utils } from "../../utils";
 import TopAppBar from "../TopAppBar";
 import UpperHeader from "../TopAppBar/UpperHeader";
 
-export default function Clients(): JSX.Element {
+export default function Clients(): React.JSX.Element {
   const [query, setQuery] = useState("");
   const { data: loadedClients, isFetching, isSuccess: isLoaded } = api.endpoints.getClientsByQuery.useQuery(
     { query, from: Utils.getDateShift(new Date(), -180), to: Utils.dateToString(new Date()) },    // hard coding from and to until a better solution for fetching clients

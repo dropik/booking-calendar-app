@@ -93,7 +93,7 @@ const CustomizedButton = styled(Button, {
   });
 });
 
-export default function M3FilledButton(props: M3FilledButtonProps): JSX.Element {
+export default function M3FilledButton(props: M3FilledButtonProps): React.JSX.Element {
   return (
     <CustomizedButton {...props} variant="contained" disableTouchRipple disableFocusRipple>
       <M3StateLayer />

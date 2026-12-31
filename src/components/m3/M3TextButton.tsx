@@ -51,7 +51,7 @@ const CustomizedButton = styled(Button, {
   }
 }));
 
-const M3TextButton = forwardRef<HTMLButtonElement, M3TextButtonProps>(function M3TextButton({ focused, children, ...props }, ref): JSX.Element {
+const M3TextButton = forwardRef<HTMLButtonElement, M3TextButtonProps>(function M3TextButton({ focused, children, ...props }, ref): React.JSX.Element {
   return (
     <CustomizedButton
       className={focused ? "focused" : ""}

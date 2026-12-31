@@ -9,7 +9,7 @@ import { useAppSelector } from "../../../redux/hooks";
 import { TileContext } from "../../Tile/context";
 import { TileData } from "../../../redux/tilesSlice";
 
-export default function Error(): JSX.Element | null {
+export default function Error(): React.JSX.Element | null {
   const { data } = useContext(TileContext);
 
   if (!data) {
@@ -23,7 +23,7 @@ type ErrorWrappeeProps = {
   tile: TileData
 };
 
-function ErrorWrappee({ tile }: ErrorWrappeeProps): JSX.Element | null {
+function ErrorWrappee({ tile }: ErrorWrappeeProps): React.JSX.Element | null {
   const theme = useTheme();
   const errorType: "none" | "warning" | "error" = useErrorType(tile);
   const { errorColor, errorMsg } = useErrorParams(errorType);

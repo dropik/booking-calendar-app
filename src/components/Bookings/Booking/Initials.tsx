@@ -6,7 +6,7 @@ import Typography from "@mui/material/Typography";
 import BookingContext from "./context";
 import ListItemText from "./ListItemText";
 
-export default function Initials(): JSX.Element {
+export default function Initials(): React.JSX.Element {
   const theme = useTheme();
   const booking = useContext(BookingContext);
 

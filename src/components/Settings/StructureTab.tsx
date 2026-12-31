@@ -9,7 +9,7 @@ import Floor from "./Floor";
 import Skeleton from "./Skeleton";
 import CreateFloorDialog from "./CreateFloorDialog";
 
-export default function StructureTab(): JSX.Element {
+export default function StructureTab(): React.JSX.Element {
   const floors = useFloors();
   const isUserDataLoaded = api.endpoints.getCurrentUser.useQueryState(null).isSuccess;
   const floorIds = Object.keys(floors).map(Number);

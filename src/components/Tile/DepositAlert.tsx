@@ -10,7 +10,7 @@ type DepositAlertProps = {
   fontSize?: string,
 };
 
-export default function DepositAlert({ fontSize }: DepositAlertProps): JSX.Element {
+export default function DepositAlert({ fontSize }: DepositAlertProps): React.JSX.Element {
   const theme = useTheme();
   const { data } = useContext(TileContext);
 

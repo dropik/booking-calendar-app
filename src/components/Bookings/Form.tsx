@@ -14,7 +14,7 @@ type FormProps = {
   children: (name: string, from: string, to: string, isValid: boolean) => React.ReactNode
 };
 
-export default function Form({ children }: FormProps): JSX.Element {
+export default function Form({ children }: FormProps): React.JSX.Element {
   const theme = useTheme();
   const dispatch = useAppDispatch();
   const from = useAppSelector((state) => state.bookingsForm.from);

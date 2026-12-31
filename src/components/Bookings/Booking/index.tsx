@@ -12,7 +12,7 @@ type BookingProps = {
   booking: BookingShort
 };
 
-export default function Booking({ booking }: BookingProps): JSX.Element {
+export default function Booking({ booking }: BookingProps): React.JSX.Element {
   return (
     <BookingContext.Provider value={booking}>
       <Button>

@@ -13,7 +13,7 @@ type NegativePresenseDialogProps = {
   onClose: () => void,
 };
 
-export default function NegativePresenseDialog({ open, onClose }: NegativePresenseDialogProps): JSX.Element {
+export default function NegativePresenseDialog({ open, onClose }: NegativePresenseDialogProps): React.JSX.Element {
   const theme = useTheme();
 
   return (

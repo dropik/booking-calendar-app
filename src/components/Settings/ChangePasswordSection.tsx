@@ -11,7 +11,7 @@ import { show as showSnackbarMessage } from "../../redux/snackbarMessageSlice";
 
 import M3FilledButton from "../m3/M3FilledButton";
 
-export default function ChangePasswordSection(): JSX.Element {
+export default function ChangePasswordSection(): React.JSX.Element {
   const dispatch = useAppDispatch();
   const [oldPassword, setOldPassword] = useState<string>("");
   const [newPassword, setNewPassword] = useState<string >("");

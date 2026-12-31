@@ -9,7 +9,7 @@ type DetailsCollapseProps = {
   open: boolean,
 };
 
-export default function DetailsCollapse({ children, open }: DetailsCollapseProps): JSX.Element {
+export default function DetailsCollapse({ children, open }: DetailsCollapseProps): React.JSX.Element {
   const { onClose } = useContext(ExpandableTileContext);
   const theme = useTheme();
 

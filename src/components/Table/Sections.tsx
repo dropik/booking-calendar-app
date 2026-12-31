@@ -8,7 +8,7 @@ import Floor from "./Section/Floor";
 import NotAssigned from "./Section/NotAssigned";
 import Skeleton from "./Skeleton";
 
-export default function Sections(): JSX.Element {
+export default function Sections(): React.JSX.Element {
   const theme = useTheme();
   const floors = useFloors();
   const floorIds = Object.keys(floors).map(Number);

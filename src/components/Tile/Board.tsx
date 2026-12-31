@@ -7,7 +7,7 @@ import { TileContext } from "./context";
 
 import BoardIcon from "./BoardIcon";
 
-export default function Board(): JSX.Element {
+export default function Board(): React.JSX.Element {
   const theme = useTheme();
   const { data } = useContext(TileContext);
   const baseBoard: string = useAppSelector(state => data === undefined ? "" : state.roomRates.data[data.rateId]?.baseBoard ?? "");

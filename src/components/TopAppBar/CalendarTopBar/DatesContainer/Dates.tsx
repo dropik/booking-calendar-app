@@ -7,7 +7,7 @@ import { useAppSelector, useDates } from "../../../../redux/hooks";
 import Day from "./Day";
 import HorizontalScrollWrapper from "../../../Table/HorizontalScrollWrapper";
 
-export default function Dates(): JSX.Element {
+export default function Dates(): React.JSX.Element {
   const columns = useAppSelector((state) => state.table.columns);
   const dates = useDates();
   const dayCells = useDayCellsMemo(dates);
@@ -35,7 +35,7 @@ export default function Dates(): JSX.Element {
   );
 }
 
-function useDayCellsMemo(dates: string[]): JSX.Element[] {
+function useDayCellsMemo(dates: string[]): React.JSX.Element[] {
   return useMemo(() => (
     dates.map((date) => (<Day key={date} x={date} />))
   ), [dates]);

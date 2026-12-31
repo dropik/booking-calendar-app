@@ -9,7 +9,7 @@ import { toggle as toggleDrawer } from "../redux/drawerSlice";
 
 import M3IconButton from "./m3/M3IconButton";
 
-export default function DrawerButton(): JSX.Element {
+export default function DrawerButton(): React.JSX.Element {
   const dispatch = useAppDispatch();
   const theme = useTheme();
   const open = useAppSelector((state) => state.drawer.open);

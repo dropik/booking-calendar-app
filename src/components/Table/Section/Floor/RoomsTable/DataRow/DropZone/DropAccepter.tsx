@@ -9,7 +9,7 @@ type DropAccepterProps = {
   roomId: number
 };
 
-export default function DropAccepter({ children, roomId }: DropAccepterProps): JSX.Element {
+export default function DropAccepter({ children, roomId }: DropAccepterProps): React.JSX.Element {
   const dispatch = useAppDispatch();
 
   function handleDrop(event: React.MouseEvent<HTMLDivElement>): void {

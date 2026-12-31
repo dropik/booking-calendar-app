@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router";
 
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
@@ -17,7 +17,7 @@ import M3Menu from "../../m3/M3Menu";
 import M3Skeleton from "../../m3/M3Skeleton";
 import M3IconButton from "../../m3/M3IconButton";
 
-export default function UserButton(): JSX.Element {
+export default function UserButton(): React.JSX.Element {
   const { isFetching } = api.endpoints.getCurrentUser.useQuery(null);
   const user = useAppSelector(state => state.user);
   const dispatch = useAppDispatch();

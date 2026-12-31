@@ -11,7 +11,7 @@ type AlertProps = {
   children: ReactNode
 };
 
-export default function Alert({ children }: AlertProps): JSX.Element {
+export default function Alert({ children }: AlertProps): React.JSX.Element {
   const { data } = useContext(TileContext);
 
   if (!data) {
@@ -26,7 +26,7 @@ type AlertWrappeeProps = {
   data: TileData
 };
 
-function AlertWrappee({ children, data }: AlertWrappeeProps): JSX.Element {
+function AlertWrappee({ children, data }: AlertWrappeeProps): React.JSX.Element {
   const { cropRight } = useContext(TileContext);
   const assignedRoomType = useAppSelector((state) => data.roomId !== undefined ? state.rooms.data[data.roomId].type : undefined);
   const occupancy = useAppSelector((state) => assignedRoomType ? state.roomTypes.data[assignedRoomType] : undefined);

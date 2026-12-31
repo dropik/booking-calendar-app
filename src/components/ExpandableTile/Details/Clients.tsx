@@ -12,7 +12,7 @@ type ClientsProps = {
   isLoading: boolean,
 };
 
-export default function Clients({ clients, isLoading }: ClientsProps): JSX.Element {
+export default function Clients({ clients, isLoading }: ClientsProps): React.JSX.Element {
   return (
     <>
       <Typography variant="titleLarge">Ospiti</Typography>

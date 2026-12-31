@@ -12,7 +12,7 @@ type DropZoneProps = {
   data: TileData
 };
 
-export default function DropZone({ roomId, data }: DropZoneProps): JSX.Element {
+export default function DropZone({ roomId, data }: DropZoneProps): React.JSX.Element {
   return (
     <TileContext.Provider value={{ data: data, cropLeft: false, cropRight: false}}>
       <Size sx={{ pt: "calc(0.25rem - 1px)", pb: "calc(0.25rem - 1px)" }}>

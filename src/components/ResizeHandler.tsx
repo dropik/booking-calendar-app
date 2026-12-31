@@ -3,7 +3,7 @@ import React, { useEffect } from "react";
 import { useAppDispatch } from "../redux/hooks";
 import { addAdjustRequest } from "../redux/layoutSlice";
 
-export default function ResizeHandler(): JSX.Element {
+export default function ResizeHandler(): React.JSX.Element {
   const dispatch = useAppDispatch();
 
   useEffect(() => {

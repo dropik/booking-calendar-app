@@ -8,7 +8,7 @@ type UpperHeaderProps = {
   actions?: React.ReactNode[],
 };
 
-export default function UpperHeader({ children, actions }: UpperHeaderProps): JSX.Element {
+export default function UpperHeader({ children, actions }: UpperHeaderProps): React.JSX.Element {
   const headerParts: React.ReactNode[] = [null, null];
   Children.forEach(children, (child, index) => {
     // allow only two slots

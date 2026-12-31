@@ -6,7 +6,7 @@ import BookingContext from "./context";
 import ListItemText from "./ListItemText";
 import { Utils } from "../../../utils";
 
-export default function ShortInfo(): JSX.Element {
+export default function ShortInfo(): React.JSX.Element {
   const booking = useContext(BookingContext);
 
   const formattedFrom = (new Date(booking.from)).toLocaleDateString("it");

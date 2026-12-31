@@ -8,7 +8,7 @@ type PopupVariationProps = {
   children: React.ReactNode
 };
 
-export default function PopupVariation({ children }: PopupVariationProps): JSX.Element {
+export default function PopupVariation({ children }: PopupVariationProps): React.JSX.Element {
   const { variant } = useContext(ExpandableTileContext);
 
   if (variant === "popup") {

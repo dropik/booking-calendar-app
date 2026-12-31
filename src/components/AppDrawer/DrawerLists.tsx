@@ -27,7 +27,7 @@ type Props = {
   }[]
 };
 
-export default function DrawerLists({ open, lists }: Props): JSX.Element {
+export default function DrawerLists({ open, lists }: Props): React.JSX.Element {
   const theme = useTheme();
   const dispatch = useAppDispatch();
 

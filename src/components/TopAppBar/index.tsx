@@ -10,7 +10,7 @@ type TopAppBarProps = {
   children: React.ReactNode
 };
 
-export default function TopAppBar({ children }: TopAppBarProps): JSX.Element {
+export default function TopAppBar({ children }: TopAppBarProps): React.JSX.Element {
   return (
     <M3AppBar sx={{
       position: "sticky",

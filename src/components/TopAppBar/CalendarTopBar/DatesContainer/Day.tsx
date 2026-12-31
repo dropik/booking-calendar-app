@@ -6,7 +6,7 @@ type Props = {
   x: string
 };
 
-export default memo(function Day({ x }: Props): JSX.Element {
+export default memo(function Day({ x }: Props): React.JSX.Element {
   const date = new Date(x);
   const day = date.getDate();
   let dayOfWeek = date.toLocaleDateString("it", { weekday: "short" });

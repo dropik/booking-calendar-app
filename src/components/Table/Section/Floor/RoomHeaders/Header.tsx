@@ -12,7 +12,7 @@ type HeaderProps = {
   isLast: boolean,
 };
 
-export default function Header({ roomId, isFirst, isLast }: HeaderProps): JSX.Element {
+export default function Header({ roomId, isFirst, isLast }: HeaderProps): React.JSX.Element {
   const room = useAppSelector(state => state.rooms.data[roomId]);
   const significantRoomType = room.type.replace("Camera ", "").replace("camera ", "");
 

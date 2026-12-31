@@ -10,7 +10,7 @@ type TabPanelProps = {
   id: string,
 };
 
-export default function TabPanel({ children, index, tab, id }: TabPanelProps): JSX.Element {
+export default function TabPanel({ children, index, tab, id }: TabPanelProps): React.JSX.Element {
   const theme = useTheme();
   const show = tab === index;
 

@@ -7,7 +7,7 @@ import { TileContext } from "./context";
 import { TileData } from "../../redux/tilesSlice";
 import { Utils } from "../../utils";
 
-export default function Title(): JSX.Element | null {
+export default function Title(): React.JSX.Element | null {
   const { data } = useContext(TileContext);
 
   if (!data) {
@@ -21,7 +21,7 @@ type TitleWrappeeProps = {
   data: TileData
 };
 
-function TitleWrappee({ data }: TitleWrappeeProps): JSX.Element {
+function TitleWrappee({ data }: TitleWrappeeProps): React.JSX.Element {
   const canvasRef = useContext(TableContext).canvasRef;
   const leftmostDate = useLeftmostDate();
   const adjustLayoutRequestId = useAppSelector((state) => state.layout.adjustLayoutRequestId);

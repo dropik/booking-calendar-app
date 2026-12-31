@@ -11,7 +11,7 @@ import { show as showSnackbarMessage } from "../../redux/snackbarMessageSlice";
 
 import M3FilledButton from "../m3/M3FilledButton";
 
-export default function PersonalDataSection(): JSX.Element {
+export default function PersonalDataSection(): React.JSX.Element {
   const dispatch = useAppDispatch();
   const originalVisibleName = useAppSelector(state => state.user.visibleName);
   const [visibleName, setVisibleName] = useState<string>(originalVisibleName ?? "");

@@ -6,7 +6,7 @@ type ExpandableProps = {
   children: React.ReactNode
 };
 
-export default function Expandable({ children }: ExpandableProps): JSX.Element {
+export default function Expandable({ children }: ExpandableProps): React.JSX.Element {
   const [anchorEl, setAnchorEl] = useState<HTMLElement | undefined>(undefined);
 
   function close() {

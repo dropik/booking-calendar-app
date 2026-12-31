@@ -117,7 +117,7 @@ const CustomizedFab = styled(Fab, {
   });
 });
 
-export default function M3Fab(props: M3FabProps): JSX.Element {
+export default function M3Fab(props: M3FabProps): React.JSX.Element {
   return (
     <CustomizedFab {...props} disableFocusRipple>
       <M3StateLayer />

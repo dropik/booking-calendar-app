@@ -22,7 +22,7 @@ type Props = {
   data: TileData
 };
 
-export default function Tile({ data }: Props): JSX.Element {
+export default function Tile({ data }: Props): React.JSX.Element {
   const theme = useTheme();
 
   return (

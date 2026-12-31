@@ -3,7 +3,7 @@ import { useTheme } from "@mui/material/styles";
 import Snackbar, { SnackbarProps } from "@mui/material/Snackbar";
 import Collapse from "@mui/material/Collapse";
 
-const M3Snackbar = forwardRef<HTMLDivElement, SnackbarProps>(function M3Snackbar({ anchorOrigin, children, open, sx, ...props }, ref): JSX.Element {
+const M3Snackbar = forwardRef<HTMLDivElement, SnackbarProps>(function M3Snackbar({ anchorOrigin, children, open, sx, ...props }, ref): React.JSX.Element {
   const theme = useTheme();
   const [enterPaper, setEnterPaper] = useState(false);
 

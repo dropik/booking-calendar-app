@@ -28,7 +28,7 @@ type RoomProps = {
   floorId: number
 };
 
-export default function Room({ id, floorId }: RoomProps): JSX.Element {
+export default function Room({ id, floorId }: RoomProps): React.JSX.Element {
   const theme = useTheme();
   const room = useAppSelector((state) => state.rooms.data[id]);
   const [state, setState] = useState<"idle" | "edit" | "remove">("idle");

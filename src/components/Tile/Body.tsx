@@ -6,7 +6,7 @@ import { TableContext } from "../Table/TextWidthCanvas";
 import { TileContext } from "./context";
 import { Utils } from "../../utils";
 
-export default function Body(): JSX.Element {
+export default function Body(): React.JSX.Element {
   const data = useContext(TileContext).data;
   const canvasRef = useContext(TableContext).canvasRef;
   const significantEntity = data ? data.roomType.replace("Camera ", "").replace("camera ", "") : "";

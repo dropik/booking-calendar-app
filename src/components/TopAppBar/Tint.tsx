@@ -5,7 +5,7 @@ import { useAppSelector } from "../../redux/hooks";
 
 import { M3SurfaceTint } from "../m3/M3Tints";
 
-export default function Tint(): JSX.Element {
+export default function Tint(): React.JSX.Element {
   const theme = useTheme();
   const scrollTop = useAppSelector((state) => state.scroll.top);
 

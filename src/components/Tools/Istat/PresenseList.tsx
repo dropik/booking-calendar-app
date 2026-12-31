@@ -23,7 +23,7 @@ type PresenseListProps = {
   onEntryDelete: (id: string) => void,
 };
 
-export default memo(function PresenseList({ title, list, dialogFloating, isItaly, onEntryAdd, onEntryEdit, onEntryDelete }: PresenseListProps): JSX.Element {
+export default memo(function PresenseList({ title, list, dialogFloating, isItaly, onEntryAdd, onEntryEdit, onEntryDelete }: PresenseListProps): React.JSX.Element {
   const theme = useTheme();
   const [scrollTop, setScrollTop] = useState(0);
   const [editOpen, setEditOpen] = useState(false);

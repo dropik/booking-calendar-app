@@ -15,7 +15,7 @@ type BookingColors = "booking1" | "booking2" | "booking3" | "booking4" | "bookin
 
 const colors: BookingColors[] = ["booking1", "booking2", "booking3", "booking4", "booking5", "booking6", "booking7", "booking8"];
 
-export default function ColorPicker({ tileId }: Props): JSX.Element {
+export default function ColorPicker({ tileId }: Props): React.JSX.Element {
   const dispatch = useAppDispatch();
   const { onAnyItemClick } = useContext(MenuContext);
 

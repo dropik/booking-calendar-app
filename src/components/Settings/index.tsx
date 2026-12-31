@@ -12,7 +12,7 @@ import StructureTab from "./StructureTab";
 import APIKeysTab from "./APIKeysTab";
 import TabPanel from "./TabPanel";
 
-export default function Settings(): JSX.Element {
+export default function Settings(): React.JSX.Element {
   const [tab, setTab] = useState(0);
 
   function handleTabChange(event: React.SyntheticEvent, newValue: number): void {

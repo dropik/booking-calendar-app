@@ -10,7 +10,7 @@ import { useAppDispatch, useAppSelector, useDates, useFloorRoomIds, useFloors } 
 import { scrollX } from "../../redux/tableSlice";
 import { Utils } from "../../utils";
 
-export default function PanoramicView(): JSX.Element {
+export default function PanoramicView(): React.JSX.Element {
   const theme = useTheme();
   const dispatch = useAppDispatch();
   const ref = useRef<HTMLDivElement>(null);
@@ -107,7 +107,7 @@ type FloorHeaderProps = {
   floorId: number,
 };
 
-function FloorHeader({ floorId }: FloorHeaderProps): JSX.Element {
+function FloorHeader({ floorId }: FloorHeaderProps): React.JSX.Element {
   const theme = useTheme();
   const roomIds = useFloorRoomIds(floorId);
   const floor = useAppSelector(state => state.floors.data[floorId]);
@@ -146,7 +146,7 @@ type FloorContentProps = {
   floorId: number,
 };
 
-const FloorContent = memo(function FloorContent({ floorId }: FloorContentProps): JSX.Element {
+const FloorContent = memo(function FloorContent({ floorId }: FloorContentProps): React.JSX.Element {
   const theme = useTheme();
   const roomIds = useFloorRoomIds(floorId);
 
@@ -171,7 +171,7 @@ type RoomContentProps = {
   roomId: number,
 };
 
-const RoomContent = memo(function RoomContent({ roomId }: RoomContentProps): JSX.Element {
+const RoomContent = memo(function RoomContent({ roomId }: RoomContentProps): React.JSX.Element {
   const dates = useDates();
 
   const cells = useMemo(() => dates.map((day, index) => (
@@ -199,7 +199,7 @@ type PanoramicViewCellProps = {
   isLast: boolean,
 };
 
-const PanoramicViewCell = memo(function PanoramicViewCell({ roomId, day, prevDay, isLast }: PanoramicViewCellProps): JSX.Element {
+const PanoramicViewCell = memo(function PanoramicViewCell({ roomId, day, prevDay, isLast }: PanoramicViewCellProps): React.JSX.Element {
   const theme = useTheme();
   const currentTileId = useAppSelector(state => state.tiles.assignedMap[roomId][day]);
   const prevTileId = useAppSelector(state => state.tiles.assignedMap[roomId][prevDay]);

@@ -16,7 +16,7 @@ export type LeafMenuItemProps = MenuItemProps & {
   onClick: (event: React.MouseEvent<HTMLElement>) => void
 };
 
-export default function LeafListItem({ text, icon, disabled, onClick }: LeafMenuItemProps): JSX.Element {
+export default function LeafListItem({ text, icon, disabled, onClick }: LeafMenuItemProps): React.JSX.Element {
   const { onAnyItemClick, setAnchorEl, setFocusedItemId } = useContext(MenuContext);
 
   return(

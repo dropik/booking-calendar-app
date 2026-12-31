@@ -10,7 +10,7 @@ type RoomProps = {
   roomId: number
 };
 
-export default memo(function Room({ isFirst, isLast, roomId }: RoomProps): JSX.Element {
+export default memo(function Room({ isFirst, isLast, roomId }: RoomProps): React.JSX.Element {
   return (
     <RowBody isFirst={isFirst} isLast={isLast}>
       <GridRow isFirst={isFirst} isLast={isLast} />

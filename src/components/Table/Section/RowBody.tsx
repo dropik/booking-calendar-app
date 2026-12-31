@@ -6,7 +6,7 @@ type RowBodyProps = {
   isLast: boolean,
 } & BoxProps;
 
-export default function RowBody({ children, sx, isFirst, isLast, ...props }: RowBodyProps): JSX.Element {
+export default function RowBody({ children, sx, isFirst, isLast, ...props }: RowBodyProps): React.JSX.Element {
   return (
     <Box {...props} sx={{
       ...sx,

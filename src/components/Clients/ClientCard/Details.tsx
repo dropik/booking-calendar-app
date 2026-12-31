@@ -1,5 +1,5 @@
 import React from "react";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 import { useTheme } from "@mui/material/styles";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
@@ -15,7 +15,7 @@ type DetailsProps = {
   client: ClientWithBooking
 };
 
-export default function Details({ client }: DetailsProps): JSX.Element {
+export default function Details({ client }: DetailsProps): React.JSX.Element {
   const dispatch = useAppDispatch();
   const theme = useTheme();
 

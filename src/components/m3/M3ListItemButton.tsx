@@ -3,7 +3,7 @@ import { useTheme } from "@mui/material/styles";
 import ListItemButton, { ListItemButtonProps } from "@mui/material/ListItemButton";
 import { M3StateLayer } from "./M3Tints";
 
-export default function M3ListItemButton({ sx, children, ...props }: ListItemButtonProps): JSX.Element {
+export default function M3ListItemButton({ sx, children, ...props }: ListItemButtonProps): React.JSX.Element {
   const theme = useTheme();
 
   return (

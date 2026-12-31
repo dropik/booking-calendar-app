@@ -6,7 +6,7 @@ type ExpandableTileContextType = {
   anchorElRect?: DOMRect,
   onClose?: () => void,
   setOpenDetails: (value: boolean) => void,
-  headerRef: React.RefObject<HTMLDivElement>
+  headerRef: React.RefObject<HTMLDivElement | null>
 };
 
 const ExpandableTileContext = createContext<ExpandableTileContextType>({

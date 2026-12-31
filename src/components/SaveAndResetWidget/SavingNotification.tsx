@@ -5,7 +5,7 @@ import { SaveAndResetWidgetContext } from ".";
 import M3Alert from "../m3/M3Alert";
 import M3Snackbar from "../m3/M3Snackbar";
 
-export default function SavingNotification(): JSX.Element {
+export default function SavingNotification(): React.JSX.Element {
   const { status } = useContext(SaveAndResetWidgetContext);
 
   return (

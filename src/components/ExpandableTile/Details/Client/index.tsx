@@ -11,7 +11,7 @@ type ClientProps = {
   client: ClientData
 };
 
-export default function Client({ client }: ClientProps): JSX.Element {
+export default function Client({ client }: ClientProps): React.JSX.Element {
   return (
     <ClientContext.Provider value={client}>
       <Stack>

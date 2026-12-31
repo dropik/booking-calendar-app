@@ -15,7 +15,7 @@ type ExpandableProps = {
   isFirst?: boolean
 };
 
-export default memo(function ExpandableTile({ variant, anchorEl, onClose, isFirst }: ExpandableProps): JSX.Element {
+export default memo(function ExpandableTile({ variant, anchorEl, onClose, isFirst }: ExpandableProps): React.JSX.Element {
   const [openDetails, setOpenDetails] = useState(variant === "in-content");
   const headerRef = useRef<HTMLDivElement>(null);
 

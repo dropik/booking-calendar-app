@@ -13,7 +13,7 @@ type ConfirmExitDialogProps = {
   onConfirm: () => void,
 };
 
-export default function M3ConfirmExitDialog({ open, onCancel, onConfirm }: ConfirmExitDialogProps): JSX.Element {
+export default function M3ConfirmExitDialog({ open, onCancel, onConfirm }: ConfirmExitDialogProps): React.JSX.Element {
   const theme = useTheme();
 
   function confirm(): void {

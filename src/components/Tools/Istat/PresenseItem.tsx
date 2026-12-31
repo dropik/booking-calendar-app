@@ -22,7 +22,7 @@ type PresenseItemProps = {
   onEntryDelete: (id: string) => void,
 };
 
-export default memo(function PresenseItem({ entry, usableLocations, dialogFloating, onEntryEdit, onEntryDelete }: PresenseItemProps): JSX.Element {
+export default memo(function PresenseItem({ entry, usableLocations, dialogFloating, onEntryEdit, onEntryDelete }: PresenseItemProps): React.JSX.Element {
   const theme = useTheme();
   const [editOpen, setEditOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);

@@ -10,7 +10,7 @@ type FreeSpaceSwitchProps = {
   date: string,
 };
 
-export default function FreeSpaceSwitch({ roomId, date }: FreeSpaceSwitchProps): JSX.Element | null {
+export default function FreeSpaceSwitch({ roomId, date }: FreeSpaceSwitchProps): React.JSX.Element | null {
   const assignedValue = useAppSelector((state) => state.tiles.assignedMap[roomId][date]);
   const leftmostDate = useLeftmostDate();
   const rightmostDate = useRightmostDate();

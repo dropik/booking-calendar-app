@@ -12,7 +12,7 @@ import RoomType from "./RoomType";
 import RoomNumber from "./RoomNumber";
 import Board from "./Board";
 
-const Header = forwardRef<HTMLDivElement, {}>(function Header(_, ref): JSX.Element {
+const Header = forwardRef<HTMLDivElement, {}>(function Header(_, ref): React.JSX.Element {
   return (
     <Container ref={ref}>
       <HeadlineRow />

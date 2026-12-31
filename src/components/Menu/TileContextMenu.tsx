@@ -28,7 +28,7 @@ export default function TileContextMenu({
   transformOrigin,
   onClose,
   unassigned
-}: Props): JSX.Element {
+}: Props): React.JSX.Element {
   const dispatch = useAppDispatch();
 
   const open = Boolean(anchorEl) || Boolean(anchorPosition);

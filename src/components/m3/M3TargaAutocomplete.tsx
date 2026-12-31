@@ -4,7 +4,7 @@ import Autocomplete, { AutocompleteProps } from "@mui/material/Autocomplete";
 import FormControl from "@mui/material/FormControl";
 
 export default function M3TargaAutocomplete<T, Multple extends boolean | undefined, FreeSolo extends boolean | undefined>(
-  { ...props }: AutocompleteProps<T, Multple, boolean, FreeSolo>): JSX.Element {
+  { ...props }: AutocompleteProps<T, Multple, boolean, FreeSolo>): React.JSX.Element {
   const [isOpen, setIsOpen] = useState(false);
   const [isOpening, setIsOpening] = useState(false);
   const [transformOrigin, setTransformOrigin] = useState<"top" | "bottom">("top");

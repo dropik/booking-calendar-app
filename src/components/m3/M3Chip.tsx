@@ -6,7 +6,7 @@ type M3ChipProps = {
   selected: boolean,
 } & ChipProps;
 
-export default function M3Chip({ sx, selected, ...props }: M3ChipProps): JSX.Element {
+export default function M3Chip({ sx, selected, ...props }: M3ChipProps): React.JSX.Element {
   const theme = useTheme();
 
   return (

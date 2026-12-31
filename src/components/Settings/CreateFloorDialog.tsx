@@ -14,7 +14,7 @@ import M3Fab from "../m3/M3Fab";
 import { M3SurfaceTint } from "../m3/M3Tints";
 import M3Dialog from "../m3/M3Dialog";
 
-export default function CreateFloorDialog(): JSX.Element {
+export default function CreateFloorDialog(): React.JSX.Element {
   const theme = useTheme();
   const [creatingState, setCreatingState] = useState<"idle" | "creating">("idle");
   const [name, setName] = useState("");

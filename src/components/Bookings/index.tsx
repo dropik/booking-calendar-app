@@ -1,5 +1,5 @@
 import React from "react";
-import { Outlet } from "react-router-dom";
+import { Outlet } from "react-router";
 import Stack from "@mui/material/Stack";
 
 
@@ -9,7 +9,7 @@ import List from "./List";
 import TopAppBar from "../TopAppBar";
 import UpperHeader from "../TopAppBar/UpperHeader";
 
-export default function Bookings(): JSX.Element {
+export default function Bookings(): React.JSX.Element {
   return (
     <>
       <TopAppBar>

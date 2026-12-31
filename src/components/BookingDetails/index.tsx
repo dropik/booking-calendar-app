@@ -1,6 +1,6 @@
 import React from "react";
 
-import { useParams } from "react-router-dom";
+import { useParams } from "react-router";
 
 import { useTheme } from "@mui/material/styles";
 import Box from "@mui/material/Box";
@@ -15,7 +15,7 @@ import M3Skeleton from "../m3/M3Skeleton";
 import StayDetails from "./StayDetails";
 import { Utils } from "../../utils";
 
-export default function BookingDetails(): JSX.Element {
+export default function BookingDetails(): React.JSX.Element {
   const theme = useTheme();
   const { from, bookingId } = useParams();
   const { data: booking, isSuccess: isLoaded, isFetching } = api.endpoints.getBooking.useQuery({ bookingId: bookingId ?? "", from: from ?? "" });

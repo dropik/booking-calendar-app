@@ -18,7 +18,7 @@ export const MenuContext = createContext<MenuContextProps>({
   onAnyItemClick: () => void 0
 });
 
-export default function Menu({ onAnyItemClick, ...props }: MenuRootProps): JSX.Element {
+export default function Menu({ onAnyItemClick, ...props }: MenuRootProps): React.JSX.Element {
   const contextValue: MenuContextProps = {
     onAnyItemClick: onAnyItemClick
   };

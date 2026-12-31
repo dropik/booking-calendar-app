@@ -13,7 +13,7 @@ export type StayDetailsProps = {
   isFirst: boolean
 };
 
-export default memo(function StayDetails(props: StayDetailsProps): JSX.Element {
+export default memo(function StayDetails(props: StayDetailsProps): React.JSX.Element {
   const { booking, tile, isFirst } = props;
 
 

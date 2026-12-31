@@ -1,5 +1,5 @@
 import React, { useContext } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 import Stack from "@mui/material/Stack";
 import Box from "@mui/material/Box";
 
@@ -15,7 +15,7 @@ type ShowBookingButtonProps = {
   show: boolean
 };
 
-export default function ShowBookingButton({ show }: ShowBookingButtonProps): JSX.Element | null {
+export default function ShowBookingButton({ show }: ShowBookingButtonProps): React.JSX.Element | null {
   const dispatch = useAppDispatch();
   const { variant } = useContext(ExpandableTileContext);
   const { data } = useContext(TileContext);

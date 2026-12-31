@@ -8,7 +8,7 @@ import { tryUnassignGrabbed } from "../../../../redux/tilesSlice";
 import Section from "..";
 import NotAssignedTable from "./NotAssignedTable";
 
-export default function NotAssigned(): JSX.Element {
+export default function NotAssigned(): React.JSX.Element {
   const theme = useTheme();
   const dispatch = useAppDispatch();
 

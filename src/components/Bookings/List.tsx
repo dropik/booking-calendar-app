@@ -18,7 +18,7 @@ type ListProps = {
   isValid: boolean
 };
 
-export default function List({ name, from, to, isValid }: ListProps): JSX.Element {
+export default function List({ name, from, to, isValid }: ListProps): React.JSX.Element {
   const { data: bookings, isSuccess: isLoaded, isFetching } = api.endpoints.getBookingsByName.useQuery({ name, from, to });
   const [postAssignments] = api.endpoints.postAssignments.useMutation();
   const [assignedColors, setAssignedColors] = useState<ColorAssignments>({ });

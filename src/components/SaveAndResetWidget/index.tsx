@@ -24,7 +24,7 @@ export const SaveAndResetWidgetContext = createContext<SaveAndResetWidgetContext
   },
 });
 
-export default function SaveAndResetWidget(): JSX.Element {
+export default function SaveAndResetWidget(): React.JSX.Element {
   const [postAssignments, postAssignmentsResult] = api.endpoints.postAssignments.useMutation();
 
   const context: SaveAndResetWidgetContextProps = {
