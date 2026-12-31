@@ -60,13 +60,12 @@
     "@mui/icons-material": "^5.6.1",
     "@mui/material": "^5.6.1",
     "@mui/x-date-pickers": "^5.0.0-alpha.1",
-    "@reduxjs/toolkit": "^1.8.1",
-    "async-mutex": "^0.4.0",
+    "@reduxjs/toolkit": "^2.17.0",
+    "async-mutex": "^0.5.0",
     "date-fns": "^2.29.3",
     "react": "^18.0.0",
     "react-dom": "^18.0.0",
-    "react-redux": "^8.0.0",
-    "react-router-dom": "^6.4.0",
-    "use-window-focus": "^1.4.2"
+    "react-redux": "^9.3.3",
+    "react-router-dom": "^6.4.0"
   }
 }

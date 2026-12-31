@@ -1,7 +1,6 @@
 import { useEffect } from "react";
-import useWindowFocus from "use-window-focus";
 
-import { useAppDispatch, useAppSelector } from "../../redux/hooks";
+import { useAppDispatch, useAppSelector, useWindowFocus } from "../../redux/hooks";
 
 import { ColorAssignments, api } from "../../api";
 import { ColoredBooking, TileColor, addColorizedBookings } from "../../redux/tilesSlice";
