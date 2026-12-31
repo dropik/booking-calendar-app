@@ -4,6 +4,7 @@ import Box from "@mui/material/Box";
 import List from "@mui/material/List";
 import Fade from "@mui/material/Fade";
 import Divider from "@mui/material/Divider";
+import ListItemButton from "@mui/material/ListItemButton";
 import ListItemIcon from "@mui/material/ListItemIcon";
 import ListItemText from "@mui/material/ListItemText";
 import ListSubheader from "@mui/material/ListSubheader";
@@ -11,7 +12,6 @@ import ListSubheader from "@mui/material/ListSubheader";
 import { useAppDispatch } from "../../redux/hooks";
 import { set as setScroll } from "../../redux/scrollSlice";
 
-import M3ListItemButton from "../m3/M3ListItemButton";
 import M3NavLink from "../m3/M3NavLink";
 
 type Props = {
@@ -49,7 +49,7 @@ export default function DrawerLists({ open, lists }: Props): React.JSX.Element {
             {list.items.map((item, itemIndex) => (
               <M3NavLink key={item.link} end={item.end} to={item.link} style={{ textDecoration: "none" }} onClick={resetScroll}>
                 {({ isActive }) => (
-                  <M3ListItemButton selected={isActive} sx={{
+                  <ListItemButton selected={isActive} sx={{
                     overflow: "hidden",
                     transition: theme.transitions.create(["height", "margin-bottom"], {
                       easing: theme.transitions.easing.emphasized,
@@ -66,7 +66,7 @@ export default function DrawerLists({ open, lists }: Props): React.JSX.Element {
                         <ListItemText>{item.text}</ListItemText>
                       </Box>
                     </Fade>
-                  </M3ListItemButton>
+                  </ListItemButton>
                 )}
               </M3NavLink>
             ))}

@@ -3,7 +3,7 @@ import { alpha, styled } from "@mui/material/styles";
 import Button, { ButtonProps } from "@mui/material/Button";
 import Typography from "@mui/material/Typography";
 
-import { M3StateLayer } from "./M3Tints";
+import stateLayer from "./stateLayer";
 
 export interface M3TextButtonProps extends ButtonProps {
   iconOnly?: boolean;
@@ -21,10 +21,7 @@ const CustomizedButton = styled(Button, {
   minWidth: iconOnly ? "2.5rem" : "3rem",
   paddingLeft: "0.75rem",
   paddingRight: "0.75rem",
-  "& .state-layer": {
-    backgroundColor: theme.palette.primary.main,
-    opacity: 0
-  },
+  ...stateLayer(theme, theme.palette.primary.main),
   "& .MuiButton-startIcon .MuiSvgIcon-root": {
     fontSize: "1.125rem"
   },
@@ -36,15 +33,6 @@ const CustomizedButton = styled(Button, {
   },
   "&:hover": {
     backgroundColor: "inherit",
-    ".state-layer": {
-      opacity: theme.opacities.hover
-    }
-  },
-  "&.focused .state-layer, :focus-visible .state-layer": {
-    opacity: theme.opacities.focus
-  },
-  "&:active .state-layer": {
-    opacity: theme.opacities.press
   },
   ".MuiAppBar-root &": {
     color: theme.palette.onSurfaceVariant.main
@@ -60,7 +48,6 @@ const M3TextButton = forwardRef<HTMLButtonElement, M3TextButtonProps>(function M
       disableTouchRipple
       {...props}
     >
-      <M3StateLayer />
       <Typography variant="labelLarge">
         {children}
       </Typography>

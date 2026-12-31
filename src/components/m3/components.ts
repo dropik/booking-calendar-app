@@ -1,5 +1,7 @@
 import { ThemeOptions } from "@mui/material/styles";
 
+import stateLayer from "./stateLayer";
+
 /** How the components of Material UI look by default in Material 3. */
 const components: ThemeOptions["components"] = {
   MuiAlert: {
@@ -26,22 +28,7 @@ const components: ThemeOptions["components"] = {
         boxShadow: "none !important",
         borderRadius: "0.5rem",
         overflow: "hidden",
-        "&::before": {
-          position: "absolute",
-          inset: 0,
-          content: "' '",
-          backgroundColor: theme.palette.onSurfaceVariant.main,
-          opacity: 0,
-        },
-        "&:hover::before": {
-          opacity: theme.opacities.hover,
-        },
-        "&:focus-visible::before": {
-          opacity: theme.opacities.focus,
-        },
-        "&:active::before": {
-          opacity: theme.opacities.press,
-        },
+        ...stateLayer(theme, theme.palette.onSurfaceVariant.main),
       }),
       label: ({ theme }) => ({
         position: "relative",
@@ -60,6 +47,27 @@ const components: ThemeOptions["components"] = {
         marginLeft: "1rem",
         marginRight: "1rem",
         backgroundColor: theme.palette.outline.main,
+      }),
+    },
+  },
+
+  MuiListItemButton: {
+    styleOverrides: {
+      root: ({ theme }) => ({
+        paddingTop: 0,
+        paddingBottom: 0,
+        height: "3.5rem",
+        borderRadius: "1.75rem",
+        ...stateLayer(theme, theme.palette.onSurface.main),
+        "&, &:hover, &.Mui-focusVisible": {
+          backgroundColor: "transparent",
+        },
+        "&:active::before, &.Mui-selected::before": {
+          backgroundColor: theme.palette.onSecondaryContainer.main,
+        },
+        "&.Mui-selected, &.Mui-selected:hover, &.Mui-selected.Mui-focusVisible": {
+          backgroundColor: theme.palette.secondaryContainer.main,
+        },
       }),
     },
   },
