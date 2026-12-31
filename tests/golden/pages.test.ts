@@ -114,6 +114,20 @@ test.describe("calendar", () => {
     await leave(page);
     await expect(page).toHaveScreenshot("error.png");
   });
+
+  test("dropped changes", async ({ page, open, api }) => {
+    await openCalendar(page, open);
+    for (const name of ["Mario Rossi", "Anna Verdi", "Hans Müller"]) {
+      await tile(page, name).click({ button: "right" });
+      await page.getByRole("menuitem", { name: "Rimuovi occupazione" }).click();
+      api.data.bookings.find(booking => booking.name === name)!.status = "cancelled";
+    }
+    await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+    await expect(page.getByText("Modifiche non salvate annullate")).toBeVisible();
+    await expect(iconButton(page, "Save")).toHaveCount(0);
+    await leave(page);
+    await expect(page).toHaveScreenshot("dropped-changes.png");
+  });
 });
 
 test.describe("tile", () => {

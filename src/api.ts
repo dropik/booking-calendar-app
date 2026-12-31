@@ -381,6 +381,28 @@ export const api = createApi({
         method: "POST",
         body: request,
       }),
+      // The bookings of a period can be shown again from the cache. They must not look as if someone else had changed them.
+      onQueryStarted: async ({ colors, rooms }, { dispatch, getState, queryFulfilled }) => {
+        try {
+          await queryFulfilled;
+        } catch {
+          return;
+        }
+        for (const period of api.util.selectCachedArgsForQuery(getState(), "getBookings")) {
+          dispatch(api.util.updateQueryData("getBookings", period, (bookings) => {
+            for (const booking of bookings) {
+              if (booking.id in colors) {
+                booking.color = colors[booking.id];
+              }
+              for (const tile of booking.tiles) {
+                if (tile.id in rooms) {
+                  tile.roomId = rooms[tile.id] ?? undefined;
+                }
+              }
+            }
+          }));
+        }
+      },
     }),
 
     // clients

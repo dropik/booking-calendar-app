@@ -544,6 +544,87 @@ describe("assigning rooms", () => {
   });
 });
 
+describe("changes that are not saved yet", () => {
+  /** Asks for the bookings again, as it happens every three minutes and when the window gets the focus. */
+  async function refresh(store: Awaited<ReturnType<typeof startApp>>["store"]) {
+    const { api: requests } = await import("../../src/api");
+    await act(async () => { await store.dispatch(requests.endpoints.getBookings.initiate(store.getState().table.lastFetchPeriod, { forceRefetch: true })); });
+  }
+
+  it("stay when the bookings are loaded again, and can be saved", async () => {
+    const { user, api, store } = await startApp("/app/table");
+    grab(await findTile("Mario Rossi"));
+    dropOn(notAssigned());
+    api.data.bookings.find(({ name }) => name === "Anna Verdi")!.name = "Bruno Gialli";
+    await refresh(store);
+
+    expect(await findTile("Bruno Gialli")).toBeInTheDocument();
+    expect(screen.queryByText(/annullate/)).not.toBeInTheDocument();
+    await user.click(await findIconButton("Save"));
+    await waitFor(() => expect(saved(api)).toEqual([{ colors: {}, rooms: { "1-1": null } }]));
+    await waitFor(() => expect(store.getState().tiles.roomChanges).toEqual({}));
+    expect(store.getState().tiles.data["1-1"].roomId).toBeUndefined();
+  });
+
+  it.each([
+    [["Luca D'Angelo"], "Luca D'Angelo"],
+    [["Mario Rossi", "Luca D'Angelo"], "Mario Rossi, Luca D'Angelo"],
+    [["Mario Rossi", "Luca D'Angelo", "Anna Verdi"], "Mario Rossi, Luca D'Angelo e un'altra"],
+    [["Mario Rossi", "Luca D'Angelo", "Anna Verdi", "Hans Müller"], "Mario Rossi, Luca D'Angelo e altre 2"],
+  ])("are dropped when the bookings %s were cancelled, with a message", async (names, text) => {
+    const { api, store } = await startApp("/app/table");
+    for (const name of names) {
+      grab(await findTile(name));
+      dropOn(notAssigned());
+    }
+    for (const booking of api.data.bookings) {
+      if (names.includes(booking.name.replace("&#39;", "'"))) {
+        booking.status = "cancelled";
+      }
+    }
+    await refresh(store);
+
+    expect(await findMessage(`Modifiche non salvate annullate, i dati sono cambiati nel frattempo: ${text}`)).toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByTestId("SaveIcon")).not.toBeInTheDocument());
+  });
+
+  it("stay when the app saves the colour of a new booking", async () => {
+    const { api, store } = await startApp("/app/table");
+    grab(await findTile("Mario Rossi"));
+    dropOn(notAssigned());
+    api.data.bookings.find(({ name }) => name === "Anna Verdi")!.color = undefined;
+    await refresh(store);
+
+    await waitFor(() => expect(saved(api)).toEqual([{ colors: { 4: expect.any(String) }, rooms: {} }]));
+    await refresh(store);
+    expect(store.getState().tiles.roomChanges).toEqual({ "1-1": { originalRoom: 2, newRoom: undefined } });
+    expect(await findIconButton("Save")).toBeInTheDocument();
+    // the colour is chosen only once
+    expect(saved(api)).toHaveLength(1);
+  });
+
+  it("stay when another period is shown and the bookings come from the cache", async () => {
+    const { user, api, store } = await startApp("/app/table");
+    grab(await findTile("Mario Rossi"));
+    await waitFor(() => expect(dropZones()).toHaveLength(2));
+    dropOn(dropZones()[1]);
+    await user.click(await findIconButton("Save"));
+    await waitFor(() => expect(store.getState().tiles.roomChanges).toEqual({}));
+    grab(await findTile("Mario Rossi"));
+    dropOn(notAssigned());
+
+    await user.click(iconButton("ChevronRightOutlined"));
+    await waitFor(() => expect(queryTile("Mario Rossi")).not.toBeInTheDocument());
+    await waitFor(() => expect(periods(api)).toHaveLength(2));
+    await user.click(iconButton("ChevronLeftOutlined"));
+    expect(await findTile("Mario Rossi")).toBeInTheDocument();
+    await waitFor(() => expect(periods(api)).toHaveLength(3));
+
+    expect(store.getState().tiles.roomChanges).toEqual({ "1-1": { originalRoom: 3, newRoom: undefined } });
+    expect(screen.queryByText(/annullate/)).not.toBeInTheDocument();
+  });
+});
+
 describe("details of a tile", () => {
   async function openDetails(name: string, prepare?: (api: FakeApi) => void) {
     const app = await startApp("/app/table", { prepare });

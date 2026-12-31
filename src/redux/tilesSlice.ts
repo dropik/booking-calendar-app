@@ -1,7 +1,7 @@
 import { createSlice, Draft, PayloadAction } from "@reduxjs/toolkit";
 
 import { Utils } from "../utils";
-import { api, Booking } from "../api";
+import { api, AssignmentsRequest, Booking } from "../api";
 
 export type TileColor = "booking1" | "booking2" | "booking3" | "booking4" | "booking5" | "booking6" | "booking7" | "booking8";
 
@@ -56,6 +56,8 @@ export type State = {
   roomChanges: RoomChanges,
   colorChanges: ColorChanges,
   grabbedTile?: string,
+  /** Names of the bookings whose unsaved changes did not fit any more when the bookings were loaded again. */
+  droppedChanges?: string[],
 };
 
 export type ColoredBooking = Required<Booking<number>>;
@@ -82,49 +84,11 @@ export const tilesSlice = createSlice({
     },
     grab: (state, action: PayloadAction<{ tileId: string, mouseY: number }>) => {
       state.grabbedTile = action.payload.tileId;
-
-      const tile = state.data[action.payload.tileId];
-      for (const roomId in state.assignedMap) {
-        let revert = false;
-        const dateCounter = new Date(tile.from);
-        for (let i = 0; i < tile.nights; i++) {
-          const x = Utils.dateToString(dateCounter);
-          dateCounter.setDate(dateCounter.getDate() + 1);
-          if (!state.assignedMap[roomId][x]) {
-            state.assignedMap[roomId][x] = "dropzone";
-          } else {
-            revert = true;
-            dateCounter.setDate(dateCounter.getDate() - 2);
-            break;
-          }
-        }
-
-        if (revert) {
-          let x = Utils.dateToString(dateCounter);
-          while (Utils.daysBetweenDates(tile.from, x) >= 0) {
-            state.assignedMap[roomId][x] = undefined;
-            dateCounter.setDate(dateCounter.getDate() - 1);
-            x = Utils.dateToString(dateCounter);
-          }
-        }
-      }
+      offerRooms(state, action.payload.tileId);
     },
     drop: (state, action: PayloadAction<{ tileId: string }>) => {
       state.grabbedTile = undefined;
-
-      const tile = state.data[action.payload.tileId];
-      if (!tile) return;
-
-      for (const roomId in state.assignedMap) {
-        if (state.assignedMap[roomId][tile.from] === "dropzone") {
-          const dateCounter = new Date(tile.from);
-          for (let i = 0; i < tile.nights; i++) {
-            const x = Utils.dateToString(dateCounter);
-            dateCounter.setDate(dateCounter.getDate() + 1);
-            state.assignedMap[roomId][x] = undefined;
-          }
-        }
-      }
+      withdrawOffers(state, action.payload.tileId);
     },
     unassign: (state, action: PayloadAction<{ tileId: string }>) => {
       tryRemoveAssignment(state, action.payload.tileId);
@@ -137,9 +101,7 @@ export const tilesSlice = createSlice({
       }
     },
     undoChanges: (state) => {
-      unassignChangedTiles(state);
-      reassignTiles(state);
-      reassignColors(state);
+      undoAllChanges(state);
     },
     setColor: (state, action: PayloadAction<{ tileId: string, color: TileColor }>) => {
       const bookingId = state.data[action.payload.tileId].bookingId;
@@ -190,9 +152,8 @@ export const tilesSlice = createSlice({
           state.assignedMap[payload.id] = { };
         }
       })
-      .addMatcher(api.endpoints.postAssignments.matchFulfilled, (state) => {
-        state.colorChanges = { };
-        state.roomChanges = { };
+      .addMatcher(api.endpoints.postAssignments.matchFulfilled, (state, { meta }) => {
+        markAsSaved(state, meta.arg.originalArgs);
       });
   }
 });
@@ -210,83 +171,234 @@ export const {
 
 export default tilesSlice.reducer;
 
+/** Takes the bookings as they are on the server, and puts the changes that are not saved yet back on top of them. */
 function addBookingsToState(state: Draft<State>, bookings: ColoredBooking[]): void {
+  const grabbedTile = state.grabbedTile;
+  if (grabbedTile) {
+    withdrawOffers(state, grabbedTile);
+  }
+
+  const { roomChanges, colorChanges } = state;
+  const names = {
+    tiles: Object.fromEntries(Object.keys(roomChanges).map((tileId) => [tileId, state.data[tileId].name])),
+    bookings: Object.fromEntries(Object.keys(colorChanges).map((id) => [id, state.data[state.bookingsMap[id][0]].name])),
+  };
+  undoAllChanges(state);
+
+  // all the old ones go first: a room that one of them leaves can already belong to another
   for (const booking of bookings) {
-    // remove all previous tiles and changes if booking was already fetched
-    if (state.bookingsMap[booking.id]) {
-      const previousTiles = state.bookingsMap[booking.id];
-      for (const tileId of previousTiles) {
-        const tile = state.data[tileId];
-        const roomId = tile.roomId;
-        const dateCounter = new Date(tile.from);
-        if (roomId !== undefined) {
-          for (let i = 0; i < tile.nights; i++) {
-            const x = Utils.dateToString(dateCounter);
-            state.assignedMap[roomId][x] = undefined;
-            dateCounter.setDate(dateCounter.getDate() + 1);
-          }
-        } else {
-          for (let i = 0; i < tile.nights; i++) {
-            const x = Utils.dateToString(dateCounter);
-            delete state.unassignedMap[x][tileId];
-            dateCounter.setDate(dateCounter.getDate() + 1);
-          }
-        }
-        if (state.roomChanges[tileId]) {
-          delete state.roomChanges[tileId];
-        }
-        delete state.data[tileId];
-      }
-      delete state.bookingsMap[booking.id];
-      if (state.colorChanges[booking.id]) {
-        delete state.colorChanges[booking.id];
-      }
+    removeBooking(state, booking.id);
+  }
+  for (const booking of bookings) {
+    if (booking.status !== "cancelled") {
+      addBooking(state, booking);
     }
+  }
 
-    // assign new tiles
-    if (booking.status === "cancelled") {
-      continue;
+  const dropped = [
+    ...reapplyRoomChanges(state, roomChanges).map((tileId) => names.tiles[tileId]),
+    ...reapplyColorChanges(state, colorChanges).map((bookingId) => names.bookings[bookingId]),
+  ];
+  state.droppedChanges = dropped.length > 0 ? Array.from(new Set(dropped)) : undefined;
+
+  if (grabbedTile) {
+    if (state.data[grabbedTile]) {
+      offerRooms(state, grabbedTile);
+    } else {
+      state.grabbedTile = undefined;
     }
+  }
+}
 
-    state.bookingsMap[booking.id] = [];
-    for (const tile of booking.tiles) {
-      const newTile: TileData = {
-        id: tile.id,
-        bookingId: booking.id,
-        name: booking.name,
-        from: tile.from,
-        nights: tile.nights,
-        roomType: tile.roomType,
-        persons: tile.persons,
-        color: booking.color,
-        roomId: tile.roomId,
-        rateId: tile.rateId,
-        deposit: booking.deposit,
-        depositConfirmed: booking.depositConfirmed,
-        isBankTransfer: booking.isBankTransfer,
-      };
+function removeBooking(state: Draft<State>, bookingId: string): void {
+  for (const tileId of state.bookingsMap[bookingId] ?? []) {
+    takeTile(state, tileId);
+    delete state.data[tileId];
+  }
+  delete state.bookingsMap[bookingId];
+}
 
-      state.data[newTile.id] = newTile;
-      state.bookingsMap[booking.id].push(newTile.id);
-      const roomId = newTile.roomId;
-      const dateCounter = new Date(newTile.from);
-      if (roomId !== undefined) {
-        if (state.assignedMap[roomId] === undefined) {
-          state.assignedMap[roomId] = {};
-        }
-        for (let i = 0; i < newTile.nights; i++) {
-          state.assignedMap[roomId][Utils.dateToString(dateCounter)] = newTile.id;
-          dateCounter.setDate(dateCounter.getDate() + 1);
-        }
+function addBooking(state: Draft<State>, booking: ColoredBooking): void {
+  state.bookingsMap[booking.id] = [];
+  for (const tile of booking.tiles) {
+    const newTile: TileData = {
+      id: tile.id,
+      bookingId: booking.id,
+      name: booking.name,
+      from: tile.from,
+      nights: tile.nights,
+      roomType: tile.roomType,
+      persons: tile.persons,
+      color: booking.color,
+      roomId: tile.roomId,
+      rateId: tile.rateId,
+      deposit: booking.deposit,
+      depositConfirmed: booking.depositConfirmed,
+      isBankTransfer: booking.isBankTransfer,
+    };
+
+    state.data[newTile.id] = newTile;
+    state.bookingsMap[booking.id].push(newTile.id);
+    if (newTile.roomId !== undefined) {
+      state.assignedMap[newTile.roomId] ??= { };
+    }
+    putTile(state, newTile.id, newTile.roomId);
+  }
+}
+
+/** Puts the changes back that still fit, and returns the tiles of the others. */
+function reapplyRoomChanges(state: Draft<State>, changes: RoomChanges): string[] {
+  const dropped: string[] = [];
+  let fitting: string[] = [];
+  for (const [tileId, { originalRoom, newRoom }] of Object.entries(changes)) {
+    const tile = state.data[tileId];
+    if (!tile || (tile.roomId !== originalRoom && tile.roomId !== newRoom)) {
+      // cancelled, with other dates, or moved by someone else
+      dropped.push(tileId);
+    } else if (tile.roomId !== newRoom) {
+      fitting.push(tileId);
+    }
+  }
+
+  // The tiles leave their rooms together, so that they can take the rooms of each other.
+  // One that finds its new room taken stays where it was, where it can be in the way of another one.
+  for (const tileId of fitting) {
+    takeTile(state, tileId);
+  }
+  let taken: string | undefined;
+  do {
+    taken = fitting.find((tileId) => {
+      const newRoom = changes[tileId].newRoom;
+      return newRoom !== undefined && checkHasCollision(state, tileId, newRoom);
+    });
+    if (taken !== undefined) {
+      putTile(state, taken, changes[taken].originalRoom);
+      dropped.push(taken);
+      fitting = fitting.filter((tileId) => tileId !== taken);
+    }
+  } while (taken !== undefined);
+
+  for (const tileId of fitting) {
+    const { originalRoom, newRoom } = changes[tileId];
+    putTile(state, tileId, newRoom);
+    state.data[tileId].roomId = newRoom;
+    state.roomChanges[tileId] = { originalRoom, newRoom };
+  }
+
+  return dropped;
+}
+
+/** Puts a tile in a room for its whole stay, or among the not assigned. */
+function putTile(state: Draft<State>, tileId: string, roomId: number | undefined): void {
+  for (const x of getNights(state.data[tileId])) {
+    if (roomId !== undefined) {
+      state.assignedMap[roomId][x] = tileId;
+    } else {
+      state.unassignedMap[x] ??= { };
+      state.unassignedMap[x][tileId] = tileId;
+    }
+  }
+}
+
+function takeTile(state: Draft<State>, tileId: string): void {
+  const tile = state.data[tileId];
+  for (const x of getNights(tile)) {
+    if (tile.roomId === undefined) {
+      delete state.unassignedMap[x][tileId];
+    } else if (state.assignedMap[tile.roomId][x] === tileId) {
+      state.assignedMap[tile.roomId][x] = undefined;
+    }
+  }
+}
+
+/** Puts the changes back that still fit, and returns the bookings of the others. */
+function reapplyColorChanges(state: Draft<State>, changes: ColorChanges): string[] {
+  const dropped: string[] = [];
+  for (const [bookingId, { originalColor, newColor }] of Object.entries(changes)) {
+    const color = getColor(state, bookingId);
+    if (color === originalColor) {
+      state.bookingsMap[bookingId].forEach((tileId) => {
+        state.data[tileId].color = newColor;
+      });
+      state.colorChanges[bookingId] = { originalColor, newColor };
+    } else if (color !== newColor) {
+      dropped.push(bookingId);
+    }
+  }
+  return dropped;
+}
+
+/** Only what was sent is saved. What was changed again in the meantime is a change from the saved state. */
+function markAsSaved(state: Draft<State>, { colors, rooms }: AssignmentsRequest): void {
+  for (const [tileId, room] of Object.entries(rooms)) {
+    const savedRoom = room ?? undefined;
+    const tile = state.data[tileId];
+    if (!tile || tile.roomId === savedRoom) {
+      delete state.roomChanges[tileId];
+    } else {
+      state.roomChanges[tileId] = { originalRoom: savedRoom, newRoom: tile.roomId };
+    }
+  }
+  for (const [bookingId, savedColor] of Object.entries(colors)) {
+    const color = getColor(state, bookingId);
+    if (!color || color === savedColor) {
+      delete state.colorChanges[bookingId];
+    } else {
+      state.colorChanges[bookingId] = { originalColor: savedColor, newColor: color };
+    }
+  }
+}
+
+/** All the tiles of a booking have the same colour. */
+function getColor(state: Draft<State>, bookingId: string): TileColor | undefined {
+  const tileId = state.bookingsMap[bookingId]?.[0];
+  return tileId === undefined ? undefined : state.data[tileId].color;
+}
+
+function getNights(tile: TileData): string[] {
+  return Array.from({ length: tile.nights }, (_, night) => Utils.getDateShift(tile.from, night));
+}
+
+/** Marks the rooms that are free for the whole stay of a tile. */
+function offerRooms(state: Draft<State>, tileId: string): void {
+  const tile = state.data[tileId];
+  for (const roomId in state.assignedMap) {
+    let revert = false;
+    const dateCounter = new Date(tile.from);
+    for (let i = 0; i < tile.nights; i++) {
+      const x = Utils.dateToString(dateCounter);
+      dateCounter.setDate(dateCounter.getDate() + 1);
+      if (!state.assignedMap[roomId][x]) {
+        state.assignedMap[roomId][x] = "dropzone";
       } else {
-        for (let i = 0; i < newTile.nights; i++) {
-          const x = Utils.dateToString(dateCounter);
-          if (state.unassignedMap[x] === undefined) {
-            state.unassignedMap[x] = { };
-          }
-          state.unassignedMap[x][newTile.id] = newTile.id;
-          dateCounter.setDate(dateCounter.getDate() + 1);
-        }
+        revert = true;
+        dateCounter.setDate(dateCounter.getDate() - 2);
+        break;
+      }
+    }
+
+    if (revert) {
+      let x = Utils.dateToString(dateCounter);
+      while (Utils.daysBetweenDates(tile.from, x) >= 0) {
+        state.assignedMap[roomId][x] = undefined;
+        dateCounter.setDate(dateCounter.getDate() - 1);
+        x = Utils.dateToString(dateCounter);
+      }
+    }
+  }
+}
+
+function withdrawOffers(state: Draft<State>, tileId: string): void {
+  const tile = state.data[tileId];
+  if (!tile) return;
+
+  for (const roomId in state.assignedMap) {
+    if (state.assignedMap[roomId][tile.from] === "dropzone") {
+      const dateCounter = new Date(tile.from);
+      for (let i = 0; i < tile.nights; i++) {
+        const x = Utils.dateToString(dateCounter);
+        dateCounter.setDate(dateCounter.getDate() + 1);
+        state.assignedMap[roomId][x] = undefined;
       }
     }
   }
@@ -332,6 +444,12 @@ function tryRemoveAssignment(state: Draft<State>, tileId: string): void {
     saveRoomChange(state, tileId, tileData.roomId, undefined);
     tileData.roomId = undefined;
   }
+}
+
+function undoAllChanges(state: Draft<State>): void {
+  unassignChangedTiles(state);
+  reassignTiles(state);
+  reassignColors(state);
 }
 
 function unassignChangedTiles(state: Draft<State>): void {
