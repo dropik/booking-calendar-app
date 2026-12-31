@@ -11,6 +11,7 @@ import drawer from "./drawerSlice";
 import dialog from "./dialogSlice";
 import snackbarMessage from "./snackbarMessageSlice";
 import layout from "./layoutSlice";
+import edits from "./editsSlice";
 import bookingsForm from "./bookingsFormSlice";
 import roomRates from "./roomRatesSlice";
 import auth from "./authSlice";
@@ -29,6 +30,7 @@ export default combineReducers(
     dialog,
     snackbarMessage,
     layout,
+    edits,
     bookingsForm,
     roomRates,
     auth,

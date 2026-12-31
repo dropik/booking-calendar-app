@@ -9,11 +9,13 @@ import M3TextButton from "./M3TextButton";
 
 type ConfirmExitDialogProps = {
   open: boolean,
+  title?: string,
+  floating?: "left",
   onCancel: () => void,
   onConfirm: () => void,
 };
 
-export default function M3ConfirmExitDialog({ open, onCancel, onConfirm }: ConfirmExitDialogProps): React.JSX.Element {
+export default function M3ConfirmExitDialog({ open, title = "Uscire?", floating, onCancel, onConfirm }: ConfirmExitDialogProps): React.JSX.Element {
   const theme = useTheme();
 
   function confirm(): void {
@@ -25,12 +27,12 @@ export default function M3ConfirmExitDialog({ open, onCancel, onConfirm }: Confi
     <M3Dialog
       open={open}
       onClose={onCancel}
-      heightRem={40}
-      floating="left"
+      heightRem={floating ? 40 : 11.75}
+      floating={floating}
       transitionDuration={theme.transitions.duration.medium4}
     >
       <Stack direction="column" spacing={3} sx={{ p: "1.5rem", minWidth: "20rem", alignItems: "center" }}>
-        <Typography variant="headlineSmall">Uscire?</Typography>
+        <Typography variant="headlineSmall">{title}</Typography>
         <Typography variant="bodyMedium" sx={{
           width: "100%"
         }}>Le modifiche effettuate non verranno salvate.</Typography>

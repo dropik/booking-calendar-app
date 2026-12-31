@@ -22,6 +22,12 @@ window.config = { apiUrl: "https://api.example.com/api/v1" };
 
 The commands above provide it by themselves.
 
+### New versions
+
+A build carries its commit, taken from the variable `COMMIT`, in the bundle and in a `<meta name="version">` tag of `index.html`.
+An open page reads the live `index.html` every minute while it is visible, and when somebody comes back to it. When the two commits
+differ, it offers to load the page again. It never does that by itself, and asks first when there are changes that were not saved.
+
 ## Testing
 
 Node is needed in the version written in `.nvmrc`, and Docker for the golden tests.

@@ -29,7 +29,7 @@ export const parts = {
   },
   // the other files in components/m3 only change the appearance, which the golden tests cover
   pages: {
-    code: ["src/components/{Bookings,BookingDetails,Clients,AppDrawer,TopAppBar/UpperHeader}/**/*.tsx", "src/components/*.tsx"],
-    tests: ["tests/integration/{session,bookings,clients}.test.tsx"],
+    code: ["src/components/{Bookings,BookingDetails,Clients,AppDrawer,TopAppBar/UpperHeader}/**/*.tsx", "src/components/*.tsx", "src/version.ts"],
+    tests: ["tests/integration/{session,bookings,clients,version}.test.tsx"],
   },
 };

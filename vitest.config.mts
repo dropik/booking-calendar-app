@@ -11,12 +11,13 @@ export default defineConfig({
     environment: "jsdom",
     setupFiles: ["tests/config.ts"],
     environmentOptions: { jsdom: { url: "http://localhost:3000/" } },
-    env: { VERSION: "0.0.0-test", DEBUG_PRINT_LIMIT: "0" },
+    env: { VERSION: "0.0.0-test", COMMIT: "running", DEBUG_PRINT_LIMIT: "0" },
     // written for bundlers: its imports have no file extensions
     // Redux Toolkit keeps listeners of the window in a variable: tests start the app from zero, and it has to do the same
     server: { deps: { inline: [/@material\/material-color-utilities/, /@reduxjs\/toolkit/] } },
     restoreMocks: true,
     unstubGlobals: true,
+    unstubEnvs: true,
     coverage: {
       provider: "v8",
       include: ["src/**/*.{ts,tsx}"],

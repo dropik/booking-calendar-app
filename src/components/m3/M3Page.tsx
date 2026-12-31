@@ -99,7 +99,7 @@ export default function M3Page({ children, topBarElement, exit, onExited, onBefo
         <M3IconButton onClick={tryExit}>
           <ArrowBackOutlinedIcon />
         </M3IconButton>
-        <M3ConfirmExitDialog open={openConfirmExitDialog} onCancel={closeConfirm} onConfirm={confirmExit} />
+        <M3ConfirmExitDialog floating="left" open={openConfirmExitDialog} onCancel={closeConfirm} onConfirm={confirmExit} />
         {typeof(topBarElement) === "function" ? topBarElement(isEntered) : topBarElement}
       </Stack>
       {children}
