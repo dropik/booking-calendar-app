@@ -1,5 +1,5 @@
-// Serves a built site the way CloudFront does: files as they are, index.html for every other path.
-import { createReadStream, existsSync, statSync } from "node:fs";
+// Serves a built site the way CloudFront does: its files in the folder of its version, index.html for every other path.
+import { createReadStream, existsSync, readFileSync, statSync } from "node:fs";
 import { createServer } from "node:http";
 import { extname, join, normalize, resolve } from "node:path";
 
@@ -16,6 +16,9 @@ if (!existsSync(join(site, "index.html"))) {
   process.exit(1);
 }
 
+const [, version] = readFileSync(join(site, "index.html"), "utf8").match(/<meta name="version" content="([^"]+)">/);
+const folder = `/versions/${version}/`;
+
 createServer((request, response) => {
   const { pathname } = new URL(request.url, "http://localhost");
   if (pathname === "/config.js") {
@@ -23,8 +26,8 @@ createServer((request, response) => {
     response.end('window.config = { apiUrl: "/api/v1" };');
     return;
   }
-  let file = normalize(join(site, decodeURIComponent(pathname)));
-  if (!file.startsWith(site) || !existsSync(file) || !statSync(file).isFile()) {
+  let file = normalize(join(site, decodeURIComponent(pathname.slice(folder.length))));
+  if (!pathname.startsWith(folder) || !file.startsWith(site) || !existsSync(file) || !statSync(file).isFile()) {
     file = join(site, "index.html");
   }
   response.writeHead(200, { "Content-Type": types[extname(file)] ?? "application/octet-stream" });

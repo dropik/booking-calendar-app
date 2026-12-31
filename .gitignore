@@ -19,3 +19,4 @@ tfplan
 *_override.tf
 backend.hcl
 crash*.log
+package

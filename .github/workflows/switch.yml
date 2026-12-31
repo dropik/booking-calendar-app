@@ -1,0 +1,94 @@
+name: Switch version
+
+# Goes back to an older version, or forward again, without building or deploying anything: every deployed version is still in the
+# bucket of its environment.
+#   prod: start it on the tag of the version
+#   dev:  start it on master, with the commit of the version
+on:
+  workflow_dispatch:
+    inputs:
+      commit:
+        description: "Only for dev: the whole commit SHA of the version. For prod leave it empty and choose a tag above."
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  switch:
+    name: Switch (${{ startsWith(github.ref, 'refs/tags/v') && 'prod' || 'dev' }})
+    runs-on: ubuntu-latest
+    # GitHub accepts only v* tags for prod, and only master for dev
+    environment: ${{ startsWith(github.ref, 'refs/tags/v') && 'prod' || 'dev' }}
+    # never in the middle of a deploy
+    concurrency:
+      group: deploy-${{ startsWith(github.ref, 'refs/tags/v') && 'prod' || 'dev' }}
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      TF_IN_AUTOMATION: true
+      TF_INPUT: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Choose the version
+        env:
+          COMMIT: ${{ inputs.commit }}
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/* ]]; then
+            if [ -n "$COMMIT" ] && [ "$COMMIT" != "$GITHUB_SHA" ]; then
+              echo "::error::On a tag the version is the one of the tag. Leave the commit empty."
+              exit 1
+            fi
+            COMMIT="$GITHUB_SHA"
+          elif [[ ! "$COMMIT" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error::Write the whole commit SHA of the version, or start this workflow on a tag for prod."
+            exit 1
+          fi
+          echo "VERSION=$COMMIT" >> "$GITHUB_ENV"
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: 1.15.6
+          terraform_wrapper: false
+      - name: Sign in
+        uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          role-to-assume: ${{ secrets.AWS_CI_ROLE_ARN }}
+          aws-region: eu-central-1
+          mask-aws-account-id: true
+      - name: Sign in to the environment
+        uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
+          role-chaining: true
+          aws-region: eu-central-1
+          mask-aws-account-id: true
+      # only to read its outputs: nothing is applied
+      - name: Prepare Terraform
+        env:
+          TF_STATE_BUCKET: ${{ secrets.TF_STATE_BUCKET }}
+        run: terraform -chdir=terraform init -lockfile=readonly -backend-config="bucket=$TF_STATE_BUCKET" -no-color
+      # its name would tell the log, which is public, where the files are
+      - name: Find the bucket and the address
+        run: |
+          bucket=$(terraform -chdir=terraform output -raw bucket_name)
+          echo "::add-mask::$bucket"
+          echo "SITE_BUCKET=$bucket" >> "$GITHUB_ENV"
+          echo "APP_URL=$(terraform -chdir=terraform output -raw app_url)" >> "$GITHUB_ENV"
+      - name: Get the version from the bucket
+        run: |
+          aws s3 cp --only-show-errors --recursive "s3://$SITE_BUCKET/versions/$VERSION" site
+          if [ ! -f site/index.html ]; then
+            echo "::error::Version $VERSION was never deployed here."
+            exit 1
+          fi
+          aws s3 cp --only-show-errors "s3://$SITE_BUCKET/config.js" config.js
+      # without a look at the API, which must not stop the way back
+      - name: Switch to the version
+        run: |
+          .github/scripts/go-live.sh site config.js "$SITE_BUCKET" "$APP_URL"
+          echo "Live on $APP_URL: $VERSION" >> "$GITHUB_STEP_SUMMARY"

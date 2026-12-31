@@ -64,7 +64,7 @@ export default function Login(): React.JSX.Element {
             pb: "2rem"
           }}>
           <Box sx={{
-            backgroundImage: "url(/assets/avatar.svg)",
+            backgroundImage: `url(${import.meta.env.BASE_URL}assets/avatar.svg)`,
             backgroundPosition: "center",
             backgroundSize: "contain",
             width: "56px",

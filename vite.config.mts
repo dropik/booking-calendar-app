@@ -41,6 +41,8 @@ function versionTag(commit: string): Plugin {
 export default defineConfig(({ mode, command }) => {
   const commit = command === "build" ? process.env.COMMIT ?? "local" : "";
   return {
+    // every version has its own folder where the app is deployed, and the index.html in the root loads the files of one of them
+    base: command === "build" ? `/versions/${commit}/` : "/",
     plugins: [react(), versionTag(commit), configFile(mode === "dev-api" ? "/api/v1" : "http://localhost:5077/api/v1")],
     define: {
       "process.env.COMMIT": JSON.stringify(commit),
