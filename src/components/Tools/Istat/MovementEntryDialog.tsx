@@ -137,7 +137,6 @@ export default function MovementEntryDialog({ locations, open, onClose, floating
             height: "5rem",
           }}>
             <M3TargaAutocomplete
-              id="targa"
               options={usableLocations}
               value={targa}
               onChange={(_, value) => {
@@ -166,7 +165,6 @@ export default function MovementEntryDialog({ locations, open, onClose, floating
               helperText={showError.arrivals ? errors.arrivals : undefined}
               value={drawNumberValue(arrivals)}
               onChange={event => updateNumberValue(event, setArrivals, "arrivals")}
-              id="arrivi"
               type="number"
               label="Arrivi"
               slotProps={{
@@ -179,7 +177,6 @@ export default function MovementEntryDialog({ locations, open, onClose, floating
               helperText={showError.departures ? errors.departures : undefined}
               value={drawNumberValue(departures)}
               onChange={event => updateNumberValue(event, setDepartures, "departures")}
-              id="partenze"
               type="number"
               label="Partenze"
               slotProps={{
