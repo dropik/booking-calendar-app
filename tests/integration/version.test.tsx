@@ -242,6 +242,13 @@ describe("unsaved changes", () => {
     expect(count(app)).toBe(0);
   });
 
+  it("are none for a user without a visible name", async () => {
+    const app = await startApp("/app/settings", { prepare: ({ data }) => { data.user.visibleName = undefined; } });
+    await waitFor(() => expect(app.store.getState().user.username).toBe("reception"));
+    expect(screen.getByLabelText("Nome visualizzato")).toHaveValue("");
+    expect(count(app)).toBe(0);
+  });
+
   it("are not the old password, which the browser can fill in", async () => {
     const app = await openSettings("Utente");
     await app.user.type(screen.getByLabelText("Vecchia password"), "x");
@@ -340,6 +347,8 @@ describe("unsaved changes", () => {
     await app.user.click((await screen.findAllByRole("button", { name: "Crea camera" }))[0]);
     await app.user.type(screen.getByRole("textbox", { name: "Numero" }), "1");
     expect(count(app)).toBe(1);
+    await app.user.click(screen.getByRole("button", { name: "Annulla" }));
+    expect(count(app)).toBe(0);
   });
 
   it("are gone with the tab they were in", async () => {

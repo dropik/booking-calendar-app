@@ -163,6 +163,7 @@ A client side part of a web app for managing hotel bookings by organazing them i
 - Names with more spaces than needed, or with a single word, no longer break the calendar and the list of bookings.
 - Labels of the ISTAT dialogs belong to the right fields.
 - Screen readers know the names of all buttons, and read messages and the list of places while a dialog is open.
+- Bookings can be moved on touch screens: hold one for a moment, then drag it. The calendar scrolls near the top and the bottom.
 - No text is selected while a booking is dragged, and a quick drag also works after scrolling to the side.
 - Pressed entries of the menu and of the list of bookings no longer flash red, and the disabled button and the selected menu entry have readable text.
 - Current versions of React, Redux Toolkit, Material UI and the other libraries. Some colours and the font are slightly different.

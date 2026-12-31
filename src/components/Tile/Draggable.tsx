@@ -7,6 +7,7 @@ import { useAppDispatch } from "../../redux/hooks";
 import { grab, drop, TileData } from "../../redux/tilesSlice";
 import { RootState } from "../../redux/store";
 import { TileContext } from "./context";
+import { useTouchDrag } from "./useTouchDrag";
 
 type DraggableProps = {
   children: React.ReactNode
@@ -39,16 +40,21 @@ function DraggableWrappee({ children, data }: DraggableWrappeeProps): React.JSX.
   const store = useStore<RootState>();
   const { cropLeft, cropRight } = useContext(TileContext);
 
-  const move = useCallback((event: MouseEvent) => {
-    event.preventDefault();
+  // where the tile was picked up, and how far it is from there
+  const origin = useRef({ x: 0, y: 0 });
+  const distance = useRef({ x: 0, y: 0 });
+
+  const moveTo = useCallback((x: number, y: number) => {
+    distance.current = { x, y };
     if (ref.current) {
-      const currentTranslate = ref.current.style.translate;
-      const [xStr, yStr] = currentTranslate.split(" ");
-      const x = xStr ? Number.parseInt(xStr.replace("px", "")) : 0;
-      const y = yStr ? Number.parseInt(yStr.replace("px", "")) : 0;
-      ref.current.style.translate = `${x + event.movementX}px ${y + event.movementY}px`;
+      ref.current.style.translate = `${origin.current.x + x}px ${origin.current.y + y}px`;
     }
   }, []);
+
+  const move = useCallback((event: MouseEvent) => {
+    event.preventDefault();
+    moveTo(distance.current.x + event.movementX, distance.current.y + event.movementY);
+  }, [moveTo]);
 
   const endGrab = useCallback((event: MouseEvent) => {
     if (event.button === 0) {
@@ -65,6 +71,20 @@ function DraggableWrappee({ children, data }: DraggableWrappeeProps): React.JSX.
     }
   }, [dispatch, data.id, move, store]);
 
+  const pickUp = useCallback(() => {
+    if (ref.current) {
+      dispatch(grab({ tileId: data.id, mouseY: 0 }));
+      setWidth(ref.current.getBoundingClientRect().width);
+      origin.current = { x: -store.getState().table.scrollLeft, y: -window.scrollY };
+      moveTo(0, 0);
+      setIsGrabbing(true);
+      window.addEventListener("mousemove", move);
+      window.addEventListener("mouseup", endGrab);
+    }
+  }, [dispatch, data.id, endGrab, move, moveTo, store]);
+
+  useTouchDrag(ref, { onStart: pickUp, onMove: moveTo });
+
   useEffect(() => {
     return () => {
       dispatch(drop({ tileId: data.id }));
@@ -77,16 +97,9 @@ function DraggableWrappee({ children, data }: DraggableWrappeeProps): React.JSX.
     }
   }
 
-  function checkFirstMove(event: React.MouseEvent<HTMLDivElement>): void {
+  function checkFirstMove(): void {
     if (startedGrabbing) {
-      dispatch(grab({ tileId: data.id, mouseY: 0 }));
-      const el = event.currentTarget;
-      const boundingBox = el.getBoundingClientRect();
-      el.style.translate = `-${store.getState().table.scrollLeft}px ${-window.scrollY}px`;
-      setIsGrabbing(true);
-      setWidth(boundingBox.width);
-      window.addEventListener("mousemove", move);
-      window.addEventListener("mouseup", endGrab);
+      pickUp();
     }
   }
 
@@ -108,6 +121,8 @@ function DraggableWrappee({ children, data }: DraggableWrappeeProps): React.JSX.
       position: "relative",
       // otherwise dragging the tile selects its text, and the text of the page on the way
       userSelect: "none",
+      // no preview of Safari while a finger holds the tile
+      WebkitTouchCallout: "none",
       translate: "0px 0px !important",
       transition: theme.transitions.create(["box-shadow"], {
         duration: theme.transitions.duration.short
