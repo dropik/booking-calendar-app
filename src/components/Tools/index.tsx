@@ -19,7 +19,6 @@ import { Utils } from "../../utils";
 
 import M3DatePicker from "../m3/M3DatePicker";
 import M3TextButton from "../m3/M3TextButton";
-import { M3SurfaceTint } from "../m3/M3Tints";
 import { setTokens } from "../../redux/authSlice";
 import TopAppBar from "../TopAppBar";
 import UpperHeader from "../TopAppBar/UpperHeader";
@@ -87,6 +86,7 @@ export default function Tools(): React.JSX.Element {
               p: "1rem",
               borderRadius: "0.75rem",
               flexShrink: 1,
+              backgroundColor: theme.palette.surface2.main,
               color: theme.palette.onSurfaceVariant.light
             }}>
               <Stack spacing={2}>
@@ -104,11 +104,6 @@ export default function Tools(): React.JSX.Element {
                   </>
                 )}
               </Stack>
-              <M3SurfaceTint sx={{
-                backgroundColor: theme.palette.primary.light,
-                opacity: theme.opacities.surface2,
-                m: "0 !important"
-              }} />
             </Stack>
             <Stack direction="row" sx={{
               border: `1px solid ${theme.palette.outline.light}`,
@@ -119,6 +114,7 @@ export default function Tools(): React.JSX.Element {
                 justifyContent: "space-between",
                 p: "1rem",
                 borderRadius: "0.75rem",
+                backgroundColor: theme.palette.surface2.main,
                 color: theme.palette.onSurfaceVariant.light,
               }}>
                 <Stack spacing={2}>
@@ -154,12 +150,6 @@ export default function Tools(): React.JSX.Element {
                     }}>Calcola</M3TextButton>
                   }
                 </Stack>
-                <M3SurfaceTint sx={{
-                  backgroundColor: theme.palette.primary.light,
-                  opacity: theme.opacities.surface2,
-                  m: "0 !important"
-                }}
-                />
               </Stack>
               <Box>
                 <Collapse in={openDetails} orientation="horizontal">

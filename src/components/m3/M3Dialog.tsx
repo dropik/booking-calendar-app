@@ -4,7 +4,6 @@ import Collapse from "@mui/material/Collapse";
 import Dialog, { DialogProps } from "@mui/material/Dialog";
 import Paper from "@mui/material/Paper";
 
-import { M3SurfaceTint } from "./M3Tints";
 
 type M3DialogProps = {
   heightRem: number,
@@ -31,6 +30,7 @@ export default function M3Dialog({ heightRem, children, open, transitionDuration
       }
     }}>
       <Paper elevation={3} sx={{
+        backgroundColor: theme.palette.surface3.main,
         borderRadius: "1.75rem",
         minWidth: "17.5rem",
         maxWidth: "50rem",
@@ -46,10 +46,6 @@ export default function M3Dialog({ heightRem, children, open, transitionDuration
         >
           {children}
         </Collapse>
-        <M3SurfaceTint sx={{
-          backgroundColor: theme.palette.primary.light,
-          opacity: theme.opacities.surface3
-        }} />
       </Paper>
     </Dialog>
   );

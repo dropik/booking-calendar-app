@@ -91,22 +91,9 @@ export function getPickerProps(theme: Theme): DatePickerSlotProps {
     desktopPaper: {
       elevation: 2,
       sx: {
-        backgroundColor: theme.palette.surface.main,
+        backgroundColor: theme.palette.surface2.main,
         color: theme.palette.onSurface.main,
         borderRadius: "0.25rem",
-        "::after": {
-          content: "' '",
-          pointerEvents: "none",
-          position: "absolute",
-          top: 0,
-          bottom: 0,
-          left: 0,
-          right: 0,
-          backgroundColor: theme.palette.primary.light,
-          opacity: theme.opacities.surface2,
-          borderRadius: "0.25rem",
-          zIndex: 9999
-        },
         "& .MuiSvgIcon-root": {
           color: theme.palette.onSurfaceVariant.main,
           fontSize: "1.5rem"

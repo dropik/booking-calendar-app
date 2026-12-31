@@ -6,7 +6,6 @@ import { PaperProps } from "@mui/material/Paper";
 import { SxProps, Theme } from "@mui/material/styles";
 import { TransitionProps } from "@mui/material/transitions";
 
-import { M3SurfaceTint } from "./M3Tints";
 
 export type M3MenuProps = Omit<MenuProps, "slotProps"> & {
   slotProps?: {
@@ -30,13 +29,9 @@ export default function M3Menu({ children, slotProps, ...props }: M3MenuProps): 
         paper: {
           ...slotProps?.paper,
           sx: {
-            backgroundColor: theme.palette.surface.main,
+            backgroundColor: theme.palette.surface2.main,
             minWidth: "7rem",
             maxWidth: "17.5rem",
-            "& .surface-tint": {
-              backgroundColor: theme.palette.surfaceTint.main,
-              opacity: theme.opacities.surface2
-            },
             ...slotProps?.paper?.sx,
           } as SxProps<Theme>
         },
@@ -48,7 +43,6 @@ export default function M3Menu({ children, slotProps, ...props }: M3MenuProps): 
       }}
     >
       {children}
-      <M3SurfaceTint />
     </Menu>
   );
 }

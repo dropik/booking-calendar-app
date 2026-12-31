@@ -5,7 +5,6 @@ import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import MuiSkeleton from "@mui/material/Skeleton";
 
-import { M3SurfaceTint } from "../m3/M3Tints";
 
 export default function Skeleton(): React.JSX.Element {
   const theme = useTheme();
@@ -19,6 +18,7 @@ export default function Skeleton(): React.JSX.Element {
         return (
           <Stack key={floor}>
             <Paper elevation={1} sx={{
+              backgroundColor: theme.palette.surface1.main,
               p: "1rem",
               position: "relative",
               borderRadius: "0.75rem",
@@ -26,10 +26,6 @@ export default function Skeleton(): React.JSX.Element {
               height: "8rem"
             }}>
               <Typography variant="headlineLarge"><MuiSkeleton width="8rem" /></Typography>
-              <M3SurfaceTint sx={{
-                backgroundColor: theme.palette.primary.light,
-                opacity: theme.opacities.surface1
-              }} />
             </Paper>
             <Stack>
               {emptyRooms.map((room) => (

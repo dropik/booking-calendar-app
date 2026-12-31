@@ -1,11 +1,10 @@
 import React, { ReactNode, useContext } from "react";
-import { useTheme } from "@mui/material/styles";
+import { alpha, useTheme } from "@mui/material/styles";
 import Box from "@mui/material/Box";
 import Stack from "@mui/material/Stack";
 
 import { TileColor } from "../../redux/tilesSlice";
 import { TileContext } from "./context";
-import { M3SurfaceTint } from "../m3/M3Tints";
 
 type ContainerProps = {
   children?: ReactNode,
@@ -36,6 +35,10 @@ export default function Container({ children, dropZone }: ContainerProps): React
         }),
         backgroundColor: (!data || dropZone === true) ? "" : theme.palette[`${data.color}Container`].light,
         color: (!data || dropZone === true) ? "" : theme.palette[`on${data.color[0].toUpperCase()}${data.color.substring(1)}Container` as `on${Capitalize<TileColor>}Container`].light,
+        ...(dropZone && {
+          backgroundColor: alpha(theme.palette.primary.main, theme.opacities.surface1),
+          backgroundClip: "padding-box"
+        }),
         border: dropZone ? `1px dashed ${theme.palette.outline.light}` : null,
         ...(cropRight && {
           borderRight: 0
@@ -49,12 +52,6 @@ export default function Container({ children, dropZone }: ContainerProps): React
       <Stack direction="row">
         {children}
       </Stack>
-      {dropZone === true ? (
-        <M3SurfaceTint sx={{
-          backgroundColor: theme.palette.primary.light,
-          opacity: theme.opacities.surface1
-        }} />
-      ) : null}
     </Box>
   );
 }
