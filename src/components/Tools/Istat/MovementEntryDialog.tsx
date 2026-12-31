@@ -10,6 +10,7 @@ import M3Dialog from "../../m3/M3Dialog";
 import M3TextButton from "../../m3/M3TextButton";
 import M3TargaAutocomplete from "../../m3/M3TargaAutocomplete";
 
+import { useUnsavedChanges } from "../../../redux/hooks";
 import { MovementEntry } from "./models";
 
 type MovementEntryDialogProps = {
@@ -30,6 +31,10 @@ export default function MovementEntryDialog({ locations, open, onClose, floating
   const [targa, setTarga] = useState<string | null>(entry?.targa ?? null);
   const [arrivals, setArrivals] = useState<number | null>(entry?.arrivals ?? null);
   const [departures, setDepartures] = useState<number | null>(entry?.departures ?? null);
+
+  useUnsavedChanges(open && (
+    targa !== (entry?.targa ?? null) || arrivals !== (entry?.arrivals ?? null) || departures !== (entry?.departures ?? null)
+  ));
 
   const [touchedState, setTouchedState] = useState({
     targa: false,

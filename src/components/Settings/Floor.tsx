@@ -17,7 +17,7 @@ import CheckOutlinedIcon from "@mui/icons-material/CheckOutlined";
 import CloseOutlinedIcon from "@mui/icons-material/CloseOutlined";
 
 import { api } from "../../api";
-import { useAppDispatch, useAppSelector, useFloorRoomIds } from "../../redux/hooks";
+import { useAppDispatch, useAppSelector, useFloorRoomIds, useUnsavedChanges } from "../../redux/hooks";
 import { Floor as FloorData } from "../../redux/floorsSlice";
 import { show as showMessage } from "../../redux/snackbarMessageSlice";
 
@@ -54,6 +54,12 @@ export default function Floor({ id, floor }: FloorProps): React.JSX.Element {
   const validated = name !== "";
   const openRemoveDialog = state === "remove";
   const isLoading = putFloorResult.isLoading || deleteFloorResult.isLoading || postRoomResult.isLoading;
+
+  useUnsavedChanges(
+    isLoading ||
+    (state === "edit" && name !== floor.name) ||
+    (state === "createRoom" && (roomNumber !== "" || roomType !== ""))
+  );
 
   useEffect(() => {
     if (putFloorResult.isSuccess) {

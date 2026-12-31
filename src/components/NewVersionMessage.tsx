@@ -25,7 +25,7 @@ export default function NewVersionMessage(): React.JSX.Element {
   const [postponed, setPostponed] = useState<Check>();
   const [isConfirming, setIsConfirming] = useState(false);
   const hasUnsavedChanges = useAppSelector((state) => (
-    state.edits.unsaved ||
+    state.edits.unsaved.length > 0 ||
     Object.keys(state.tiles.roomChanges).length > 0 ||
     Object.keys(state.tiles.colorChanges).length > 0
   ));
@@ -78,6 +78,8 @@ export default function NewVersionMessage(): React.JSX.Element {
         <M3ConfirmExitDialog
           title="Aggiornare?"
           open={isConfirming}
+          // also over a dialog that is already open
+          sx={{ zIndex: theme.zIndex.modal + 1 }}
           onCancel={() => setIsConfirming(false)}
           onConfirm={reload}
         />

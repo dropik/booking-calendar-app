@@ -7,7 +7,8 @@ import CircularProgress from "@mui/material/CircularProgress";
 import Divider from "@mui/material/Divider";
 import WarningAmberRoundedIcon from "@mui/icons-material/WarningAmberRounded";
 
-import { api } from "../../api";
+import { api, UpdateAPIKeysRequest } from "../../api";
+import { useUnsavedChanges } from "../../redux/hooks";
 import { Utils } from "../../utils";
 
 import M3FilledButton from "../m3/M3FilledButton";
@@ -44,18 +45,22 @@ export default function APIKeysTab(): React.JSX.Element {
     }
   }, [isLoaded, originalApiKeys]);
 
+  const apiKeys: UpdateAPIKeysRequest = {
+    iperbookingHotel,
+    iperbookingUsername,
+    iperbookingPassword,
+    asUtente: asUsername,
+    asPassword,
+    asWsKey,
+    c59Struttura,
+    c59Username,
+    c59Password,
+  };
+  const names = Object.keys(apiKeys) as (keyof UpdateAPIKeysRequest)[];
+  useUnsavedChanges(updateApiKeysResult.isLoading || (isLoaded && names.some(name => apiKeys[name] !== originalApiKeys[name])));
+
   function send(): void {
-    updateApiKeys({
-      iperbookingHotel,
-      iperbookingUsername,
-      iperbookingPassword,
-      asUtente: asUsername,
-      asPassword,
-      asWsKey,
-      c59Struttura,
-      c59Username,
-      c59Password,
-    });
+    updateApiKeys(apiKeys);
     setOpenConfirmDialog(false);
   }
 

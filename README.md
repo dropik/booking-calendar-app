@@ -152,7 +152,7 @@ A client side part of a web app for managing hotel bookings by organazing them i
 
 ### v1.7.0
 - New address of the API and new hosting.
-- A message tells when another version is available, also after a rollback.
+- A message tells when another version is available, also after a rollback. It asks first when unsaved changes or typed text would be lost.
 - Opening the address of a booking no longer leaves an empty page.
 - A booking no longer disappears from view when it returns to an unassigned area that was empty.
 - A booking that returns to the unassigned area gets its row back, instead of one below all the others of the same day.

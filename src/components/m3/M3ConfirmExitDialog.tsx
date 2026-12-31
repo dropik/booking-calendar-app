@@ -1,6 +1,6 @@
 import React from "react";
 
-import { useTheme } from "@mui/material/styles";
+import { SxProps, useTheme } from "@mui/material/styles";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 
@@ -11,11 +11,12 @@ type ConfirmExitDialogProps = {
   open: boolean,
   title?: string,
   floating?: "left",
+  sx?: SxProps,
   onCancel: () => void,
   onConfirm: () => void,
 };
 
-export default function M3ConfirmExitDialog({ open, title = "Uscire?", floating, onCancel, onConfirm }: ConfirmExitDialogProps): React.JSX.Element {
+export default function M3ConfirmExitDialog({ open, title = "Uscire?", floating, sx, onCancel, onConfirm }: ConfirmExitDialogProps): React.JSX.Element {
   const theme = useTheme();
 
   function confirm(): void {
@@ -29,6 +30,7 @@ export default function M3ConfirmExitDialog({ open, title = "Uscire?", floating,
       onClose={onCancel}
       heightRem={floating ? 40 : 11.75}
       floating={floating}
+      sx={sx}
       transitionDuration={theme.transitions.duration.medium4}
     >
       <Stack direction="column" spacing={3} sx={{ p: "1.5rem", minWidth: "20rem", alignItems: "center" }}>

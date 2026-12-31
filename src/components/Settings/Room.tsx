@@ -15,7 +15,7 @@ import CheckOutlinedIcon from "@mui/icons-material/CheckOutlined";
 import CloseOutlinedIcon from "@mui/icons-material/CloseOutlined";
 
 import { api } from "../../api";
-import { useAppSelector } from "../../redux/hooks";
+import { useAppSelector, useUnsavedChanges } from "../../redux/hooks";
 
 import M3IconButton from "../m3/M3IconButton";
 import M3FilledButton from "../m3/M3FilledButton";
@@ -42,6 +42,8 @@ export default function Room({ id, floorId }: RoomProps): React.JSX.Element {
   const isValid = numberField !== "";
   const openRemoveDialog = state === "remove";
   const isLoading = putRoomResult.isLoading || deleteRoomResult.isLoading;
+
+  useUnsavedChanges(isLoading || (state === "edit" && (numberField !== room.number || roomTypeField !== room.type)));
 
   useEffect(() => {
     if (putRoomResult.isSuccess) {

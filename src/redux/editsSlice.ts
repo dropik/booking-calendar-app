@@ -1,24 +1,27 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 
 export type State = {
-  /** The open page has changes that would be lost with it. */
-  unsaved: boolean,
+  /** The parts of the page with changes that would be lost with it. */
+  unsaved: string[],
 };
 
 const initialState: State = {
-  unsaved: false,
+  unsaved: [],
 };
 
 export const editsSlice = createSlice({
   name: "edits",
   initialState: initialState,
   reducers: {
-    setUnsaved: (state, action: PayloadAction<boolean>) => {
-      state.unsaved = action.payload;
+    addUnsaved: (state, action: PayloadAction<string>) => {
+      state.unsaved.push(action.payload);
+    },
+    removeUnsaved: (state, action: PayloadAction<string>) => {
+      state.unsaved = state.unsaved.filter(part => part !== action.payload);
     },
   }
 });
 
-export const { setUnsaved } = editsSlice.actions;
+export const { addUnsaved, removeUnsaved } = editsSlice.actions;
 
 export default editsSlice.reducer;

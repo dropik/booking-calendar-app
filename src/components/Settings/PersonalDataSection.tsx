@@ -6,7 +6,7 @@ import TextField from "@mui/material/TextField";
 import CircularProgress from "@mui/material/CircularProgress";
 
 import { api } from "../../api";
-import { useAppDispatch, useAppSelector } from "../../redux/hooks";
+import { useAppDispatch, useAppSelector, useUnsavedChanges } from "../../redux/hooks";
 import { show as showSnackbarMessage } from "../../redux/snackbarMessageSlice";
 
 import M3FilledButton from "../m3/M3FilledButton";
@@ -19,6 +19,8 @@ export default function PersonalDataSection(): React.JSX.Element {
   const [editedVisibleName, setEditedVisibleName] = useState<string>();
   const visibleName = editedVisibleName ?? originalVisibleName ?? "";
   const [updateVisibleName, updateVisibleNameResult] = api.endpoints.updateVisibleName.useMutation();
+
+  useUnsavedChanges(updateVisibleNameResult.isLoading || visibleName !== (originalVisibleName ?? ""));
 
   function updateField(event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>): void {
     setEditedVisibleName(event.target?.value ?? "");

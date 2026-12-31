@@ -9,8 +9,7 @@ import CheckOutlinedIcon from "@mui/icons-material/CheckOutlined";
 
 import M3FilledButton from "../../m3/M3FilledButton";
 
-import { useAppDispatch } from "../../../redux/hooks";
-import { setUnsaved } from "../../../redux/editsSlice";
+import { useAppDispatch, useUnsavedChanges } from "../../../redux/hooks";
 import { show as showSnackbarMessage } from "../../../redux/snackbarMessageSlice";
 
 import { api, MovementDTO } from "../../../api";
@@ -114,13 +113,7 @@ export default function Istat(): React.JSX.Element {
 
   // also while they are being sent: leaving then could stop them on the way
   const isSending = postIstatResult.isLoading;
-  useEffect(() => {
-    dispatch(setUnsaved(isSending || (loadedMovements !== undefined && checkDataWasTouched(loadedMovements, italians, foreigns))));
-  }, [dispatch, foreigns, isSending, italians, loadedMovements]);
-
-  useEffect(() => () => {
-    dispatch(setUnsaved(false));
-  }, [dispatch]);
+  useUnsavedChanges(isSending || (loadedMovements !== undefined && checkDataWasTouched(loadedMovements, italians, foreigns)));
 
   function sendData(): void {
     if (!isSuccess) {
