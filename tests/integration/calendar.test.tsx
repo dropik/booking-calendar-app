@@ -1,7 +1,7 @@
 import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import { http, HttpResponse, url, type FakeApi } from "../fake-api";
+import { delay, http, HttpResponse, url, type FakeApi } from "../fake-api";
 import { findIconButton, findMessage, findTile, hold, iconButton, italianDate, queryTile, server, startApp } from "./app";
 
 const periods = (api: FakeApi) => api.callsTo("GET", "bookings").map(({ path }) => path.split("?")[1]);
@@ -540,6 +540,33 @@ describe("assigning rooms", () => {
 
     expect(await findMessage("Non salvato")).toBeInTheDocument();
     expect(await findIconButton("Save")).toBeInTheDocument();
+    expect(store.getState().tiles.roomChanges).toEqual({ "1-1": { originalRoom: 2, newRoom: undefined } });
+  });
+});
+
+describe("dragging in a calendar that is scrolled to the side", () => {
+  it("works also when the mouse moves right after it was pressed", async () => {
+    const { store } = await startApp("/app/table");
+    const tile = await findTile("Mario Rossi");
+    act(() => { store.dispatch({ type: "table/scrollX", payload: 300 }); });
+    // like in a browser: only promises are run between two events, not what React does a moment later
+    vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", false);
+    tile.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, button: 0 }));
+    await Promise.resolve();
+    tile.dispatchEvent(new MouseEvent("mousemove", { bubbles: true }));
+    await delay(50);
+    vi.unstubAllGlobals();
+    expect(store.getState().tiles.grabbedTile).toBe("1-1");
+    dropOn(notAssigned());
+    expect(store.getState().tiles.roomChanges).toEqual({ "1-1": { originalRoom: 2, newRoom: undefined } });
+  });
+
+  it("goes on while the calendar is scrolled", async () => {
+    const { store } = await startApp("/app/table");
+    grab(await findTile("Mario Rossi"));
+    act(() => { store.dispatch({ type: "table/scrollX", payload: 300 }); });
+    expect(store.getState().tiles.grabbedTile).toBe("1-1");
+    dropOn(notAssigned());
     expect(store.getState().tiles.roomChanges).toEqual({ "1-1": { originalRoom: 2, newRoom: undefined } });
   });
 });

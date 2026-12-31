@@ -1,9 +1,11 @@
 import React, { useCallback, useContext, useEffect, useRef, useState } from "react";
+import { useStore } from "react-redux";
 import { useTheme } from "@mui/material/styles";
 import Box from "@mui/material/Box";
 
-import { useAppDispatch, useAppSelector } from "../../redux/hooks";
+import { useAppDispatch } from "../../redux/hooks";
 import { grab, drop, TileData } from "../../redux/tilesSlice";
+import { RootState } from "../../redux/store";
 import { TileContext } from "./context";
 
 type DraggableProps = {
@@ -33,7 +35,8 @@ function DraggableWrappee({ children, data }: DraggableWrappeeProps): React.JSX.
   const [width, setWidth] = useState(0);
   const [isGoingBack, setIsGoingBack] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
-  const [scrollLeft, setScrollLeft] = useState(0);
+  // read when it is needed: a tile that is drawn again because of the scrolling would drop itself
+  const store = useStore<RootState>();
   const { cropLeft, cropRight } = useContext(TileContext);
 
   const move = useCallback((event: MouseEvent) => {
@@ -51,7 +54,7 @@ function DraggableWrappee({ children, data }: DraggableWrappeeProps): React.JSX.
     if (event.button === 0) {
       event.preventDefault();
       if (ref.current) {
-        ref.current.style.translate = `-${scrollLeft}px ${-window.scrollY}px`;
+        ref.current.style.translate = `-${store.getState().table.scrollLeft}px ${-window.scrollY}px`;
       }
       dispatch(drop({ tileId: data.id }));
       setIsGrabbing(false);
@@ -60,13 +63,13 @@ function DraggableWrappee({ children, data }: DraggableWrappeeProps): React.JSX.
       window.removeEventListener("mousemove", move);
       window.removeEventListener("mouseup", endGrab);
     }
-  }, [dispatch, data.id, move, scrollLeft]);
+  }, [dispatch, data.id, move, store]);
 
   useEffect(() => {
     return () => {
       dispatch(drop({ tileId: data.id }));
     };
-  }, [dispatch, data.id, endGrab]);
+  }, [dispatch, data.id]);
 
   function startGrab(event: React.MouseEvent<HTMLDivElement>): void {
     if (event.button === 0) {
@@ -79,7 +82,7 @@ function DraggableWrappee({ children, data }: DraggableWrappeeProps): React.JSX.
       dispatch(grab({ tileId: data.id, mouseY: 0 }));
       const el = event.currentTarget;
       const boundingBox = el.getBoundingClientRect();
-      el.style.translate = `-${scrollLeft}px ${-window.scrollY}px`;
+      el.style.translate = `-${store.getState().table.scrollLeft}px ${-window.scrollY}px`;
       setIsGrabbing(true);
       setWidth(boundingBox.width);
       window.addEventListener("mousemove", move);
@@ -131,7 +134,6 @@ function DraggableWrappee({ children, data }: DraggableWrappeeProps): React.JSX.
         })
       })
     }}>
-      {startedGrabbing ? <ScrollLeftChangeListener onScrollLeftChange={setScrollLeft} /> : null}
       { children }
       <Box sx={{
         position: "absolute",
@@ -149,18 +151,4 @@ function DraggableWrappee({ children, data }: DraggableWrappeeProps): React.JSX.
       }} />
     </Box>
   );
-}
-
-type ScrollLeftChangeListenerProps = {
-  onScrollLeftChange: (value: number) => void,
-};
-
-function ScrollLeftChangeListener({ onScrollLeftChange }: ScrollLeftChangeListenerProps): null {
-  const scrollLeft = useAppSelector(state => state.table.scrollLeft);
-
-  useEffect(() => {
-    onScrollLeftChange(scrollLeft);
-  }, [scrollLeft, onScrollLeftChange]);
-
-  return null;
 }
