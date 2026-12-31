@@ -7,3 +7,15 @@ reports
 test-results
 playwright-report
 .stryker-tmp
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+tfplan
+*.tfvars
+*.tfvars.json
+*_override.tf
+backend.hcl
+crash*.log
