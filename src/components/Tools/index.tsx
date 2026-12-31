@@ -11,6 +11,7 @@ import Box from "@mui/material/Box";
 import Collapse from "@mui/material/Collapse";
 
 import { TokenResponse, api } from "../../api";
+import { config } from "../../config";
 import { useAppDispatch, useAppSelector, useLeftmostDate } from "../../redux/hooks";
 import { show as showMessage } from "../../redux/snackbarMessageSlice";
 import { Utils } from "../../utils";
@@ -235,7 +236,7 @@ function useGetPoliceRicevuta(): { query: (date: string) => void, data: Blob | u
       async function fetchData() {
         let workingAuth = auth;
         try {
-          let response = await fetch(`${process.env.API_URL}/police/ricevuta?date=${date}`, {
+          let response = await fetch(`${config.apiUrl}/police/ricevuta?date=${date}`, {
             headers: {
               "Authorization": `Bearer ${workingAuth.accessToken}`,
               "Accept": "application/pdf",
@@ -246,7 +247,7 @@ function useGetPoliceRicevuta(): { query: (date: string) => void, data: Blob | u
               throw new Error("Errore di connessione!");
             } else if (response.status === 401) {
               try {
-                const refreshResponse = await fetch(`${process.env.API_URL}/auth/refresh`, {
+                const refreshResponse = await fetch(`${config.apiUrl}/auth/refresh`, {
                   method: "POST",
                   headers: {
                     "Content-Type": "application/json",
@@ -263,7 +264,7 @@ function useGetPoliceRicevuta(): { query: (date: string) => void, data: Blob | u
               } catch {
                 window.location.href = "/login";
               }
-              response = await fetch(`${process.env.API_URL}/police/ricevuta?date=${date}`, {
+              response = await fetch(`${config.apiUrl}/police/ricevuta?date=${date}`, {
                 headers: {
                   "Authorization": `Bearer ${workingAuth.accessToken}`,
                   "Accept": "application/pdf",

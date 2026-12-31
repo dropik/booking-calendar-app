@@ -8,10 +8,8 @@
   },
   "scripts": {
     "start": "vite",
-    "start:netcore": "vite --mode netcore",
+    "start:dev-api": "vite --mode dev-api",
     "build": "vite build",
-    "build:dev": "vite build --mode dev",
-    "build:test": "vite build --mode test",
     "lint": "eslint .",
     "types": "tsc",
     "test": "vitest run",
