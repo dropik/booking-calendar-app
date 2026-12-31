@@ -12,6 +12,57 @@ npm start
 npm start:netcore
 ```
 
+## Testing
+
+Node is needed in the version written in `.nvmrc`, and Docker for the golden tests.
+
+```
+npm ci
+npm test                    # unit and integration tests
+npm run test:unit
+npm run test:integration
+```
+
+- **Unit tests** (`tests/unit`): the state of the app, the requests to the API and the date functions.
+- **Integration tests** (`tests/integration`): the whole app with its real store, in a simulated browser (jsdom).
+
+No test contacts a real service. The backend is replaced with `tests/fake-api`, which keeps its state during a test, checks the
+tokens and answers with the shapes and status codes of the real one. Guests and bookings in it are made up.
+
+### Golden tests
+
+Playwright opens the built app in Chromium, in the main states of every page, and compares it with the screenshots in
+`tests/golden/screenshots`. Dragging bookings is tested here too, because it needs a real layout and a real mouse.
+
+```
+npm run build:test
+npm run test:golden
+```
+
+The browser always runs in the Docker image of Playwright, because fonts and pixels differ between computers. To accept a change of
+the appearance, take the screenshots again and review the difference in git:
+
+```
+npm run test:golden -- --update-snapshots
+```
+
+`playwright-report/index.html` shows what is different when a test fails. `SITE=<folder>` tests another build than `public`.
+
+### Mutation testing
+
+[Stryker](https://stryker-mutator.io) changes the code in small ways and checks that a test fails each time. A run fails when less
+than 80% of the changes are noticed. The code is divided in parts, each with the tests that are about it (`tests/mutation/parts.mjs`):
+
+```
+npm run test:mutation -- state          # or calendar, tiles, tools, settings, pages
+```
+
+Add `--incremental` to repeat only what changed since the last run. The reports are in `reports/mutation`. Styles and
+the layout of the calendar are left out, because the golden tests cover them.
+
+All tests run in GitHub Actions on every pull request and push to `master` (`.github/workflows/ci.yml`), mutation testing weekly and
+on demand (`.github/workflows/mutation.yml`).
+
 ## What is it?
 A client side part of a web app for managing hotel bookings by organazing them in a calendar view. Intended for hotel administrators' usage.
 
