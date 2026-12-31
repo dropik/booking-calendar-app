@@ -18,6 +18,11 @@ if (!existsSync(join(site, "index.html"))) {
 
 createServer((request, response) => {
   const { pathname } = new URL(request.url, "http://localhost");
+  if (pathname === "/config.js") {
+    response.writeHead(200, { "Content-Type": types[".js"] });
+    response.end('window.config = { apiUrl: "/api/v1" };');
+    return;
+  }
   let file = normalize(join(site, decodeURIComponent(pathname)));
   if (!file.startsWith(site) || !existsSync(file) || !statSync(file).isFile()) {
     file = join(site, "index.html");

@@ -3,7 +3,7 @@ const LAYOUT = ["Table/Section/Floor/RoomsTable/**/{FreeSpace,FreeSpaceSwitch,Gr
 
 export const parts = {
   state: {
-    code: ["src/utils.ts", "src/api.ts", "src/redux/*.ts", "!src/redux/{hooks,store,root}.ts"],
+    code: ["src/{utils,api,config}.ts", "src/redux/*.ts", "!src/redux/{hooks,store,root}.ts"],
     tests: ["tests/unit/**/*.test.ts"],
   },
   calendar: {

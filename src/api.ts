@@ -5,6 +5,7 @@ import { RootState } from "./redux/store";
 import { show as showSnackbarMessage } from "./redux/snackbarMessageSlice";
 import { setTokens } from "./redux/authSlice";
 import { Mutex } from "async-mutex";
+import { config } from "./config";
 import { QueryReturnValue } from "@reduxjs/toolkit/dist/query/baseQueryTypes";
 
 export type CityTaxData = {
@@ -177,7 +178,7 @@ export type UpdateAPIKeysRequest = {
 const mutex = new Mutex();
 
 const baseQuery = fetchBaseQuery({
-  baseUrl: `${process.env.API_URL}/`,
+  baseUrl: `${config.apiUrl}/`,
   mode: "cors",
   prepareHeaders: (headers, { getState }) => {
     const token = (getState() as RootState).auth.accessToken;

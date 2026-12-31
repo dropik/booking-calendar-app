@@ -5,12 +5,22 @@ React based client side of booking calendar app.
 ```
 npm ci
 
-// for .NET Framework backend run:
-npm start
-
-// for .NET Core backend run:
-npm run start:netcore
+npm start                   # with the backend running on this computer, on port 5077
+npm run start:dev-api       # with the backend of the dev environment, without police and ISTAT
 ```
+
+The app opens on http://localhost:3000.
+
+## Configuration
+
+The build is the same for every environment. Before the app starts, the page loads `/config.js`, which has to be next to `index.html`
+and holds what is different in each environment:
+
+```js
+window.config = { apiUrl: "https://api.example.com/api/v1" };
+```
+
+The commands above provide it by themselves.
 
 ## Testing
 
@@ -35,7 +45,7 @@ Playwright opens the built app in Chromium, in the main states of every page, an
 `tests/golden/screenshots`. Dragging bookings is tested here too, because it needs a real layout and a real mouse.
 
 ```
-npm run build:test
+npm run build
 npm run test:golden
 ```
 
