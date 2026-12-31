@@ -1,0 +1,130 @@
+name: Deploy
+
+# deploys a published package to one environment, see ci.yml and release.yml
+on:
+  workflow_call:
+    inputs:
+      environment:
+        description: dev or prod
+        required: true
+        type: string
+      package:
+        description: Folder of the package in the artifact bucket, under frontend/
+        required: true
+        type: string
+      logs:
+        description: Folder of the artifact bucket for the output of Terraform, under frontend/
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: Deploy
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}
+    # one at a time, also with switch.yml, and a started deploy is never interrupted
+    concurrency:
+      group: deploy-${{ inputs.environment }}
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      BUCKET: ${{ secrets.ARTIFACTS_BUCKET }}
+      PACKAGE: frontend/${{ inputs.package }}
+      LOGS: frontend/${{ inputs.logs }}/terraform-${{ inputs.environment }}-${{ github.run_id }}-${{ github.run_attempt }}
+      API_URL: ${{ vars.API_URL }}
+      TF_IN_AUTOMATION: true
+      TF_INPUT: false
+      TF_VAR_environment: ${{ inputs.environment }}
+      TF_VAR_api_url: ${{ vars.API_URL }}
+      TF_VAR_attach_app_domain: ${{ vars.ATTACH_APP_DOMAIN || 'false' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: 1.15.6
+          terraform_wrapper: false
+
+      # no variable at all when there is no domain: an empty one would be a domain without a name
+      - name: Set the custom domain
+        if: vars.APP_DOMAIN_NAME != ''
+        env:
+          APP_DOMAIN_NAME: ${{ vars.APP_DOMAIN_NAME }}
+        run: echo "TF_VAR_app_domain_name=$APP_DOMAIN_NAME" >> "$GITHUB_ENV"
+
+      # the CI role reaches the artifact bucket, and it alone can become the deploy role of the environment
+      - name: Sign in for the artifacts
+        uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          role-to-assume: ${{ secrets.AWS_CI_ROLE_ARN }}
+          aws-region: eu-central-1
+          mask-aws-account-id: true
+      - name: Keep the sign in for the artifacts
+        run: |
+          aws configure set aws_access_key_id "$AWS_ACCESS_KEY_ID" --profile artifacts
+          aws configure set aws_secret_access_key "$AWS_SECRET_ACCESS_KEY" --profile artifacts
+          aws configure set aws_session_token "$AWS_SESSION_TOKEN" --profile artifacts
+      - name: Get the package
+        run: |
+          for file in site.tar.gz site.tar.gz.sha256; do
+            aws s3 cp --only-show-errors --profile artifacts "s3://$BUCKET/$PACKAGE/$file" "package/$file"
+          done
+          .github/scripts/unpack.sh package
+          commit=$(.github/scripts/version-of.sh package/site/index.html)
+          if [ "$commit" != "$GITHUB_SHA" ]; then
+            echo "::error::The package is of another commit: $commit"
+            exit 1
+          fi
+          printf 'Version %s, package %s\n\n' "$commit" "$(cut -d ' ' -f 1 package/site.tar.gz.sha256)" >> "$GITHUB_STEP_SUMMARY"
+      # before anything changes: with a broken API no version of the app could work
+      - name: Check the API
+        env:
+          APP_DOMAIN_NAME: ${{ vars.APP_DOMAIN_NAME }}
+        run: .github/scripts/check-api.sh "$API_URL" "${APP_DOMAIN_NAME:+https://$APP_DOMAIN_NAME}"
+
+      - name: Sign in to the environment
+        uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
+          role-chaining: true
+          aws-region: eu-central-1
+          mask-aws-account-id: true
+      - name: Prepare Terraform
+        env:
+          TF_STATE_BUCKET: ${{ secrets.TF_STATE_BUCKET }}
+        run: terraform -chdir=terraform init -lockfile=readonly -backend-config="bucket=$TF_STATE_BUCKET" -no-color
+      - name: Plan
+        run: .github/scripts/terraform-log.sh plan.log -chdir=terraform plan -out=tfplan
+      - name: Apply
+        run: .github/scripts/terraform-log.sh apply.log -chdir=terraform apply tfplan
+
+      # its name would tell the log, which is public, where the files are
+      - name: Find the bucket and the address
+        run: |
+          bucket=$(terraform -chdir=terraform output -raw bucket_name)
+          echo "::add-mask::$bucket"
+          echo "SITE_BUCKET=$bucket" >> "$GITHUB_ENV"
+          echo "APP_URL=$(terraform -chdir=terraform output -raw app_url)" >> "$GITHUB_ENV"
+      - name: Add the version to the bucket
+        run: |
+          .github/scripts/upload.sh package/site "$SITE_BUCKET"
+          .github/scripts/config.sh "$API_URL" > config.js
+          aws s3 cp --only-show-errors config.js "s3://$SITE_BUCKET/config.js" --content-type "text/javascript; charset=utf-8" --cache-control no-cache
+      - name: Switch to the version
+        run: .github/scripts/go-live.sh package/site config.js "$SITE_BUCKET" "$APP_URL"
+
+      - name: Keep the output of Terraform
+        if: always()
+        run: |
+          for file in plan.log apply.log; do
+            [ ! -f "$file" ] || aws s3 cp --only-show-errors --profile artifacts "$file" "s3://$BUCKET/$LOGS-$file"
+          done
+      - name: Show the addresses
+        if: always()
+        run: .github/scripts/addresses.sh >> "$GITHUB_STEP_SUMMARY"

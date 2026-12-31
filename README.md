@@ -62,7 +62,8 @@ the appearance, take the screenshots again and review the difference in git:
 npm run test:golden -- --update-snapshots
 ```
 
-`playwright-report/index.html` shows what is different when a test fails. `SITE=<folder>` tests another build than `dist`.
+`playwright-report/index.html` shows what is different when a test fails. `SITE=<folder>` tests another build than `dist`: in GitHub
+Actions it is the package that will be deployed.
 
 ### Mutation testing
 
@@ -76,8 +77,57 @@ npm run test:mutation -- state          # or calendar, tiles, tools, settings, p
 Add `--incremental` to repeat only what changed since the last run. The reports are in `reports/mutation`. Styles and
 the layout of the calendar are left out, because the golden tests cover them.
 
-All tests run in GitHub Actions on every pull request and push to `master` (`.github/workflows/ci.yml`), mutation testing weekly and
-on demand (`.github/workflows/mutation.yml`).
+## Delivery
+
+There is one long-lived branch, `master`. Work on short-lived branches and merge them with a pull request, once its checks pass.
+
+| Event | What happens |
+| --- | --- |
+| pull request | unit and integration tests, golden tests on the package, Terraform checks, Trivy (`ci.yml`) |
+| merge to `master` | the same, then the tested package is published and deployed to dev (`deploy.yml`) |
+| tag `v*` | the package of that commit is deployed to prod, without building it again (`release.yml`) |
+| by hand | the live version is switched to another one that was deployed before (`switch.yml`) |
+| every Monday | mutation testing (`mutation.yml`), Trivy on `master` and on the latest release (`trivy.yml`) |
+
+There is one package per commit, `site.tar.gz` with its SHA-256. The golden tests run on it, and the same file goes to dev and to
+prod: the summary of each deploy shows its SHA-256. What is different in each environment is only in `config.js`, which the deploy
+writes.
+
+To release a version, set it in `package.json` and add its changes to the changelog below, merge that, then tag the commit of
+`master`:
+
+```
+git tag v1.7.0
+git push origin v1.7.0
+```
+
+### Versions and rollback
+
+Each environment has a bucket that keeps every version it ever got:
+
+```
+versions/<commit>/...   the files of one version, never changed or deleted
+config.js               settings of the environment, shared by all versions
+index.html              copy of the index.html of the live version
+```
+
+Replacing the `index.html` in the root is what makes a version live. A deploy does that last, then checks that every file is served
+as it is in the package. If not, it puts the previous version back and fails.
+
+To go back by hand, start the *Switch version* workflow in the Actions tab:
+
+- **prod**: choose the tag of the version instead of `master`, and leave the commit empty;
+- **dev**: keep `master`, and write the whole commit SHA of the version.
+
+It takes about a minute, and the next deploy moves forward again. Pages that are open offer to load the other version.
+
+Only the files of the app change that way. `config.js` and the Terraform code stay as they are, so changes to them must also work
+with older versions: add first, and remove in a later version.
+
+The infrastructure is in `terraform` ([documentation](terraform/README.md)).
+
+The repository is public, and so are the logs of the workflows. They hide the accounts, the buckets and the output of Terraform,
+which is kept in a private bucket. Do not print any of that in a new step.
 
 ## What is it?
 A client side part of a web app for managing hotel bookings by organazing them in a calendar view. Intended for hotel administrators' usage.
