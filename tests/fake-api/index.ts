@@ -104,6 +104,7 @@ export function createFakeApi(): FakeApi {
       username: data.user.username,
       visibleName: data.user.visibleName,
       structure: data.user.structure,
+      themeColor: data.user.themeColor,
       roomTypes: data.roomTypes,
       roomRates: data.roomRates,
       floors: data.floors,
@@ -123,6 +124,13 @@ export function createFakeApi(): FakeApi {
     http.get(url("structures/current/api-keys"), protect(() => json(data.apiKeys))),
     http.patch(url("structures/current/api-keys"), protect(({ body }) => {
       data.apiKeys = body;
+      return ok();
+    })),
+    http.patch(url("structures/current/theme"), protect(({ body }: { body: { color: string | null } }) => {
+      if (body.color !== null && !/^#[0-9A-F]{6}$/i.test(body.color)) {
+        return HttpResponse.json({ message: "Color must have the format #RRGGBB" }, { status: 400 });
+      }
+      data.user.themeColor = body.color?.toUpperCase();
       return ok();
     })),
 

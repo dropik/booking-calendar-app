@@ -1,8 +1,11 @@
 import React from "react";
-import { createTheme, PaletteColor, PaletteColorOptions } from "@mui/material/styles";
-import { argbFromHex, argbFromRgb, ColorGroup, hexFromArgb, Scheme, themeFromSourceColor } from "@material/material-color-utilities";
+import { createTheme, PaletteColor, PaletteColorOptions, PaletteOptions, Theme } from "@mui/material/styles";
+import { argbFromHex, argbFromRgb, ColorGroup, CustomColorGroup, hexFromArgb, Scheme, themeFromSourceColor } from "@material/material-color-utilities";
 
 import components from "./components";
+
+/** The colour the palette is made from when the structure has none of its own. */
+export const DEFAULT_COLOR = "#35692A";
 
 const customColors = {
   info: "#02677D",
@@ -17,22 +20,15 @@ const customColors = {
   booking8: "#A640BF",
 };
 
-const themeObj = themeFromSourceColor(
-  argbFromHex("#35692A"),
+// Always made from the default colour: with the one of a structure the bookings could become too similar to each other,
+// and a message about a success could look like an error.
+const fixedTheme = themeFromSourceColor(
+  argbFromHex(DEFAULT_COLOR),
   Object.entries(customColors).map(([name, color]) => ({ name, value: argbFromHex(color), blend: true }))
 );
-const light = themeObj.schemes.light;
-const dark = themeObj.schemes.dark;
+
 type SchemeColors = keyof ReturnType<Scheme["toJSON"]>;
 type CustomColors = keyof ColorGroup;
-
-function makePalette(color: SchemeColors): PaletteColorOptions {
-  return {
-    main: hexFromArgb(light[color]),
-    light: hexFromArgb(light[color]),
-    dark: hexFromArgb(dark[color])
-  };
-}
 
 function makePaletteFromARGB(argb: number): PaletteColorOptions {
   return {
@@ -42,22 +38,12 @@ function makePaletteFromARGB(argb: number): PaletteColorOptions {
   };
 }
 
-/** The higher a surface is, the more of the primary colour it contains. */
-function makeRaisedSurface(primaryPart: number): PaletteColorOptions {
-  const mixChannel = (shift: number): number => {
-    const channel = (color: number): number => (color >> shift) & 0xff;
-    return Math.round(channel(light.surface) * (1 - primaryPart) + channel(light.primary) * primaryPart);
-  };
-
-  return makePaletteFromARGB(argbFromRgb(mixChannel(16), mixChannel(8), mixChannel(0)));
-}
-
 /** The names of a colour, of the text on it, of its container and of the text on the container. */
 type CustomPaletteNames<Name extends string> =
   Name | `on${Capitalize<Name>}` | `${Name}Container` | `on${Capitalize<Name>}Container`;
 
 function makeCustomPalettes<Name extends keyof typeof customColors>(name: Name): Record<CustomPaletteNames<Name>, PaletteColorOptions> {
-  const { light, dark } = themeObj.customColors[Object.keys(customColors).indexOf(name)];
+  const { light, dark }: CustomColorGroup = fixedTheme.customColors[Object.keys(customColors).indexOf(name)];
   const makePalette = (color: CustomColors): PaletteColorOptions => ({
     main: hexFromArgb(light[color]),
     light: hexFromArgb(light[color]),
@@ -153,9 +139,27 @@ declare module "@mui/material/Typography" {
   interface TypographyPropsVariantOverrides extends Record<M3Typography, true> {}
 }
 
-const theme = createTheme({
-  components,
-  palette: {
+function makePalettes(color: string): PaletteOptions {
+  const { palettes, schemes: { light, dark } } = themeFromSourceColor(argbFromHex(color));
+  const surface = palettes.neutral.tone(98);
+
+  const makePalette = (color: SchemeColors): PaletteColorOptions => ({
+    main: hexFromArgb(light[color]),
+    light: hexFromArgb(light[color]),
+    dark: hexFromArgb(dark[color])
+  });
+
+  /** The higher a surface is, the more of the primary colour it contains. */
+  const makeRaisedSurface = (primaryPart: number): PaletteColorOptions => {
+    const mixChannel = (shift: number): number => {
+      const channel = (color: number): number => (color >> shift) & 0xff;
+      return Math.round(channel(surface) * (1 - primaryPart) + channel(light.primary) * primaryPart);
+    };
+
+    return makePaletteFromARGB(argbFromRgb(mixChannel(16), mixChannel(8), mixChannel(0)));
+  };
+
+  return {
     primary:              makePalette("primary"),
     onPrimary:            makePalette("onPrimary"),
     primaryContainer:     makePalette("primaryContainer"),
@@ -165,7 +169,7 @@ const theme = createTheme({
     secondaryContainer:   makePalette("secondaryContainer"),
     onSecondaryContainer: makePalette("onSecondaryContainer"),
 
-    success:              makePalette("primary"),
+    success:              makePaletteFromARGB(fixedTheme.schemes.light.primary),
 
     error:                makePalette("error"),
     onError:              makePalette("onError"),
@@ -181,15 +185,15 @@ const theme = createTheme({
     ...makeCustomPalettes("booking7"),
     ...makeCustomPalettes("booking8"),
 
-    surface: makePalette("surface"),
+    surface: makePaletteFromARGB(surface),
     onSurface: makePalette("onSurface"),
     surfaceVariant: makePalette("surfaceVariant"),
     onSurfaceVariant: makePalette("onSurfaceVariant"),
-    surfaceContainerLowest: makePaletteFromARGB(themeObj.palettes.neutral.tone(100)),
-    surfaceContainerLow: makePaletteFromARGB(themeObj.palettes.neutral.tone(96)),
-    surfaceContainer: makePaletteFromARGB(themeObj.palettes.neutral.tone(94)),
-    surfaceContainerHighest: makePaletteFromARGB(themeObj.palettes.neutral.tone(90)),
-    surfaceDim: makePaletteFromARGB(themeObj.palettes.neutral.tone(87)),
+    surfaceContainerLowest: makePaletteFromARGB(palettes.neutral.tone(100)),
+    surfaceContainerLow: makePaletteFromARGB(palettes.neutral.tone(96)),
+    surfaceContainer: makePaletteFromARGB(palettes.neutral.tone(94)),
+    surfaceContainerHighest: makePaletteFromARGB(palettes.neutral.tone(90)),
+    surfaceDim: makePaletteFromARGB(palettes.neutral.tone(87)),
 
     surface1: makeRaisedSurface(0.05),
     surface2: makeRaisedSurface(0.08),
@@ -202,132 +206,140 @@ const theme = createTheme({
     inverseOnSurface: makePalette("inverseOnSurface"),
     inversePrimary: makePalette("inversePrimary"),
     background: {
-      default: hexFromArgb(themeObj.palettes.neutral.tone(99)),
-      paper: hexFromArgb(themeObj.palettes.neutral.tone(99))
+      default: hexFromArgb(surface),
+      paper: hexFromArgb(surface),
+    },
+  };
+}
+
+/** Makes the theme of a structure from its colour, written as #RRGGBB. */
+export function makeTheme(color: string): Theme {
+  return createTheme({
+    components,
+    palette: makePalettes(color),
+
+    typography: {
+      displayLarge: {
+        lineHeight: "4rem",
+        fontSize: "3.5625rem",
+        fontWeight: "400",
+        letterSpacing: "0"
+      },
+      displayMedium: {
+        lineHeight: "3.25rem",
+        fontSize: "2.8125rem",
+        fontWeight: "400",
+        letterSpacing: "0"
+      },
+      displaySmall: {
+        lineHeight: "2.75rem",
+        fontSize: "2.25rem",
+        fontWeight: "400",
+        letterSpacing: "0"
+      },
+      headlineLarge: {
+        lineHeight: "2.5rem",
+        fontSize: "2rem",
+        fontWeight: "400",
+        letterSpacing: "0"
+      },
+      headlineMedium: {
+        lineHeight: "2.25rem",
+        fontSize: "1.75rem",
+        fontWeight: "400",
+        letterSpacing: "0"
+      },
+      headlineSmall: {
+        lineHeight: "2rem",
+        fontSize: "1.5rem",
+        fontWeight: "400",
+        letterSpacing: "0"
+      },
+      titleLarge: {
+        lineHeight: "1.75rem",
+        fontSize: "1.375rem",
+        fontWeight: "400",
+        letterSpacing: "0"
+      },
+      titleMedium: {
+        lineHeight: "1.5rem",
+        fontSize: "1rem",
+        fontWeight: "500",
+        letterSpacing: "0.0094rem"
+      },
+      titleSmall: {
+        lineHeight: "1.25rem",
+        fontSize: "0.875rem",
+        fontWeight: "500",
+        letterSpacing: "0.0071rem"
+      },
+      labelLarge: {
+        lineHeight: "1.25rem",
+        fontSize: "0.875rem",
+        fontWeight: "500",
+        letterSpacing: "0.0071rem"
+      },
+      labelMedium: {
+        lineHeight: "1rem",
+        fontSize: "0.75rem",
+        fontWeight: "500",
+        letterSpacing: "0.0417rem"
+      },
+      labelSmall: {
+        lineHeight: "0.375rem",
+        fontSize: "0.6875rem",
+        fontWeight: "500",
+        letterSpacing: "0.0455rem"
+      },
+      bodyLarge: {
+        lineHeight: "1.5rem",
+        fontSize: "1rem",
+        fontWeight: "400",
+        letterSpacing: "0.0094rem"
+      },
+      bodyMedium: {
+        lineHeight: "1.25rem",
+        fontSize: "0.875rem",
+        fontWeight: "400",
+        letterSpacing: "0.0179rem"
+      },
+      bodySmall: {
+        lineHeight: "1rem",
+        fontSize: "0.75rem",
+        fontWeight: "400",
+        letterSpacing: "0.0333rem"
+      }
+    },
+
+    opacities: {
+      hover: 0.08,
+      focus: 0.12,
+      press: 0.12,
+      drag: 0.16,
+      disabled: 0.38,
+      disabledContainer: 0.12,
+      surface1: 0.05,
+      surface3: 0.11
+    },
+
+    drawerWidth: "22.5rem",
+
+    transitions: {
+      easing: {
+        emphasized: "cubic-bezier(0.61, -0.02, 0.11, 0.94)",
+        emphasizedAccelerate: "cubic-bezier(0.3, 0, 0.8, 0.15)",
+        emphasizedDecelerate: "cubic-bezier(0.05, 0.7, 0.1, 1)",
+      },
+      duration: {
+        medium3: 350,
+        medium4: 400,
+        long1: 450,
+        long2: 500,
+        long3: 550,
+        long4: 600,
+      }
     }
-  },
+  });
+}
 
-  typography: {
-    displayLarge: {
-      lineHeight: "4rem",
-      fontSize: "3.5625rem",
-      fontWeight: "400",
-      letterSpacing: "0"
-    },
-    displayMedium: {
-      lineHeight: "3.25rem",
-      fontSize: "2.8125rem",
-      fontWeight: "400",
-      letterSpacing: "0"
-    },
-    displaySmall: {
-      lineHeight: "2.75rem",
-      fontSize: "2.25rem",
-      fontWeight: "400",
-      letterSpacing: "0"
-    },
-    headlineLarge: {
-      lineHeight: "2.5rem",
-      fontSize: "2rem",
-      fontWeight: "400",
-      letterSpacing: "0"
-    },
-    headlineMedium: {
-      lineHeight: "2.25rem",
-      fontSize: "1.75rem",
-      fontWeight: "400",
-      letterSpacing: "0"
-    },
-    headlineSmall: {
-      lineHeight: "2rem",
-      fontSize: "1.5rem",
-      fontWeight: "400",
-      letterSpacing: "0"
-    },
-    titleLarge: {
-      lineHeight: "1.75rem",
-      fontSize: "1.375rem",
-      fontWeight: "400",
-      letterSpacing: "0"
-    },
-    titleMedium: {
-      lineHeight: "1.5rem",
-      fontSize: "1rem",
-      fontWeight: "500",
-      letterSpacing: "0.0094rem"
-    },
-    titleSmall: {
-      lineHeight: "1.25rem",
-      fontSize: "0.875rem",
-      fontWeight: "500",
-      letterSpacing: "0.0071rem"
-    },
-    labelLarge: {
-      lineHeight: "1.25rem",
-      fontSize: "0.875rem",
-      fontWeight: "500",
-      letterSpacing: "0.0071rem"
-    },
-    labelMedium: {
-      lineHeight: "1rem",
-      fontSize: "0.75rem",
-      fontWeight: "500",
-      letterSpacing: "0.0417rem"
-    },
-    labelSmall: {
-      lineHeight: "0.375rem",
-      fontSize: "0.6875rem",
-      fontWeight: "500",
-      letterSpacing: "0.0455rem"
-    },
-    bodyLarge: {
-      lineHeight: "1.5rem",
-      fontSize: "1rem",
-      fontWeight: "400",
-      letterSpacing: "0.0094rem"
-    },
-    bodyMedium: {
-      lineHeight: "1.25rem",
-      fontSize: "0.875rem",
-      fontWeight: "400",
-      letterSpacing: "0.0179rem"
-    },
-    bodySmall: {
-      lineHeight: "1rem",
-      fontSize: "0.75rem",
-      fontWeight: "400",
-      letterSpacing: "0.0333rem"
-    }
-  },
-
-  opacities: {
-    hover: 0.08,
-    focus: 0.12,
-    press: 0.12,
-    drag: 0.16,
-    disabled: 0.38,
-    disabledContainer: 0.12,
-    surface1: 0.05,
-    surface3: 0.11
-  },
-
-  drawerWidth: "22.5rem",
-
-  transitions: {
-    easing: {
-      emphasized: "cubic-bezier(0.61, -0.02, 0.11, 0.94)",
-      emphasizedAccelerate: "cubic-bezier(0.3, 0, 0.8, 0.15)",
-      emphasizedDecelerate: "cubic-bezier(0.05, 0.7, 0.1, 1)",
-    },
-    duration: {
-      medium3: 350,
-      medium4: 400,
-      long1: 450,
-      long2: 500,
-      long3: 550,
-      long4: 600,
-    }
-  }
-});
-
-export default theme;
+export default makeTheme(DEFAULT_COLOR);

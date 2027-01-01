@@ -11,7 +11,7 @@ configure({ asyncUtilTimeout: process.env.MUTATION_PART ? 2000 : 5000 });
 
 // The first import of the app takes many seconds on a busy computer: that time must not count against the first test.
 beforeAll(async () => {
-  await Promise.all([import("../../src/App"), import("../../src/components/m3/theme")]);
+  await Promise.all([import("../../src/App"), import("../../src/components/TenantTheme")]);
 }, 180000);
 
 beforeAll(() => server.listen({ onUnhandledFrame: "error" }));

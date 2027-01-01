@@ -29,6 +29,29 @@ describe("login", () => {
     expect(storedTokens()).toEqual(["access-1", "refresh-1"]);
   });
 
+  it("has the colour of the structure that was used before", async () => {
+    const surface = () => document.querySelector("meta[name=theme-color]")?.getAttribute("content");
+    window.localStorage.setItem("themeColor", "#A43944");
+    const { close } = await startApp("/login", { loggedIn: false });
+    expect(surface()).toBe("#fff8f7");
+    close();
+
+    window.localStorage.setItem("themeColor", "broken");
+    await startApp("/login", { loggedIn: false });
+    expect(surface()).toMatch(/^#/);
+    expect(surface()).not.toBe("#fff8f7");
+  });
+
+  it("takes the colour of the structure when the user arrives", async () => {
+    const surface = () => document.querySelector("meta[name=theme-color]")?.getAttribute("content");
+    const { user, path } = await startApp("/login", { loggedIn: false, prepare: ({ data }) => { data.user.themeColor = "#A43944"; } });
+    expect(surface()).not.toBe("#fff8f7");
+    await logIn(user);
+    await waitFor(() => expect(surface()).toBe("#fff8f7"));
+    // otherwise it would open during the next test
+    await waitFor(() => expect(path()).toBe("/app/table"));
+  });
+
   it("greets by username when there is no visible name", async () => {
     const { user, path } = await startApp("/login", { loggedIn: false, prepare: ({ data }) => { data.user.visibleName = undefined; } });
     await logIn(user);

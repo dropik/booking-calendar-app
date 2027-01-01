@@ -1,6 +1,7 @@
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import theme from "../../src/components/m3/theme";
 import { http, url } from "../fake-api";
 import { endTransition, findIconButton, findMessage, findTile, hold, iconButton, refuse, startApp, type App } from "./app";
 
@@ -16,6 +17,7 @@ const bodies = ({ api }: App, method: string, path: string) => api.callsTo(metho
 /** The part of the page about a floor or a room, found by its title. */
 const block = (title: string) => screen.getByText(title).parentElement?.parentElement as HTMLElement;
 const button = (icon: string, container?: HTMLElement) => iconButton(icon, container);
+const defaultSurface = () => theme.palette.surface.main;
 const dialog = async () => within(await screen.findByRole("dialog"));
 
 describe("user", () => {
@@ -142,6 +144,116 @@ describe("user", () => {
     await user.click(await findIconButton("ArrowBackOutlined"));
     endTransition(screen.getByText("Impostazioni"));
     await waitFor(() => expect(path()).toBe("/app/tools"));
+  });
+});
+
+describe("colour of the structure", () => {
+  const RED = "#fff8f7";
+  /** The background, which phones also use for their own bar. */
+  const surface = () => document.querySelector("meta[name=theme-color]")?.getAttribute("content");
+  const field = () => screen.getByLabelText("Colore");
+  const write = async ({ user }: App, color: string) => {
+    await user.clear(field());
+    await user.type(field(), color);
+  };
+  const save = () => screen.getByRole("button", { name: "Salva" });
+
+  it("is the default one, and there is nothing to save", async () => {
+    const { store } = await openTab("Struttura");
+    expect(field()).toHaveValue("#35692A");
+    expect(field()).toBeValid();
+    expect(save()).toBeDisabled();
+    expect(screen.queryByRole("button", { name: "Colore predefinito" })).not.toBeInTheDocument();
+    expect(surface()).toBe(defaultSurface());
+    expect(store.getState().edits.unsaved).toEqual([]);
+  });
+
+  it("is shown while it is written, and saved", async () => {
+    const app = await openTab("Struttura");
+    await write(app, "a43944");
+    await waitFor(() => expect(surface()).toBe(RED));
+    expect(screen.getByLabelText("Scegli il colore")).toHaveValue("#a43944");
+    expect(window.localStorage.getItem("themeColor")).toBeNull();
+    expect(app.store.getState().edits.unsaved).toHaveLength(1);
+
+    await app.user.click(save());
+    expect(await findMessage("Salvato correttamente!")).toBeInTheDocument();
+    expect(bodies(app, "PATCH", "structures/current/theme")).toEqual([{ color: "#A43944" }]);
+    expect(surface()).toBe(RED);
+    expect(window.localStorage.getItem("themeColor")).toBe("#A43944");
+    expect(app.store.getState().user.previewColor).toBeUndefined();
+    expect(app.store.getState().edits.unsaved).toEqual([]);
+    expect(save()).toBeDisabled();
+  });
+
+  it("can be chosen from the palette of the browser", async () => {
+    const app = await openTab("Struttura");
+    fireEvent.change(screen.getByLabelText("Scegli il colore"), { target: { value: "#a43944" } });
+    expect(field()).toHaveValue("#A43944");
+    await waitFor(() => expect(surface()).toBe(RED));
+    await app.user.click(save());
+    await waitFor(() => expect(bodies(app, "PATCH", "structures/current/theme")).toEqual([{ color: "#A43944" }]));
+  });
+
+  it("goes back to the default one", async () => {
+    const app = await openTab("Struttura", { prepare: ({ data }) => { data.user.themeColor = "#A43944"; } });
+    expect(field()).toHaveValue("#A43944");
+    await waitFor(() => expect(surface()).toBe(RED));
+
+    await app.user.click(screen.getByRole("button", { name: "Colore predefinito" }));
+    expect(field()).toHaveValue("#35692A");
+    await waitFor(() => expect(surface()).toBe(defaultSurface()));
+
+    await app.user.click(save());
+    expect(await findMessage("Salvato correttamente!")).toBeInTheDocument();
+    expect(bodies(app, "PATCH", "structures/current/theme")).toEqual([{ color: null }]);
+    expect(window.localStorage.getItem("themeColor")).toBeNull();
+  });
+
+  it("is not saved when it is not a colour", async () => {
+    const app = await openTab("Struttura");
+    await write(app, "#A4394");
+    expect(field()).toBeInvalid();
+    expect(screen.getByText("Scrivi un colore come #35692A")).toBeInTheDocument();
+    expect(save()).toBeDisabled();
+    expect(surface()).toBe(defaultSurface());
+    expect(app.store.getState().edits.unsaved).toHaveLength(1);
+  });
+
+  it("is forgotten when the page is left without saving", async () => {
+    const app = await openTab("Struttura");
+    await write(app, "#A43944");
+    await waitFor(() => expect(surface()).toBe(RED));
+    await app.user.click(screen.getByRole("tab", { name: "Utente" }));
+    await waitFor(() => expect(surface()).toBe(defaultSurface()));
+    expect(app.store.getState().edits.unsaved).toEqual([]);
+  });
+
+  it("stays as it is written when it is refused", async () => {
+    const app = await openTab("Struttura");
+    refuse("structures/current/theme");
+    await write(app, "#A43944");
+    await app.user.click(save());
+    expect(await findMessage("Non riuscito")).toBeInTheDocument();
+    expect(field()).toHaveValue("#A43944");
+    expect(window.localStorage.getItem("themeColor")).toBeNull();
+    expect(save()).toBeEnabled();
+  });
+
+  it("can not be saved twice, or before the user arrives", async () => {
+    const app = await openTab("Struttura");
+    hold("structures/current/theme");
+    await write(app, "#A43944");
+    await app.user.click(save());
+    await waitFor(() => expect(screen.queryByRole("button", { name: "Salva" })).not.toBeInTheDocument());
+    expect(screen.queryByRole("button", { name: "Colore predefinito" })).not.toBeInTheDocument();
+    app.close();
+
+    const next = await startApp("/app/settings", { prepare: () => hold("users/current") });
+    hold("users/current");
+    await next.user.click(screen.getByRole("tab", { name: "Struttura" }));
+    await write(next, "#A43944");
+    expect(save()).toBeDisabled();
   });
 });
 
