@@ -167,6 +167,7 @@ A client side part of a web app for managing hotel bookings by organazing them i
 - No text is selected while a booking is dragged, and a quick drag also works after scrolling to the side.
 - Pressed entries of the menu and of the list of bookings no longer flash red, and the disabled button and the selected menu entry have readable text.
 - Current versions of React, Redux Toolkit, Material UI and the other libraries. Some colours and the font are slightly different.
+- The colours of the app follow the one of the structure, which is chosen in the settings. The background is slightly darker.
 - Automated tests, a delivery pipeline and Terraform.
 
 ### v1.6.3

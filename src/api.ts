@@ -126,6 +126,8 @@ export type CurrentUser = {
   username: string,
   visibleName?: string,
   structure: string,
+  /** #RRGGBB, missing when the structure uses the default one */
+  themeColor?: string,
   roomTypes: RoomType[],
   roomRates: RoomRate[],
   floors: Floor[],
@@ -133,6 +135,10 @@ export type CurrentUser = {
 
 export type UpdateVisibleNameRequest = {
   visibleName: string | null,
+};
+
+export type UpdateThemeRequest = {
+  color: string | null,
 };
 
 export type UpdatePasswordRequest = {
@@ -308,6 +314,14 @@ export const api = createApi({
         body: request,
       }),
       invalidatesTags: ["StructureApiKeys"],
+    }),
+
+    updateTheme: builder.mutation<null, UpdateThemeRequest>({
+      query: (request) => ({
+        url: "structures/current/theme",
+        method: "PATCH",
+        body: request,
+      }),
     }),
 
     // floors

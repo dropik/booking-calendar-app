@@ -24,6 +24,12 @@ test.describe("calendar", () => {
     await expect(page).toHaveScreenshot("calendar.png");
   });
 
+  test("in the colour of the structure", async ({ page, api, open }) => {
+    api.data.user.themeColor = "#A43944";
+    await openCalendar(page, open);
+    await expect(page).toHaveScreenshot("calendar-colour.png");
+  });
+
   test("scrolled to the end", async ({ page, open }) => {
     await openCalendar(page, open);
     await tile(page, "Elena Ricci").scrollIntoViewIfNeeded();
@@ -347,6 +353,15 @@ test.describe("settings", () => {
     await expect(page.getByRole("dialog")).toBeVisible();
     await leave(page);
     await expect(page).toHaveScreenshot("settings-new-floor.png");
+  });
+
+  test("colour being tried", async ({ page, open }) => {
+    await open("/app/settings");
+    await page.getByRole("tab", { name: "Struttura" }).click();
+    await expect(page.getByText("Camera 101")).toBeVisible();
+    await page.getByLabel("Colore", { exact: true }).fill("#A43944");
+    await leave(page);
+    await expect(page).toHaveScreenshot("settings-colour.png");
   });
 
   test("structure being edited", async ({ page, open }) => {

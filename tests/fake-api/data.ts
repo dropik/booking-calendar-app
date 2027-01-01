@@ -32,7 +32,7 @@ export type FakeBooking = {
 };
 
 export type FakeData = {
-  user: { username: string, visibleName?: string, password: string, structure: string },
+  user: { username: string, visibleName?: string, password: string, structure: string, themeColor?: string },
   roomTypes: RoomType[],
   roomRates: RoomRate[],
   floors: Floor[],

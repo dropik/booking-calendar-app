@@ -57,12 +57,11 @@ export async function startApp(path: string, { loggedIn = true, prepare }: Optio
 
   // the store and the refresh lock are created when their modules load
   vi.resetModules();
-  const [{ store }, { default: App }, { default: theme }, { Provider }, { ThemeProvider }, pickers, adapter, { itIT }, { it }] = await Promise.all([
+  const [{ store }, { default: App }, { default: TenantTheme }, { Provider }, pickers, adapter, { itIT }, { it }] = await Promise.all([
     import("../../src/redux/store"),
     import("../../src/App"),
-    import("../../src/components/m3/theme"),
+    import("../../src/components/TenantTheme"),
     import("react-redux"),
-    import("@mui/material/styles"),
     import("@mui/x-date-pickers/LocalizationProvider"),
     import("@mui/x-date-pickers/AdapterDateFns"),
     import("@mui/x-date-pickers/locales"),
@@ -76,9 +75,9 @@ export async function startApp(path: string, { loggedIn = true, prepare }: Optio
         adapterLocale={it}
         localeText={itIT.components.MuiLocalizationProvider.defaultProps.localeText}
       >
-        <ThemeProvider theme={theme}>
+        <TenantTheme>
           <App />
-        </ThemeProvider>
+        </TenantTheme>
       </pickers.LocalizationProvider>
     </Provider>
   );

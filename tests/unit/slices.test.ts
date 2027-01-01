@@ -11,7 +11,7 @@ import rooms from "../../src/redux/roomsSlice";
 import roomTypes from "../../src/redux/roomTypesSlice";
 import scroll, { set } from "../../src/redux/scrollSlice";
 import snackbar, { hide, show } from "../../src/redux/snackbarMessageSlice";
-import user from "../../src/redux/userSlice";
+import user, { parseColor, previewColor } from "../../src/redux/userSlice";
 import { createData } from "../fake-api/data";
 import { apiAction } from "./actions";
 
@@ -133,6 +133,32 @@ describe("user", () => {
     const state = user(undefined, loaded);
     expect(user(state, apiAction("updateVisibleName", "fulfilled", null, { visibleName: "Anna" })).visibleName).toBe("Anna");
     expect(user(state, apiAction("updateVisibleName", "fulfilled", null, { visibleName: null })).visibleName).toBeUndefined();
+  });
+
+  it("keeps the colour of the structure for the next start", () => {
+    const stored = () => window.localStorage.getItem("themeColor");
+    const arrives = (themeColor?: string) => apiAction("getCurrentUser", "fulfilled", { ...createData().user, themeColor });
+
+    const red = user(undefined, arrives("#A43944"));
+    expect([red.themeColor, stored()]).toEqual(["#A43944", "#A43944"]);
+    expect([user(red, arrives()).themeColor, stored()]).toEqual([undefined, null]);
+
+    const blue = user(red, apiAction("updateTheme", "fulfilled", null, { color: "#2B5CAD" }));
+    expect([blue.themeColor, stored()]).toEqual(["#2B5CAD", "#2B5CAD"]);
+    expect([user(blue, apiAction("updateTheme", "fulfilled", null, { color: null })).themeColor, stored()]).toEqual([undefined, null]);
+  });
+
+  it("tries a colour without keeping it", () => {
+    const red = user(undefined, previewColor("#A43944"));
+    expect([red.previewColor, red.themeColor, window.localStorage.getItem("themeColor")]).toEqual(["#A43944", undefined, null]);
+    expect(user(red, previewColor(undefined)).previewColor).toBeUndefined();
+  });
+
+  it.each([
+    ["#A43944", "#A43944"], ["a43944", "#A43944"], [" #a43944 ", "#A43944"],
+    ["", undefined], ["#A4394", undefined], ["#A439444", undefined], ["#A4394G", undefined], ["red", undefined], ["x#A43944", undefined],
+  ])("reads the colour %j as %j", (text, color) => {
+    expect(parseColor(text)).toBe(color);
   });
 });
 
